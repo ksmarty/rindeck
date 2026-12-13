@@ -319,6 +319,16 @@ export function chooseMirror(files, preferred = null) {
   return best ? best.files.map((f) => ({ url: f.url, filename: f.filename ?? null })) : [];
 }
 
+// A search tool handed `{game: "Portal 2"}` used to search for the word
+// "undefined" and return total 0, which reads exactly like a real "nothing
+// found". The name of the argument is the model's choice, so the tools accept
+// every name it reaches for and refuse only when the title is truly absent.
+const MISSING_QUERY = {
+  ok: false,
+  error: 'no search words: the title came through empty',
+  next: 'call it again with {"query":"<game title>"} — the argument is named query',
+};
+
 /**
  * @param {{ session: any, resolver: any, downloads: any, installDir: (() => string) | string,
  *   emit?: (note: { type: string, message?: string }) => void, steamArt?: any }} options
@@ -337,16 +347,20 @@ export function createAgentTools({ session, resolver, downloads, installDir, emi
       service: l.service,
     }));
 
-  tools.set('search_games', async ({ query, limit = 8 }) => {
-    const cleaned = normaliseQuery(query);
-    let result = await session.search(cleaned || query);
+  tools.set('search_games', async ({ query, q, game, title, limit = 8 }) => {
+    const asked = String(query ?? q ?? game ?? title ?? '').trim();
+    // A model that names the argument "game" would otherwise search for the
+    // string "undefined" and get an empty list back that looks like an answer.
+    if (!asked) return MISSING_QUERY;
+    const cleaned = normaliseQuery(asked);
+    let result = await session.search(cleaned || asked);
     // A long title with a subtitle fails the strict pass and wastes the relax
     // passes on words that only exist in the store listing.
-    const words = String(cleaned || query).split(/\s+/).filter(Boolean);
+    const words = String(cleaned || asked).split(/\s+/).filter(Boolean);
     if (!result.topics.length && words.length > 3) {
       result = await session.search(words.slice(0, 3).join(' '));
     }
-    const filtered = rankByQuery(cleaned || query, result.topics.filter((t) => looksLikeGame(t.title)), {
+    const filtered = rankByQuery(cleaned || asked, result.topics.filter((t) => looksLikeGame(t.title)), {
       preferInfo: true,
     }).slice(0, Math.min(limit, 20));
     return {
@@ -383,6 +397,11 @@ export function createAgentTools({ session, resolver, downloads, installDir, emi
     // Collapse duplicates by URL, keeping the most specific kind.
     const byUrl = new Map();
     for (const l of allLinks) if (!byUrl.has(l.url)) byUrl.set(l.url, l);
+    const links = [...byUrl.values()];
+    // A post body is truncated for the model; its links are not. Saying so, and
+    // naming the one call that turns a paste into files, is what stops a weak
+    // model from reporting "the link came through truncated" and stopping.
+    const pastes = links.filter((l) => l.kind === 'paste');
     return {
       ok: true,
       topicId,
@@ -391,13 +410,22 @@ export function createAgentTools({ session, resolver, downloads, installDir, emi
       label: topic.label,
       postCount: topic.posts.length,
       posts,
-      links: describeLinks([...byUrl.values()], { max: 30 }),
+      links: describeLinks(links, { max: 30 }),
+      pastes: pastes.slice(0, 8).map((l) => ({ url: l.url, service: l.service })),
+      note: 'Post text may be truncated; the links below are complete URLs.',
+      hint: pastes.length
+        ? `Next: call resolve_source with {"url": "${pastes[0].url}"} — a paste holds the real host links. If it is captcha-blocked, call open_container with the same url.`
+        : links.some((l) => l.kind === 'topic')
+          ? 'This thread points at another thread — call open_thread on that topicId.'
+          : 'No paste and no file links here — try another thread for this game.',
     };
   });
 
-  tools.set('search_forum_for_game_files', async ({ query, limit = 8 }) => {
-    const result = await session.search(query, { forumId: 22 });
-    const inForum = rankByQuery(query, result.topics.filter((t) => looksLikeGame(t.title) && t.forumId === 22));
+  tools.set('search_forum_for_game_files', async ({ query, q, game, title, limit = 8 }) => {
+    const asked = String(query ?? q ?? game ?? title ?? '').trim();
+    if (!asked) return MISSING_QUERY;
+    const result = await session.search(asked, { forumId: 22 });
+    const inForum = rankByQuery(asked, result.topics.filter((t) => looksLikeGame(t.title) && t.forumId === 22));
     const elsewhere = result.topics.filter((t) => looksLikeGame(t.title) && t.forumId !== 22);
     const rows = (list) =>
       list.slice(0, Math.min(limit, 20)).map((t) => ({

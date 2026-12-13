@@ -1,7 +1,7 @@
 /* RinDeck — a ten-foot interface: large type, high contrast, one clear focus
    ring. Everything scales off --u so a 4K panel gets the same layout, larger. */
 :root {
-  --u: clamp(14px, 0.83vw, 22px);
+  --u: clamp(15px, 0.95vw, 24px);
   --bg: #08090c;
   --bg-soft: #101218;
   --panel: #161922;
@@ -203,6 +203,14 @@ h3 {
   display: grid;
   grid-template-columns: repeat(var(--cards), minmax(0, 1fr));
   gap: var(--gap, calc(var(--u) * 0.9));
+}
+
+/* Two full rows have to sit inside the television frame. The poster is capped by
+   the height that is actually left after the bars, the header and the captions,
+   so the fold lands in the gap instead of slicing the second row's covers — at
+   2:3 on a 16:9 screen the width-driven size is taller than the room it has. */
+.grid .card .poster {
+  max-height: calc((100vh - var(--bar-h) - var(--u) * 16) / 2);
 }
 
 .card {
@@ -522,8 +530,8 @@ button.btn.danger {
 
 .post .body {
   white-space: pre-wrap;
-  font-size: calc(var(--u) * 0.84);
-  line-height: 1.45;
+  font-size: calc(var(--u) * 0.92);
+  line-height: 1.5;
   max-height: calc(var(--u) * 11);
   overflow: hidden;
   position: relative;

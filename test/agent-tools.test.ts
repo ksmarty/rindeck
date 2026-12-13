@@ -110,6 +110,61 @@ describe('execute', () => {
     expect(out.hint).toContain('open_thread');
   });
 
+  // The live model called this tool as {"game":"Portal 2"}, which searched for
+  // nothing and returned total 0 — indistinguishable from a real dead end, so it
+  // kept rephrasing. Both spellings now reach the same search, and a genuinely
+  // empty title is refused instead of answered.
+  test('the search tools take the argument names the model actually uses', async () => {
+    const { tools, searched } = fakes();
+    const aliased = await tools.execute('search_forum_for_game_files', { game: 'terran dawn' });
+    expect(searched.at(-1)?.query).toBe('terran dawn');
+    expect(aliased.ok).toBe(true);
+    expect(aliased.results.length).toBe(1);
+    expect(aliased.results[0].forumId).toBe(22);
+
+    const titled = await tools.execute('search_games', { title: 'terran dawn' });
+    expect(searched.at(-1)?.query).toBe('terran dawn');
+    expect(titled.ok).toBe(true);
+
+    const empty = await tools.execute('search_forum_for_game_files', { query: '   ' });
+    expect(empty.ok).toBe(false);
+    expect(empty.error).toContain('empty');
+    expect(empty.next).toContain('query');
+  });
+
+  test('open_thread names the resolve_source call for the paste it found', async () => {
+    // The live board's SCS threads carry PrivateBin pastes in the post body, and
+    // a small model reads "truncated text" as "truncated link" and stops. The
+    // tool has to hand it the exact call, with the URL the parser kept whole.
+    const paste = 'https://privatebin.rinuploads.org/?4365554ed1596a64#4jbd88kEAUN38nJWsqoA4x4AksFmRKDEqYRpHiVu6LMm';
+    const { tools } = fakes({
+      session: {
+        async topic(id: number) {
+          return {
+            id,
+            forumId: 22,
+            title: 'SCS - online Portal Series',
+            label: '',
+            posts: [
+              {
+                author: 'SCS God',
+                posted: 'x',
+                subject: '',
+                text: 'Mirror 1 → privatebin link | Portal 2 build 8551890',
+                links: [{ url: paste, kind: 'paste', service: 'privatebin' }],
+              },
+            ],
+          };
+        },
+      },
+    });
+    const out = await tools.execute('open_thread', { topicId: 59238, forumId: 22 });
+    expect(out.pastes).toEqual([{ url: paste, service: 'privatebin' }]);
+    expect(out.hint).toContain('resolve_source');
+    expect(out.hint).toContain(paste);
+    expect(out.note).toContain('complete');
+  });
+
   test('search_forum_for_game_files ranks the query words above board noise', async () => {
     // Exactly what the live board returns for "Witcher 3": the phpBB order puts an
     // unrelated thread sharing the numeral first.

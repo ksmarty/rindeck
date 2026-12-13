@@ -115,10 +115,12 @@ mode rather than "Keyboard" or the app will only see keys.
 
 ```bash
 bunx electrobun prepare                   # project the devkit the tsconfig extends
-bun test                                  # 101 tests: parsing, session, resolver, downloads,
+bun test                                  # 144 tests: parsing, session, resolver, downloads,
                                           #   agent, settings, steam (VDF codec + shortcut writes)
 bun run typecheck                         # tsc --noEmit
 bun run agent:live "Portal 2"             # real endpoint + real forum, records the plan
+bun run agent:live "Portal 2" --stub-browser --download   # no display: headless browser stub,
+                                          #   and the transfer really runs
 bun run verify:paste                      # renders a real PrivateBin paste in the app engine
 ```
 
@@ -129,7 +131,8 @@ because the Electrobun build tool targets the host OS and nothing else — push 
 
 The live script is the honest end-to-end check: it exercises the same agent
 loop the app runs, against the live forum and the live model, and prints every
-tool call. It never transfers the file itself — it records what would be queued.
+tool call. Without `--download` it records what would be queued and transfers
+nothing; with it, the transfer really runs into a temp folder.
 
 ## How the indirection is handled
 

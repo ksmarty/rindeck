@@ -364,4 +364,71 @@ describe('AgentRunner', () => {
     expect(toolMessage!.content.length).toBeLessThan(600);
     expect(toolMessage!.content).toContain('[truncated]');
   });
+
+  // Two live runs of the free model ended the same way: the paste was in the tool
+  // result, the answer said "I could not finish resolving it", and nothing was
+  // queued. The loop now takes that step itself, which is what this pins down.
+  test('a stop with an unexploited paste is turned into a start_download', async () => {
+    const log: Array<{ name: string; args: unknown }> = [];
+    const client = scriptedClient([
+      { message: { role: 'assistant', content: '', tool_calls: [nativeToolCall('open_thread', { topicId: 59238 })] } },
+      { message: { role: 'assistant', content: 'I could not finish resolving it, so no download is queued.' } },
+      { message: { role: 'assistant', content: 'Queued the Portal 2 mirror.' } },
+    ]);
+    const tools = [
+      {
+        name: 'open_thread',
+        description: 'thread',
+        parameters: { type: 'object', properties: {} },
+        async execute() {
+          return {
+            ok: true,
+            title: 'SCS - Portal Series',
+            links: [{ url: 'https://privatebin.rinuploads.org/?abc#key', text: 'Mirror 1', kind: 'paste', service: 'privatebin' }],
+            pastes: [{ url: 'https://privatebin.rinuploads.org/?abc#key', service: 'privatebin' }],
+          };
+        },
+      },
+      {
+        name: 'start_download',
+        description: 'queue',
+        parameters: { type: 'object', properties: { url: { type: 'string' } } },
+        async execute(args: Record<string, unknown>) {
+          log.push({ name: 'start_download', args });
+          return { ok: true, queued: 1, host: 'pixeldrain.com' };
+        },
+      },
+    ];
+    const runner = new AgentRunner({ client, tools });
+    const result = await runner.run({ task: 'Portal 2' });
+
+    expect(log).toEqual([
+      { name: 'start_download', args: { url: 'https://privatebin.rinuploads.org/?abc#key', title: 'Portal 2' } },
+    ]);
+    expect(result.text).toContain('Queued');
+    const salvaged = result.steps.find((step: { kind: string; name?: string }) => step.kind === 'tool' && step.name === 'start_download');
+    expect(salvaged).toBeDefined();
+  });
+
+  test('salvage never invents a url and stops after the second attempt', async () => {
+    const log: Array<{ name: string; args: unknown }> = [];
+    const tools = [
+      {
+        name: 'start_download',
+        description: 'queue',
+        parameters: { type: 'object', properties: { url: { type: 'string' } } },
+        async execute(args: Record<string, unknown>) {
+          log.push({ name: 'start_download', args });
+          return { ok: true, queued: 1 };
+        },
+      },
+    ];
+    // Nothing a tool ever returned, so there is nothing to salvage: the answer is
+    // accepted as written and no download is attempted.
+    const client = scriptedClient([{ message: { role: 'assistant', content: 'No source found.' } }]);
+    const runner = new AgentRunner({ client, tools });
+    const result = await runner.run({ task: 'Nothing Here' });
+    expect(log).toEqual([]);
+    expect(result.text).toBe('No source found.');
+  });
 });

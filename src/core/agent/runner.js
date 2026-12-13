@@ -1,6 +1,9 @@
 // The agent loop: system prompt → tool calls → tool results → final answer.
 const SEARCH_TOOLS = new Set(['search_games', 'search_forum_for_game_files', 'search_forum']);
 const SEARCH_LIMIT = 6;
+// The model is allowed to stop twice with an unexploited link in hand; after
+// that, another automatic attempt would be a loop, not a rescue.
+const SALVAGE_LIMIT = 2;
 
 // Bounded by maxSteps; every step is reported so the TV UI can show what it is
 // doing instead of a spinner.
@@ -223,9 +226,109 @@ export class AgentRunner {
     }
   }
 
+  // Mechanical last step: the model read a thread, saw the paste or the container
+  // in the result, and wrote a summary instead of downloading from it. Every URL
+  // here came out of a tool result, so this cannot invent a source the model never
+  // found — and start_download resolves a paste, a container or a host page by
+  // itself, so one call covers all three shapes.
+  #salvageCall(steps, task) {
+    const tried = new Set(
+      steps
+        .filter((step) => step.kind === 'tool' && step.name === 'start_download')
+        .map((step) => String(step.args?.url ?? '')),
+    );
+    const strong = [];
+    const weak = [];
+    const add = (list, url) => {
+      if (typeof url !== 'string' || !/^https?:\/\//i.test(url)) return;
+      if (strong.includes(url) || weak.includes(url)) return;
+      list.push(url);
+    };
+    for (const step of steps) {
+      if (step.kind !== 'tool') continue;
+      let parsed;
+      try {
+        parsed = JSON.parse(step.result);
+      } catch {
+        continue;
+      }
+      for (const paste of Array.isArray(parsed?.pastes) ? parsed.pastes : []) add(strong, paste?.url);
+      for (const file of Array.isArray(parsed?.files) ? parsed.files : []) add(strong, file?.url);
+      for (const file of Array.isArray(parsed?.fileCandidates) ? parsed.fileCandidates : []) add(strong, file?.url);
+      for (const link of Array.isArray(parsed?.links) ? parsed.links : []) {
+        if (link?.kind === 'paste' || link?.kind === 'container') add(strong, link.url);
+        else if (link?.kind === 'file' || link?.kind === 'host') add(weak, link.url);
+      }
+    }
+    const url = [...strong, ...weak].find((candidate) => !tried.has(candidate));
+    if (!url) return null;
+    return { name: 'start_download', args: { url, title: String(task ?? '').slice(0, 80) } };
+  }
+
+  #queuedIn(steps) {
+    return steps.some(
+      (step) =>
+        step.kind === 'tool' && step.name === 'start_download' &&
+        /"queued":\s*[1-9]/.test(String(step.result ?? '')),
+    );
+  }
+
+  // Executes the salvage call and feeds its result back as if the model had made
+  // it. Returns false when there is nothing to salvage, so the caller can fall
+  // through to the nudge or the final answer.
+  async #attemptSalvage({ steps, task, context, messages, mode, content, onEvent, index, callId }) {
+    const forced = this.#salvageCall(steps, task);
+    if (!forced) return false;
+    const tool = this.tools.find((t) => t.name === forced.name);
+    if (!tool) return false;
+    onEvent({ type: 'tool', name: forced.name, args: forced.args, step: index });
+    let result;
+    try {
+      result = await tool.execute(forced.args, context);
+    } catch (err) {
+      result = { error: err?.message ? String(err.message) : String(err) };
+    }
+    let serialized = JSON.stringify(result ?? null);
+    if (serialized.length > this.maxToolResultChars) {
+      serialized = `${serialized.slice(0, this.maxToolResultChars)}… [truncated]`;
+    }
+    steps.push({ index, kind: 'tool', name: forced.name, args: forced.args, result: serialized });
+    onEvent({ type: 'toolResult', name: forced.name, result, step: index });
+    steps.push({
+      index,
+      kind: 'note',
+      text: `the app ran ${forced.name} itself — the model stopped with that step still open`,
+    });
+    if (mode === 'native') {
+      messages.push({
+        role: 'assistant',
+        content: content || null,
+        tool_calls: [
+          { id: callId, type: 'function', function: { name: forced.name, arguments: JSON.stringify(forced.args) } },
+        ],
+      });
+      messages.push({ role: 'tool', tool_call_id: callId, name: forced.name, content: serialized });
+    } else {
+      messages.push({ role: 'assistant', content: String(content ?? '').trim() || '(stopped early)' });
+      messages.push({ role: 'user', content: `TOOL RESULT ${forced.name}\n${serialized}` });
+      messages.push({
+        role: 'user',
+        content: `${forced.name} was called for you on the link you already had. Continue from that result: say what was queued, or what blocked it.`,
+      });
+    }
+    return true;
+  }
+
   async #loop({ task, context, signal, onEvent, history }) {
     const mode = this.#resolveMode();
-    const system = mode === 'text' ? `${SYSTEM_PROMPT}\n\n${TOOL_PROTOCOL}` : SYSTEM_PROMPT;
+    // The roster is prose, not schema. SubQ Savant answered "none of my tools can
+    // search the forum" with search_games sitting in the request's tool list, so
+    // the names go where a weak model actually reads them.
+    const roster =
+      `\n\nYour tools in this session, every one of them present and callable: ${this.tools.map((t) => t.name).join(', ')}. ` +
+      'search_games searches the forum by title and is the first call for any game name. ' +
+      'Never report a capability as missing before you have tried the tool that provides it.';
+    const system = mode === 'text' ? `${SYSTEM_PROMPT}\n\n${TOOL_PROTOCOL}${roster}` : `${SYSTEM_PROMPT}${roster}`;
     const messages = [{ role: 'system', content: system }, ...history, { role: 'user', content: task }];
     const steps = [];
     let finalText = '';
@@ -238,6 +341,7 @@ export class AgentRunner {
     // budget and the refusal carries the thread ids the model already found.
     const searchCalls = { count: 0, ids: [] };
     let nudged = false;
+    let salvaged = 0;
     let truncated = false;
 
     for (let i = 0; i < this.maxSteps; i += 1) {
@@ -302,10 +406,30 @@ export class AgentRunner {
         // result they have already seen — SubQ Savant did exactly that after one
         // search, having never opened the thread it was given. One nudge, once,
         // catches that without letting a stubborn model loop.
-        const queued = steps.some(
-          (step) => step.kind === 'tool' && step.name === 'start_download' &&
-            /"queued":\s*[1-9]/.test(String(step.result ?? '')),
-        );
+        const queued = this.#queuedIn(steps);
+        // The last resort before giving up: the model stops with a paste or a host
+        // page in a tool result it already read, and never calls start_download on
+        // it. Two runs of the free model did exactly that, so the app takes the
+        // step itself. It uses only URLs a tool returned, and start_download
+        // resolves a paste, a container or a landing page on its own.
+        if (!queued && salvaged < SALVAGE_LIMIT) {
+          const callId = `salvage_${i}_${salvaged + 1}`;
+          const ran = await this.#attemptSalvage({
+            steps,
+            task,
+            context,
+            messages,
+            mode,
+            content,
+            onEvent,
+            index: i,
+            callId,
+          });
+          if (ran) {
+            salvaged += 1;
+            continue;
+          }
+        }
         // Only worth a nudge when a tool result actually holds a lead: a topic id,
         // a file candidate or a link. Otherwise the model already looked and found
         // nothing, and a second look costs steps without changing the answer.
@@ -313,13 +437,20 @@ export class AgentRunner {
           (step) =>
             step.kind === 'tool' && /"topicId":|"fileCandidates":|"links":\[/.test(String(step.result ?? '')),
         );
-        if (!queued && lead && !nudged) {
+        // A refusal that names a missing capability is a hallucination when the
+        // roster above lists it — worth one nudge even with no lead yet.
+        const refused =
+          /\b(I ca(?:n|')?n?o?t|cannot|can't|unable to|no tool|none of (?:the|these|them|my) tools|not available (?:here|in this session))\b/i.test(
+            content,
+          );
+        if (!queued && (lead || refused) && !nudged) {
           nudged = true;
           messages.push({ role: 'assistant', content: content.trim() || '(no answer yet)' });
           messages.push({
             role: 'user',
             content:
-              'You have not queued a download yet. Do not finish: take the next step on a result you already have — open_thread with a topicId from the search, then resolve_source on the paste or container it lists, then start_download on one file candidate. Use only ids and URLs that appeared in a tool result; never invent a URL. If the results truly contain no thread for this game, reply with plain prose naming what is missing.',
+              `You have not queued a download yet, and nothing is missing from your tool list: ${this.tools.map((t) => t.name).join(', ')}. ` +
+              'Do not finish: take the next step on a result you already have — open_thread with a topicId from the search, then resolve_source on the paste or container it lists, then start_download on one file candidate. Use only ids and URLs that appeared in a tool result; never invent a URL. If the results truly contain no thread for this game, reply with plain prose naming what is missing.',
           });
           steps.push({ index: i, kind: 'note', text: 'nudged: answer came before a download' });
           onEvent({ type: 'note', text: 'nudged the agent to keep going', step: i });
@@ -423,6 +554,24 @@ export class AgentRunner {
     }
 
     if (!finalText) {
+      // The budget ran out mid-search with a usable link already in hand — the
+      // third live run spent twelve steps rephrasing searches and never got to
+      // the paste it had read. Take the mechanical step before writing the
+      // closing paragraph, so the paragraph describes a queued download.
+      if (salvaged < SALVAGE_LIMIT && !this.#queuedIn(steps)) {
+        const ran = await this.#attemptSalvage({
+          steps,
+          task,
+          context,
+          messages,
+          mode,
+          content: '',
+          onEvent,
+          index: this.maxSteps,
+          callId: `salvage_${this.maxSteps}_${salvaged + 1}`,
+        });
+        if (ran) salvaged += 1;
+      }
       // Out of steps with the tool loop still open: ask for the closing paragraph
       // without tools. A real answer beats "step limit reached" on a TV.
       const summary = await this.#summarise(messages, signal).catch(() => '');

@@ -1,6 +1,6 @@
 {
   "name": "rindeck",
-  "version": "0.1.3",
+  "version": "0.1.4",
   "private": true,
   "description": "TV-first front end for cs.rin.ru with an agent that finds and queues the download.",
   "type": "module",

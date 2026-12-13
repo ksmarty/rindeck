@@ -1,0 +1,22 @@
+{
+  "name": "rindeck",
+  "version": "0.1.0",
+  "private": true,
+  "description": "TV-first front end for cs.rin.ru with an agent that finds and queues the download.",
+  "type": "module",
+  "scripts": {
+    "start": "bun scripts/preview/dev.ts",
+    "dev": "bun scripts/preview/dev.ts",
+    "app:dev": "hutch electrobun dev --watch",
+    "build": "hutch electrobun build --env=stable",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "bun test test",
+    "preview:build": "bun build scripts/preview/preview.ts --target=browser --outdir=.preview --tsconfig-override tsconfig.preview.json && cp src/mainview/index.html src/mainview/index.css .preview/ && sed -i 's#src=\"index.js\"#src=\"preview.js\"#' .preview/index.html",
+    "preview": "bun scripts/preview/dev.ts",
+    "agent:live": "bun scripts/live-agent.ts",
+    "verify:paste": "bun scripts/verify-paste.ts"
+  },
+  "devDependencies": {
+    "@types/bun": "latest"
+  }
+}

@@ -1,0 +1,134 @@
+# RinDeck
+
+A TV-first front end for the CS.RIN.RU forum. Search a game, see it as a title
+card with real Steam art, and let an embedded agent walk the forum's indirection
+— game thread → Steam Content Sharing thread → paste → file host — until it has
+a real download queued.
+
+Built with [Electrobun](https://electrobun.dev): Bun in the main process, the
+system webview for the UI (WebView2 on Windows), typed RPC in between. No
+bundler, no framework, no runtime dependency beyond the electrobun SDK.
+
+---
+
+## What it does
+
+- **Browse.** Forum indexes, topic lists and paged topics parsed from the live
+  site, with Steam artwork (600×900 cover, 16:9 fallback) resolved per title.
+- **Search.** Forum-wide search with title-only matching, plus local filters —
+  section, sort by newest / replies / views, and a "hide pinned" switch.
+- **Agent download.** Give it a game name. It searches, opens the thread,
+  follows the section link into Steam Content Sharing, reads the paste, and
+  either queues the file or tells you exactly which click a human has to make.
+  Every step streams into the panel as it happens.
+- **Downloads.** Resumable, two at a time, with speed and ETA, pause / resume /
+  cancel, persisted across restarts, and an "open folder" that works on Windows.
+- **Library.** Scans the install directory for executables and launches them,
+  so the box can boot straight into a game without a mouse.
+- **Gamepad.** Full D-pad / stick navigation with spatial focus, A to select,
+  B to go back, X for the agent, Y for search, LB/RB for tabs, Start for
+  settings. Mouse and keyboard still work everywhere.
+
+## Requirements
+
+**To run the packaged app:** Windows 11 (WebView2 is preinstalled) or Windows 10
+with the WebView2 runtime. macOS 14+ and Ubuntu 24.04+ also build.
+
+**To build:** the Hutch CLI that ships with electrobun, plus Bun.
+
+> Builds are host-only. `hutch electrobun build` rejects a cross-OS target, so
+> the Windows `.exe` has to be produced on a Windows machine. Nothing in the
+> app is platform-specific apart from the paths it resolves at runtime.
+
+## Run it
+
+```bash
+# development, with the webview reloading on save
+hutch electrobun dev --watch
+
+# release build into ./build/<env>-<os>-<arch>/
+hutch electrobun build --env=stable
+```
+
+`hutch` lives in the devkit (`./.hutch/bin/hutch` after `hutch electrobun
+prepare`, or install it globally and drop the prefix).
+
+First launch opens on Browse with the Steam Content Sharing section selected.
+Open Settings (Start, or the gear in the header) and fill in:
+
+- **Install location** — where downloads land and where the library scans.
+  Defaults to `Downloads\RinDeck Games`.
+- **Forum login** — your CS.RIN.RU username and password. Stored under the app
+  data directory in `settings.json`; the session cookie lives in memory.
+- **Agent** — endpoint, API key, model. Defaults are pre-filled for the free
+  OpenCode Go endpoint (`subq-savant-1.4-free`).
+
+## Steam, fullscreen, controllers
+
+The app is a normal window, so adding it as a non-Steam game works the usual
+way: **Steam → Games → Add a Non-Steam Game → Browse** to the `RinDeck.exe`.
+Launch options the app understands:
+
+```
+--fullscreen    force fullscreen for this launch, whatever the saved setting says
+--windowed      force a window, for the times a TV is not the screen
+```
+
+The window opens fullscreen on first run (`ui.fullscreen` in settings) and
+`F11` toggles it. Steam Input passes a standard XInput pad straight through;
+the in-app mapping is fixed and needs no configuration, so a Steam Input
+controller layout is not required — but if you use one, keep it in "Gamepad"
+mode rather than "Keyboard" or the app will only see keys.
+
+## Testing
+
+```bash
+bun test test              # 79 tests: parsing, session, resolver, downloads, agent, settings
+node_modules/.bin/tsc -p tsconfig.json --noEmit
+bun scripts/live-agent.ts "Portal 2"    # real endpoint + real forum, records the plan without downloading
+```
+
+The live script is the honest end-to-end check: it exercises the same agent
+loop the app runs, against the live forum and the live model, and prints every
+tool call. It never transfers the file itself — it records what would be queued.
+
+## How the indirection is handled
+
+```
+forum thread (f=10)  ──►  Steam Content Sharing thread (f=22)
+                                │
+                                ├─► PrivateBin paste (rinuploads.org)
+                                │       │  Cloudflare managed challenge
+                                │       ▼
+                                │   rendered in the app's own engine
+                                ▼
+                      FileCrypt / file hosts  ──►  direct URL  ──►  download
+```
+
+- `src/core/rin/session.js` — the forum client. Solves the site's
+  `securitytoken` gate, keeps cookies, logs in, rate-limits requests.
+- `src/core/rin/parse.js` — the HTML to data layer, written against saved
+  fixtures in `test/fixtures`.
+- `src/bun/resolver.ts` — classifies a URL: direct file, paste, container,
+  protected host, or "a human has to click". Uses a real HTTP probe first and
+  only falls back to a hidden window when the page genuinely needs JavaScript.
+- `src/bun/pageReader.ts` — that hidden window: renders, polls for the rendered
+  text, returns links. Hands its cookies to the HTTP client afterwards.
+- `src/core/agent/` — the endpoint client and the tool loop, with a text-based
+  tool protocol fallback for models that reject `tools` in the request.
+- `src/mainview/` — the UI: views, spatial focus engine, gamepad polling, the
+  on-screen keyboard for search on a controller.
+
+## Known limits
+
+- **The free model is inconsistent at native tool calling.** The agent detects
+  it, retries in text-prompt mode, and both paths are covered by tests — but a
+  small free model still occasionally picks a wrong tool. The panel shows every
+  step, so a bad call is visible rather than silent.
+- **Some hosts are Cloudflare-protected end to end.** The resolver will name the
+  host and stop with a precise instruction instead of pretending it succeeded.
+- **Pastes are read through the app's engine,** which costs a few seconds per
+  paste. That is why it runs last, after a cheaper HTTP path.
+- **The library scanner guesses.** It looks for `.exe` files in the install
+  directory and below; a game that buries its launcher three levels deep still
+  launches, but the card shows the executable name, not the marketing title.

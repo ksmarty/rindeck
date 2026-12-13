@@ -1,0 +1,2878 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" dir="ltr" lang="en-gb" xml:lang="en-gb">
+<head>
+
+<meta http-equiv="content-type" content="text/html; charset=UTF-8" />
+<meta http-equiv="content-language" content="en-gb" />
+<meta http-equiv="content-style-type" content="text/css" />
+<meta http-equiv="imagetoolbar" content="no" />
+<meta name="resource-type" content="document" />
+<meta name="distribution" content="global" />
+<meta name="keywords" content="" />
+<meta name="description" content="Cracking Steam and coding Steam related tools and emulators since 2003. Get all Steam games you want and play them the way you want to - for free!" />
+<meta name="robots" content="noindex,nofollow" />
+
+<title>CS RIN - Steam Underground &bull; Search</title>
+
+<link rel="alternate" type="application/atom+xml" title="Feed - CS RIN - Steam Underground" href="https://cs.rin.ru/forum/feed.php" /><link rel="alternate" type="application/atom+xml" title="Feed - All forums" href="https://cs.rin.ru/forum/feed.php?mode=forums" /><link rel="alternate" type="application/atom+xml" title="Feed - New Topics" href="https://cs.rin.ru/forum/feed.php?mode=topics" /><link rel="alternate" type="application/atom+xml" title="Feed - Active Topics" href="https://cs.rin.ru/forum/feed.php?mode=topics_active" />
+
+<link rel="stylesheet" href="./styles/rinDark/theme/stylesheet.css" type="text/css" />
+<!-- <script type="text/javascript" src="./mobiquo/tapatalkdetect.js"></script> -->
+<script type="text/javascript" src="./styles/subsilver2/template/forum_fn.js"></script>
+<!-- <script type="text/javascript" src="//yandex.st/share/share.js" charset="utf-8"></script>-->
+<script type="text/javascript">
+// <![CDATA[
+
+
+function popup(url, width, height, name)
+{
+	if (!name)
+	{
+		name = '_popup';
+	}
+
+	window.open(url.replace(/&amp;/g, '&'), name, 'height=' + height + ',resizable=yes,scrollbars=yes,width=' + width);
+	return false;
+}
+
+function jumpto()
+{
+	var page = prompt('Enter the page number you wish to go to:', '1');
+	var per_page = '100';
+	var base_url = './search.php?st=0&amp;sk=t&amp;sd=d&amp;sr=topics&amp;keywords=portal+2&amp;sf=titleonly';
+
+	if (page !== null && !isNaN(page) && page == Math.floor(page) && page > 0)
+	{
+		if (base_url.indexOf('?') == -1)
+		{
+			document.location.href = base_url + '?start=' + ((page - 1) * per_page);
+		}
+		else
+		{
+			document.location.href = base_url.replace(/&amp;/g, '&') + '&start=' + ((page - 1) * per_page);
+		}
+	}
+}
+
+/**
+* Find a member
+*/
+function find_username(url)
+{
+	popup(url, 760, 570, '_usersearch');
+	return false;
+}
+
+/**
+* Mark/unmark checklist
+* id = ID of parent container, name = name prefix, state = state [true/false]
+*/
+function marklist(id, name, state)
+{
+	var parent = document.getElementById(id);
+	if (!parent)
+	{
+		eval('parent = document.' + id);
+	}
+
+	if (!parent)
+	{
+		return;
+	}
+
+	var rb = parent.getElementsByTagName('input');
+	
+	for (var r = 0; r < rb.length; r++)
+	{
+		if (rb[r].name.substr(0, name.length) == name)
+		{
+			rb[r].checked = state;
+		}
+	}
+}
+
+
+
+// ]]>
+
+// RIN donation overlay
+//subsilver2
+window.onload = onloadFunction;
+//proSilver
+if (!(typeof onload_functions === 'undefined')) {
+	onload_functions.push('onloadFunction();');
+} 
+
+function overlayconfirm() {
+  document.getElementById("overlay").style.display = "none";
+  document.cookie = "csrin_overlay=0; path=/forum; max-age=31536000";
+}
+
+function onloadFunction()
+{
+    // RIN donation overlay
+    // if cookie NOT set, display
+    var decodedCookie = decodeURIComponent(document.cookie);
+    if (decodedCookie.search("csrin_overlay=0") === -1)
+    {
+        //document.getElementById("overlay").style.display = "block";
+    }
+}
+
+// RIN: load page in the background
+function loadAsync(page, returnTarget, returnText, returnClass) {
+    var xhttp = new XMLHttpRequest();
+    xhttp.onload = () => {
+        if (xhttp.readyState === XMLHttpRequest.DONE) {
+            if (xhttp.status === 200) {
+                console.log("yay");
+                var successText = document.createElement("span");
+                successText.innerHTML = returnText;
+                successText.className = returnClass;
+                returnTarget.replaceWith(successText);
+            } else {
+                console.error(xhttp.statusText);
+            }
+        }
+    };
+    xhttp.open("GET", page, true);
+    xhttp.send();
+}
+
+// RIN image resizer
+function resizeimg(img)
+{
+    if (img.style.maxHeight == 'none')
+        img.style.maxHeight = '250px';
+    else
+        img.style.maxHeight = 'none';
+}
+</script>
+
+<!-- Malicious filehosts -->
+<script type="text/javascript">
+function reveal_unsafe(e) {
+  e.style.display = "none";
+  e.parentElement.getElementsByClassName('link_unsafe')[0].style.display = "inline";
+}
+</script>
+<style></style>
+<style>
+.link_unsafe_overlay {
+  --warning-color: red;
+  border-style:dashed;
+  border-color: var(--warning-color);
+  border-width: thin;
+  width: fit-content;
+  display: inline-block;
+  color: var(--warning-color);
+}
+
+.link_unsafe_overlay2 {
+  --warning-color: orange;
+  border-style:dashed;
+  border-color: var(--warning-color);
+  border-width: thin;
+  width: fit-content;
+  display: inline-block;
+  color: var(--warning-color);
+}
+
+.link_unsafe_reveal {
+  cursor: pointer;
+  color: #AAAAAA;
+}
+
+.link_unsafe {
+  display: none;
+}
+
+.link_unsafe_note {
+  font-size: 0.8em;
+  vertical-align: super;
+  position: relative;
+}
+
+.tooltip {
+  border-bottom: 1px dotted green;
+  color: green;
+  cursor: pointer;
+}
+
+.tooltiptext {
+  visibility: hidden;
+  font-size: 1.3em;
+  width: 22em;
+  color: var(--warning-color);
+  background-color: black;
+  text-align: center;
+  padding: 0.5em 0.5em;
+  border-radius: 6px;
+  position: absolute;
+  cursor: default;
+  z-index: 1;
+  top: 100%;
+  left: -13em;
+}
+
+.tooltip:hover .tooltiptext {
+  visibility: visible;
+}
+</style>
+
+<!-- Donation overlay --><!-- duplicated here because of caching issues -->
+<style>
+#overlay {
+  position: fixed;
+  width: 40%;
+  height: 40%;
+  top: 50%;
+  left: 50%;
+  margin-right: -50%; 
+  right: 0;
+  bottom: 0;
+  min-width: 300px;
+  min-height: 300px;
+  background-color: rgba(0,0,0,0.9);
+  z-index: 2;
+  transform: translate(-50%, -50%);
+  border: 1px solid #777777;
+  display: none;
+}
+
+#overlaytext {
+  position: absolute;
+  top: 10%;
+  left: 10%;
+  font-size: 1.2em;
+  color: white;
+  transform: translate(-5%,-5%);
+  -ms-transform: translate(-5%,-5%);
+}
+
+#overlayconfirmbtn {
+  position: absolute;
+  left: 50%;
+  transform: translate(-50%, -50%); 
+  bottom: 0px;
+  font-size: 1.2em;
+  padding: 1px 5px;
+}
+</style>
+<!-- RIN: image resize and page stretch fix -->
+<style>
+.postbody img,
+.postbody ~ table img {
+  max-width: 95%;
+  max-height: 250px;
+}
+</style>
+
+</head>
+<body class="ltr">
+
+<!-- Donation overlay -->
+<div id="overlay">
+  <div id="overlaytext">
+  <p align="center">We need your help!</p>
+  <br /><br />
+  <p>For 17 years, this forum has served us as a platform for sharing games with each other, graciously hosted by the owner of RIN for all this time. Sadly, he can no longer afford our server.</p>
+  <br /><br />
+  <p>To keep this forum alive, we need your help with covering the hosting expenses.</p>
+  <br /><br />
+  <p>For more information, click <a href="../donate" target="_blank" onclick="overlayconfirm()">here</a>.</p>
+  
+  </div>
+  <a id="overlayconfirmbtn" onclick="overlayconfirm()" href="javascript:overlayconfirm();">Close</a>
+</div>
+
+<table align="center" width="100%" class="bodyline">
+	<tr>
+		<td>
+<a name="top"></a>		
+<div id="wrapheader">
+
+	<div id="logodesc">
+		<table width="100%" cellspacing="0">
+		<tr>
+			<td><a href="./index.php"><img src="./styles/rinDark/imageset/site_logo-2.png" alt="Logo" title="Logo" /></a></td>
+			<td width="100%" align="center"><h1>CS RIN - Steam Underground</h1><span class="gen">cs.rin.ru | csrin.org | The password is usually one of these.</span></td>
+		</tr>
+		</table>
+	</div>
+
+	<div id="menubar">
+		<table width="100%" cellspacing="0">
+		<tr>
+			<td class="genmed">
+				<a href="../rules"><img src="./styles/rinDark/theme/images/icon_mini_rules.gif" width="14" height="14" alt="*" /> Forum rules</a>
+                &nbsp;:: &nbsp;<a href="../donate"><img src="./styles/rinDark/theme/images/icon_donate.gif" width="14" height="14" alt="*" /> Donate</a>
+			</td>
+			<td class="genmed" align="right">
+                <a href="chat.php"><img src="./styles/rinDark/theme/images/icon_mini_irc.gif" width="14" height="14" alt="*" /> Chat</a>
+				&nbsp;:: &nbsp;<a href="./viewtopic.php?f=43&amp;t=98158"><img src="./styles/rinDark/theme/images/icon_mini_faq.gif" width="12" height="13" alt="*" /> FAQ</a><!--<sup style="color:#FF0000;"> new!</sup>-->
+				&nbsp;:: &nbsp;<a href="./memberlist.php"><img src="./styles/rinDark/theme/images/icon_mini_members.gif" width="12" height="13" alt="*" /> Members</a>
+			</td>
+		</tr>
+		</table>
+		<br>
+		<table width="100%" cellspacing="0">
+		<tr>
+			<td class="genmed">
+				 <a href="./ucp.php"><img src="./styles/rinDark/theme/images/icon_mini_profile.gif" width="12" height="13" alt="*" /> User Control Panel</a> &nbsp;:: &nbsp;<a href="./ucp.php?i=pm&amp;folder=inbox"><img src="./styles/rinDark/theme/images/icon_mini_message.gif" width="12" height="13" alt="*" /> <strong>0</strong> new messages</a>
+			</td>
+			<td class="genmed" align="right">
+				<a href="./search.php"><img src="./styles/rinDark/theme/images/icon_mini_search.gif" width="12" height="13" alt="*" /> Search</a>
+                        &nbsp;:: &nbsp;<a href="./ucp.php?mode=logout&amp;sid=75b3907a75039125dbb69d06455be19f"><img src="./styles/rinDark/theme/images/icon_mini_login.gif" width="12" height="13" alt="*" /> Logout [ ksmarty ]</a>
+				
+			</td>
+		</tr>
+		</table>
+		
+		<table width="100%" cellspacing="0">
+		<tr>
+			<td class="genmed">
+				
+			</td>
+		</tr>
+		</table>
+	</div>
+
+	<div id="datebar">
+		<table width="100%" cellspacing="0">
+			<td class="gensmall">Last visit was: Tuesday, 20 Oct 2026, 21:10</td>
+            
+			<td class="gensmall" align="right">It is currently Sunday, 13 Dec 2026, 00:31<br /></td>
+		</tr>
+		</table>
+	</div>
+
+	<div>
+		<table width="100%" cellspacing="0">
+		<br>
+		<tr>
+			<td class="genmed" align="right"></td>
+		</tr>
+		</table>
+</div>
+</div>
+
+<div id="wrapcentre">
+
+	
+	<p class="searchbar">
+		<span style="float: left;"><a href="./search.php?search_id=unanswered">View unanswered posts</a> | <a href="./search.php?search_id=active_topics">View active topics</a></span>
+		
+		<span style="float: right;"><a href="./search.php?search_id=unreadposts">View unread posts</a> | <a href="./search.php?search_id=newposts">View new posts</a> | <a href="./search.php?search_id=egosearch">View your posts</a></span>
+		
+	</p>
+	
+
+	<br style="clear: both;" />
+
+	<table class="tablebg" width="100%" cellspacing="1" cellpadding="0" style="margin-top: 5px;">
+	<tr>
+		<td class="row5">
+			<p class="breadcrumbs"><a class="breadcrumbs" href="./index.php">Board index</a></p>
+			
+		<div id="search-box">
+			<form method="post" id="search" action="./search.php?st=0&amp;sk=t&amp;sd=d&amp;sr=topics&amp;keywords=portal+2&amp;sf=titleonly">
+				<input class="inputbox search tiny" type="text" name="add_keywords" id="search_keywords" value="Search these results" size="23" onclick="if(this.value=='Search these results')this.value='';" onblur="if(this.value=='')this.value='Search these results';"/> 
+				<input class="button1" type="submit" name="submit" value="Search" />
+			</form>
+		</div>
+
+
+		</td>
+	</tr>
+	</table>
+
+	<br />
+
+<form method="post" action="./search.php?st=0&amp;sk=t&amp;sd=d&amp;sr=topics&amp;keywords=portal+2&amp;sf=titleonly">
+
+<table width="100%" cellspacing="1">
+<tr>
+	<td colspan="2"><span class="titles">Search found 171 matches</span><br /></td>
+</tr>
+<tr>
+	<td class="genmed">Search term used: <a href="./search.php?st=0&amp;sk=t&amp;sd=d&amp;sr=topics&amp;keywords=portal+2&amp;sf=titleonly"><b>portal 2</b></a> ignored: <b>2</b></td>
+	<td align="right"><span class="genmed">Search these results: </span><input class="post" type="text" name="add_keywords" value="" /> <input class="btnlite" type="submit" name="submit" value="Go" /></td>
+</tr>
+</table>
+
+<br clear="all" />
+
+
+
+	<table class="tablebg" width="100%" cellspacing="1">
+	<tr>
+		<th width="4%" nowrap="nowrap">&nbsp;</th>
+		<th colspan="2" nowrap="nowrap">&nbsp;Topics&nbsp;</th>
+		<th nowrap="nowrap">&nbsp;Author&nbsp;</th>
+		<th nowrap="nowrap">&nbsp;Replies&nbsp;</th>
+		<th nowrap="nowrap">&nbsp;Views&nbsp;</th>
+		<th nowrap="nowrap">&nbsp;Last post&nbsp;</th>
+	</tr>
+	
+		<tr valign="middle">
+			<td class="row1" width="25" align="center"><img src="./styles/rinDark/imageset/topic_unread_hot.png" width="31" height="27" alt="Unread posts" title="Unread posts" /></td>
+			<td class="row1" width="25" align="center">
+			
+			</td>
+			<td class="row1">
+				<a href="./viewtopic.php?f=10&amp;t=82159&amp;hilit=portal+2&amp;view=unread#unread"><img src="./styles/rinDark/imageset/icon_topic_newest.gif" width="18" height="9" alt="View first unread post" title="View first unread post" /></a>
+				<img src="./styles/rinDark/imageset/icon_topic_attach.gif" width="10" height="13" alt="Attachment(s)" title="Attachment(s)" /> <a href="./viewtopic.php?f=10&amp;t=82159&amp;hilit=portal+2" class="topictitle"><span style="color:#258CBC;">[</span><span style="color:#258CBC;font-size: 0.9em;">Info</span><span style="color:#258CBC;">]</span> Portal</a>
+				
+					<p class="gensmall"> [ <img src="./styles/rinDark/imageset/icon_post_target.gif" width="12" height="9" alt="Go to page" title="Go to page" />Go to page: <a href="./viewtopic.php?f=10&amp;t=82159&amp;hilit=portal+2">1</a><span class="page-dots"> ... </span><a href="./viewtopic.php?f=10&amp;t=82159&amp;hilit=portal+2&amp;start=210">15</a><span class="page-sep">, </span><a href="./viewtopic.php?f=10&amp;t=82159&amp;hilit=portal+2&amp;start=225">16</a><span class="page-sep">, </span><a href="./viewtopic.php?f=10&amp;t=82159&amp;hilit=portal+2&amp;start=240">17</a> ] </p>
+				
+					<p class="gensmall">in <a href="./viewforum.php?f=10">Main Forum</a></p>
+				
+			</td>
+			<td class="row2" width="100" align="center"><p class="topicauthor"><a href="./memberlist.php?mode=viewprofile&amp;u=439862">Whatever.</a></p></td>
+			<td class="row1" width="50" align="center"><p class="topicdetails">248</p></td>
+			<td class="row2" width="50" align="center"><p class="topicdetails">44481</p></td>
+			<td class="row1" width="120" align="center">
+				<p class="topicdetails">Thursday, 10 Dec 2026, 05:27</p>
+				<p class="topicdetails"><a href="./memberlist.php?mode=viewprofile&amp;u=2701332">Dash_Master</a>
+					<a href="./viewtopic.php?f=10&amp;t=82159&amp;hilit=portal+2&amp;p=3641342#p3641342"><img src="./styles/rinDark/imageset/icon_topic_latest.gif" width="18" height="9" alt="View the latest post" title="View the latest post" /></a>
+				</p>
+			</td>
+		</tr>
+	
+		<tr valign="middle">
+			<td class="row1" width="25" align="center"><img src="./styles/rinDark/imageset/topic_unread_hot.png" width="31" height="27" alt="Unread posts" title="Unread posts" /></td>
+			<td class="row1" width="25" align="center">
+			
+			</td>
+			<td class="row1">
+				<a href="./viewtopic.php?f=10&amp;t=59237&amp;hilit=portal+2&amp;view=unread#unread"><img src="./styles/rinDark/imageset/icon_topic_newest.gif" width="18" height="9" alt="View first unread post" title="View first unread post" /></a>
+				<img src="./styles/rinDark/imageset/icon_topic_attach.gif" width="10" height="13" alt="Attachment(s)" title="Attachment(s)" /> <a href="./viewtopic.php?f=10&amp;t=59237&amp;hilit=portal+2" class="topictitle"><span style="color:#258CBC;">[</span><span style="color:#258CBC;font-size: 0.9em;">Info</span><span style="color:#258CBC;">]</span> Portal 2</a>
+				
+					<p class="gensmall"> [ <img src="./styles/rinDark/imageset/icon_post_target.gif" width="12" height="9" alt="Go to page" title="Go to page" />Go to page: <a href="./viewtopic.php?f=10&amp;t=59237&amp;hilit=portal+2">1</a><span class="page-dots"> ... </span><a href="./viewtopic.php?f=10&amp;t=59237&amp;hilit=portal+2&amp;start=2370">159</a><span class="page-sep">, </span><a href="./viewtopic.php?f=10&amp;t=59237&amp;hilit=portal+2&amp;start=2385">160</a><span class="page-sep">, </span><a href="./viewtopic.php?f=10&amp;t=59237&amp;hilit=portal+2&amp;start=2400">161</a> ] </p>
+				
+					<p class="gensmall">in <a href="./viewforum.php?f=10">Main Forum</a></p>
+				
+			</td>
+			<td class="row2" width="100" align="center"><p class="topicauthor"><a href="./memberlist.php?mode=viewprofile&amp;u=439862">Whatever.</a></p></td>
+			<td class="row1" width="50" align="center"><p class="topicdetails">2409</p></td>
+			<td class="row2" width="50" align="center"><p class="topicdetails">421401</p></td>
+			<td class="row1" width="120" align="center">
+				<p class="topicdetails">Tuesday, 08 Dec 2026, 12:13</p>
+				<p class="topicdetails"><a href="./memberlist.php?mode=viewprofile&amp;u=2701332">Dash_Master</a>
+					<a href="./viewtopic.php?f=10&amp;t=59237&amp;hilit=portal+2&amp;p=3640414#p3640414"><img src="./styles/rinDark/imageset/icon_topic_latest.gif" width="18" height="9" alt="View the latest post" title="View the latest post" /></a>
+				</p>
+			</td>
+		</tr>
+	
+		<tr valign="middle">
+			<td class="row1" width="25" align="center"><img src="./styles/rinDark/imageset/topic_unread.png" width="31" height="27" alt="Unread posts" title="Unread posts" /></td>
+			<td class="row1" width="25" align="center">
+			
+			</td>
+			<td class="row1">
+				<a href="./viewtopic.php?f=10&amp;t=119828&amp;hilit=portal+2&amp;view=unread#unread"><img src="./styles/rinDark/imageset/icon_topic_newest.gif" width="18" height="9" alt="View first unread post" title="View first unread post" /></a>
+				 <a href="./viewtopic.php?f=10&amp;t=119828&amp;hilit=portal+2" class="topictitle"><span style="color:#258CBC;">[</span><span style="color:#258CBC;font-size: 0.9em;">Info</span><span style="color:#258CBC;">]</span> Aperture Tag The Paint Gun Testing Initiative - Portal 2 MOD</a>
+				
+					<p class="gensmall"> [ <img src="./styles/rinDark/imageset/icon_post_target.gif" width="12" height="9" alt="Go to page" title="Go to page" />Go to page: <a href="./viewtopic.php?f=10&amp;t=119828&amp;hilit=portal+2">1</a><span class="page-sep">, </span><a href="./viewtopic.php?f=10&amp;t=119828&amp;hilit=portal+2&amp;start=15">2</a> ] </p>
+				
+					<p class="gensmall">in <a href="./viewforum.php?f=10">Main Forum</a></p>
+				
+			</td>
+			<td class="row2" width="100" align="center"><p class="topicauthor"><a href="./memberlist.php?mode=viewprofile&amp;u=496875" style="color: #ACBFAC;" class="username-coloured">Rui</a></p></td>
+			<td class="row1" width="50" align="center"><p class="topicdetails">18</p></td>
+			<td class="row2" width="50" align="center"><p class="topicdetails">1925</p></td>
+			<td class="row1" width="120" align="center">
+				<p class="topicdetails">Sunday, 06 Dec 2026, 07:12</p>
+				<p class="topicdetails"><a href="./memberlist.php?mode=viewprofile&amp;u=2701332">Dash_Master</a>
+					<a href="./viewtopic.php?f=10&amp;t=119828&amp;hilit=portal+2&amp;p=3639341#p3639341"><img src="./styles/rinDark/imageset/icon_topic_latest.gif" width="18" height="9" alt="View the latest post" title="View the latest post" /></a>
+				</p>
+			</td>
+		</tr>
+	
+		<tr valign="middle">
+			<td class="row1" width="25" align="center"><img src="./styles/rinDark/imageset/topic_unread.png" width="31" height="27" alt="Unread posts" title="Unread posts" /></td>
+			<td class="row1" width="25" align="center">
+			
+			</td>
+			<td class="row1">
+				<a href="./viewtopic.php?f=24&amp;t=163137&amp;hilit=portal+2&amp;view=unread#unread"><img src="./styles/rinDark/imageset/icon_topic_newest.gif" width="18" height="9" alt="View first unread post" title="View first unread post" /></a>
+				 <a href="./viewtopic.php?f=24&amp;t=163137&amp;hilit=portal+2" class="topictitle"><span style="color:#258CBC;">[</span><span style="color:#258CBC;font-size: 0.9em;">Info</span><span style="color:#258CBC;">]</span> Portal 1 Mod &gt; Portal 2 Mod; Remake community; Bas4c</a>
+				
+					<p class="gensmall">in <a href="./viewforum.php?f=24">Junk</a></p>
+				
+			</td>
+			<td class="row2" width="100" align="center"><p class="topicauthor"><a href="./memberlist.php?mode=viewprofile&amp;u=2504321">Bas4c</a></p></td>
+			<td class="row1" width="50" align="center"><p class="topicdetails">1</p></td>
+			<td class="row2" width="50" align="center"><p class="topicdetails">160</p></td>
+			<td class="row1" width="120" align="center">
+				<p class="topicdetails">Tuesday, 01 Dec 2026, 10:24</p>
+				<p class="topicdetails"><a href="./memberlist.php?mode=viewprofile&amp;u=916835" style="color: #00BF00;" class="username-coloured">Valentine</a>
+					<a href="./viewtopic.php?f=24&amp;t=163137&amp;hilit=portal+2&amp;p=3636206#p3636206"><img src="./styles/rinDark/imageset/icon_topic_latest.gif" width="18" height="9" alt="View the latest post" title="View the latest post" /></a>
+				</p>
+			</td>
+		</tr>
+	
+		<tr valign="middle">
+			<td class="row1" width="25" align="center"><img src="./styles/rinDark/imageset/topic_unread.png" width="31" height="27" alt="Unread posts" title="Unread posts" /></td>
+			<td class="row1" width="25" align="center">
+			
+			</td>
+			<td class="row1">
+				<a href="./viewtopic.php?f=10&amp;t=161557&amp;hilit=portal+2&amp;view=unread#unread"><img src="./styles/rinDark/imageset/icon_topic_newest.gif" width="18" height="9" alt="View first unread post" title="View first unread post" /></a>
+				 <a href="./viewtopic.php?f=10&amp;t=161557&amp;hilit=portal+2" class="topictitle"><span style="color:#258CBC;">[</span><span style="color:#258CBC;font-size: 0.9em;">Info</span><span style="color:#258CBC;">]</span> BRAZILIAN DRUG DEALER BEFORE 4: DEMONS FROM THE PORTAL TO</a>
+				
+					<p class="gensmall">in <a href="./viewforum.php?f=10">Main Forum</a></p>
+				
+			</td>
+			<td class="row2" width="100" align="center"><p class="topicauthor"><a href="./memberlist.php?mode=viewprofile&amp;u=625155" style="color: #5A4BBC;" class="username-coloured">bullwinkle</a></p></td>
+			<td class="row1" width="50" align="center"><p class="topicdetails">4</p></td>
+			<td class="row2" width="50" align="center"><p class="topicdetails">638</p></td>
+			<td class="row1" width="120" align="center">
+				<p class="topicdetails">Friday, 06 Nov 2026, 03:57</p>
+				<p class="topicdetails"><a href="./memberlist.php?mode=viewprofile&amp;u=3826540">Harvey Harvington</a>
+					<a href="./viewtopic.php?f=10&amp;t=161557&amp;hilit=portal+2&amp;p=3621980#p3621980"><img src="./styles/rinDark/imageset/icon_topic_latest.gif" width="18" height="9" alt="View the latest post" title="View the latest post" /></a>
+				</p>
+			</td>
+		</tr>
+	
+		<tr valign="middle">
+			<td class="row1" width="25" align="center"><img src="./styles/rinDark/imageset/topic_unread.png" width="31" height="27" alt="Unread posts" title="Unread posts" /></td>
+			<td class="row1" width="25" align="center">
+			
+			</td>
+			<td class="row1">
+				<a href="./viewtopic.php?f=10&amp;t=128692&amp;hilit=portal+2&amp;view=unread#unread"><img src="./styles/rinDark/imageset/icon_topic_newest.gif" width="18" height="9" alt="View first unread post" title="View first unread post" /></a>
+				<img src="./styles/rinDark/imageset/icon_topic_attach.gif" width="10" height="13" alt="Attachment(s)" title="Attachment(s)" /> <a href="./viewtopic.php?f=10&amp;t=128692&amp;hilit=portal+2" class="topictitle"><span style="color:#258CBC;">[</span><span style="color:#258CBC;font-size: 0.9em;">Info</span><span style="color:#258CBC;">]</span> Portal Dungeon</a>
+				
+					<p class="gensmall"> [ <img src="./styles/rinDark/imageset/icon_post_target.gif" width="12" height="9" alt="Go to page" title="Go to page" />Go to page: <a href="./viewtopic.php?f=10&amp;t=128692&amp;hilit=portal+2">1</a><span class="page-sep">, </span><a href="./viewtopic.php?f=10&amp;t=128692&amp;hilit=portal+2&amp;start=15">2</a> ] </p>
+				
+					<p class="gensmall">in <a href="./viewforum.php?f=10">Main Forum</a></p>
+				
+			</td>
+			<td class="row2" width="100" align="center"><p class="topicauthor"><a href="./memberlist.php?mode=viewprofile&amp;u=1379258">K1mH0</a></p></td>
+			<td class="row1" width="50" align="center"><p class="topicdetails">27</p></td>
+			<td class="row2" width="50" align="center"><p class="topicdetails">3808</p></td>
+			<td class="row1" width="120" align="center">
+				<p class="topicdetails">Saturday, 31 Oct 2026, 17:22</p>
+				<p class="topicdetails"><a href="./memberlist.php?mode=viewprofile&amp;u=2108484">FallenXiN</a>
+					<a href="./viewtopic.php?f=10&amp;t=128692&amp;hilit=portal+2&amp;p=3618339#p3618339"><img src="./styles/rinDark/imageset/icon_topic_latest.gif" width="18" height="9" alt="View the latest post" title="View the latest post" /></a>
+				</p>
+			</td>
+		</tr>
+	
+		<tr valign="middle">
+			<td class="row1" width="25" align="center"><img src="./styles/rinDark/imageset/topic_unread.png" width="31" height="27" alt="Unread posts" title="Unread posts" /></td>
+			<td class="row1" width="25" align="center">
+			
+			</td>
+			<td class="row1">
+				<a href="./viewtopic.php?f=10&amp;t=69870&amp;hilit=portal+2&amp;view=unread#unread"><img src="./styles/rinDark/imageset/icon_topic_newest.gif" width="18" height="9" alt="View first unread post" title="View first unread post" /></a>
+				<img src="./styles/rinDark/imageset/icon_topic_attach.gif" width="10" height="13" alt="Attachment(s)" title="Attachment(s)" /> <a href="./viewtopic.php?f=10&amp;t=69870&amp;hilit=portal+2" class="topictitle"><span style="color:#258CBC;">[</span><span style="color:#258CBC;font-size: 0.9em;">Info</span><span style="color:#258CBC;">]</span> Portal Stories: Mel</a>
+				
+					<p class="gensmall"> [ <img src="./styles/rinDark/imageset/icon_post_target.gif" width="12" height="9" alt="Go to page" title="Go to page" />Go to page: <a href="./viewtopic.php?f=10&amp;t=69870&amp;hilit=portal+2">1</a><span class="page-sep">, </span><a href="./viewtopic.php?f=10&amp;t=69870&amp;hilit=portal+2&amp;start=15">2</a> ] </p>
+				
+					<p class="gensmall">in <a href="./viewforum.php?f=10">Main Forum</a></p>
+				
+			</td>
+			<td class="row2" width="100" align="center"><p class="topicauthor"><a href="./memberlist.php?mode=viewprofile&amp;u=550252">Black Poseidon</a></p></td>
+			<td class="row1" width="50" align="center"><p class="topicdetails">28</p></td>
+			<td class="row2" width="50" align="center"><p class="topicdetails">5381</p></td>
+			<td class="row1" width="120" align="center">
+				<p class="topicdetails">Sunday, 18 Oct 2026, 12:20</p>
+				<p class="topicdetails"><a href="./memberlist.php?mode=viewprofile&amp;u=3536405">alterego123</a>
+					<a href="./viewtopic.php?f=10&amp;t=69870&amp;hilit=portal+2&amp;p=3610804#p3610804"><img src="./styles/rinDark/imageset/icon_topic_latest.gif" width="18" height="9" alt="View the latest post" title="View the latest post" /></a>
+				</p>
+			</td>
+		</tr>
+	
+		<tr valign="middle">
+			<td class="row1" width="25" align="center"><img src="./styles/rinDark/imageset/topic_unread.png" width="31" height="27" alt="Unread posts" title="Unread posts" /></td>
+			<td class="row1" width="25" align="center">
+			
+			</td>
+			<td class="row1">
+				<a href="./viewtopic.php?f=10&amp;t=119827&amp;hilit=portal+2&amp;view=unread#unread"><img src="./styles/rinDark/imageset/icon_topic_newest.gif" width="18" height="9" alt="View first unread post" title="View first unread post" /></a>
+				 <a href="./viewtopic.php?f=10&amp;t=119827&amp;hilit=portal+2" class="topictitle"><span style="color:#258CBC;">[</span><span style="color:#258CBC;font-size: 0.9em;">Info</span><span style="color:#258CBC;">]</span> Thinking with Time Machine (Portal 2 MOD)</a>
+				
+					<p class="gensmall">in <a href="./viewforum.php?f=10">Main Forum</a></p>
+				
+			</td>
+			<td class="row2" width="100" align="center"><p class="topicauthor"><a href="./memberlist.php?mode=viewprofile&amp;u=496875" style="color: #ACBFAC;" class="username-coloured">Rui</a></p></td>
+			<td class="row1" width="50" align="center"><p class="topicdetails">10</p></td>
+			<td class="row2" width="50" align="center"><p class="topicdetails">1394</p></td>
+			<td class="row1" width="120" align="center">
+				<p class="topicdetails">Sunday, 18 Oct 2026, 09:57</p>
+				<p class="topicdetails"><a href="./memberlist.php?mode=viewprofile&amp;u=3536405">alterego123</a>
+					<a href="./viewtopic.php?f=10&amp;t=119827&amp;hilit=portal+2&amp;p=3610730#p3610730"><img src="./styles/rinDark/imageset/icon_topic_latest.gif" width="18" height="9" alt="View the latest post" title="View the latest post" /></a>
+				</p>
+			</td>
+		</tr>
+	
+		<tr valign="middle">
+			<td class="row1" width="25" align="center"><img src="./styles/rinDark/imageset/topic_unread_hot.png" width="31" height="27" alt="Unread posts" title="Unread posts" /></td>
+			<td class="row1" width="25" align="center">
+			
+			</td>
+			<td class="row1">
+				<a href="./viewtopic.php?f=10&amp;t=110915&amp;hilit=portal+2&amp;view=unread#unread"><img src="./styles/rinDark/imageset/icon_topic_newest.gif" width="18" height="9" alt="View first unread post" title="View first unread post" /></a>
+				<img src="./styles/rinDark/imageset/icon_topic_attach.gif" width="10" height="13" alt="Attachment(s)" title="Attachment(s)" /> <a href="./viewtopic.php?f=10&amp;t=110915&amp;hilit=portal+2" class="topictitle"><span style="color:#258CBC;">[</span><span style="color:#258CBC;font-size: 0.9em;">Info</span><span style="color:#258CBC;">]</span> Portal Reloaded [Mod]</a>
+				
+					<p class="gensmall"> [ <img src="./styles/rinDark/imageset/icon_post_target.gif" width="12" height="9" alt="Go to page" title="Go to page" />Go to page: <a href="./viewtopic.php?f=10&amp;t=110915&amp;hilit=portal+2">1</a><span class="page-sep">, </span><a href="./viewtopic.php?f=10&amp;t=110915&amp;hilit=portal+2&amp;start=15">2</a><span class="page-sep">, </span><a href="./viewtopic.php?f=10&amp;t=110915&amp;hilit=portal+2&amp;start=30">3</a><span class="page-sep">, </span><a href="./viewtopic.php?f=10&amp;t=110915&amp;hilit=portal+2&amp;start=45">4</a> ] </p>
+				
+					<p class="gensmall">in <a href="./viewforum.php?f=10">Main Forum</a></p>
+				
+			</td>
+			<td class="row2" width="100" align="center"><p class="topicauthor"><a href="./memberlist.php?mode=viewprofile&amp;u=594886">Bl@ckIce</a></p></td>
+			<td class="row1" width="50" align="center"><p class="topicdetails">52</p></td>
+			<td class="row2" width="50" align="center"><p class="topicdetails">10976</p></td>
+			<td class="row1" width="120" align="center">
+				<p class="topicdetails">Sunday, 18 Oct 2026, 07:03</p>
+				<p class="topicdetails"><a href="./memberlist.php?mode=viewprofile&amp;u=3536405">alterego123</a>
+					<a href="./viewtopic.php?f=10&amp;t=110915&amp;hilit=portal+2&amp;p=3610661#p3610661"><img src="./styles/rinDark/imageset/icon_topic_latest.gif" width="18" height="9" alt="View the latest post" title="View the latest post" /></a>
+				</p>
+			</td>
+		</tr>
+	
+		<tr valign="middle">
+			<td class="row1" width="25" align="center"><img src="./styles/rinDark/imageset/topic_unread.png" width="31" height="27" alt="Unread posts" title="Unread posts" /></td>
+			<td class="row1" width="25" align="center">
+			
+			</td>
+			<td class="row1">
+				<a href="./viewtopic.php?f=10&amp;t=147729&amp;hilit=portal+2&amp;view=unread#unread"><img src="./styles/rinDark/imageset/icon_topic_newest.gif" width="18" height="9" alt="View first unread post" title="View first unread post" /></a>
+				<img src="./styles/rinDark/imageset/icon_topic_attach.gif" width="10" height="13" alt="Attachment(s)" title="Attachment(s)" /> <a href="./viewtopic.php?f=10&amp;t=147729&amp;hilit=portal+2" class="topictitle"><span style="color:#258CBC;">[</span><span style="color:#258CBC;font-size: 0.9em;">Info</span><span style="color:#258CBC;">]</span> Portal Fantasy</a>
+				
+					<p class="gensmall"> [ <img src="./styles/rinDark/imageset/icon_post_target.gif" width="12" height="9" alt="Go to page" title="Go to page" />Go to page: <a href="./viewtopic.php?f=10&amp;t=147729&amp;hilit=portal+2">1</a><span class="page-sep">, </span><a href="./viewtopic.php?f=10&amp;t=147729&amp;hilit=portal+2&amp;start=15">2</a> ] </p>
+				
+					<p class="gensmall">in <a href="./viewforum.php?f=10">Main Forum</a></p>
+				
+			</td>
+			<td class="row2" width="100" align="center"><p class="topicauthor"><a href="./memberlist.php?mode=viewprofile&amp;u=2245109">AvoidTheVoid</a></p></td>
+			<td class="row1" width="50" align="center"><p class="topicdetails">23</p></td>
+			<td class="row2" width="50" align="center"><p class="topicdetails">2822</p></td>
+			<td class="row1" width="120" align="center">
+				<p class="topicdetails">Friday, 16 Oct 2026, 15:46</p>
+				<p class="topicdetails"><a href="./memberlist.php?mode=viewprofile&amp;u=592339">_xanander_</a>
+					<a href="./viewtopic.php?f=10&amp;t=147729&amp;hilit=portal+2&amp;p=3609738#p3609738"><img src="./styles/rinDark/imageset/icon_topic_latest.gif" width="18" height="9" alt="View the latest post" title="View the latest post" /></a>
+				</p>
+			</td>
+		</tr>
+	
+		<tr valign="middle">
+			<td class="row1" width="25" align="center"><img src="./styles/rinDark/imageset/topic_unread_locked.png" width="31" height="27" alt="Unread posts" title="Unread posts" /></td>
+			<td class="row1" width="25" align="center">
+			
+			</td>
+			<td class="row1">
+				<a href="./viewtopic.php?f=22&amp;t=161555&amp;hilit=portal+2&amp;view=unread#unread"><img src="./styles/rinDark/imageset/icon_topic_newest.gif" width="18" height="9" alt="View first unread post" title="View first unread post" /></a>
+				 <a href="./viewtopic.php?f=22&amp;t=161555&amp;hilit=portal+2" class="topictitle"><img src="./images/topic_tags/scs_on.png" /><span style="display:none;">SCS - online</span> BRAZILIAN DRUG DEALER 3: I OPENED A PORTAL TO [17.09.2026]</a>
+				
+					<p class="gensmall">in <a href="./viewforum.php?f=22">Steam Content Sharing</a></p>
+				
+			</td>
+			<td class="row2" width="100" align="center"><p class="topicauthor"><a href="./memberlist.php?mode=viewprofile&amp;u=328528" style="color: #5A4BBC;" class="username-coloured">SCS God</a></p></td>
+			<td class="row1" width="50" align="center"><p class="topicdetails">1</p></td>
+			<td class="row2" width="50" align="center"><p class="topicdetails">97</p></td>
+			<td class="row1" width="120" align="center">
+				<p class="topicdetails">Thursday, 17 Sep 2026, 09:25</p>
+				<p class="topicdetails"><a href="./memberlist.php?mode=viewprofile&amp;u=328528" style="color: #5A4BBC;" class="username-coloured">SCS God</a>
+					<a href="./viewtopic.php?f=22&amp;t=161555&amp;hilit=portal+2&amp;p=3590657#p3590657"><img src="./styles/rinDark/imageset/icon_topic_latest.gif" width="18" height="9" alt="View the latest post" title="View the latest post" /></a>
+				</p>
+			</td>
+		</tr>
+	
+		<tr valign="middle">
+			<td class="row1" width="25" align="center"><img src="./styles/rinDark/imageset/topic_unread.png" width="31" height="27" alt="Unread posts" title="Unread posts" /></td>
+			<td class="row1" width="25" align="center">
+			
+			</td>
+			<td class="row1">
+				<a href="./viewtopic.php?f=10&amp;t=90834&amp;hilit=portal+2&amp;view=unread#unread"><img src="./styles/rinDark/imageset/icon_topic_newest.gif" width="18" height="9" alt="View first unread post" title="View first unread post" /></a>
+				 <a href="./viewtopic.php?f=10&amp;t=90834&amp;hilit=portal+2" class="topictitle"><span style="color:#258CBC;">[</span><span style="color:#258CBC;font-size: 0.9em;">Info</span><span style="color:#258CBC;">]</span> Fighting Fantasy Legends Portal</a>
+				
+					<p class="gensmall">in <a href="./viewforum.php?f=10">Main Forum</a></p>
+				
+			</td>
+			<td class="row2" width="100" align="center"><p class="topicauthor"><a href="./memberlist.php?mode=viewprofile&amp;u=384018" style="color: #BF9F00;" class="username-coloured">tentononc</a></p></td>
+			<td class="row1" width="50" align="center"><p class="topicdetails">2</p></td>
+			<td class="row2" width="50" align="center"><p class="topicdetails">686</p></td>
+			<td class="row1" width="120" align="center">
+				<p class="topicdetails">Saturday, 29 Aug 2026, 15:11</p>
+				<p class="topicdetails"><a href="./memberlist.php?mode=viewprofile&amp;u=639051">lanternjoe</a>
+					<a href="./viewtopic.php?f=10&amp;t=90834&amp;hilit=portal+2&amp;p=3578815#p3578815"><img src="./styles/rinDark/imageset/icon_topic_latest.gif" width="18" height="9" alt="View the latest post" title="View the latest post" /></a>
+				</p>
+			</td>
+		</tr>
+	
+		<tr valign="middle">
+			<td class="row1" width="25" align="center"><img src="./styles/rinDark/imageset/topic_unread.png" width="31" height="27" alt="Unread posts" title="Unread posts" /></td>
+			<td class="row1" width="25" align="center">
+			
+			</td>
+			<td class="row1">
+				<a href="./viewtopic.php?f=20&amp;t=160785&amp;hilit=portal+2&amp;view=unread#unread"><img src="./styles/rinDark/imageset/icon_topic_newest.gif" width="18" height="9" alt="View first unread post" title="View first unread post" /></a>
+				<img src="./styles/rinDark/imageset/icon_topic_attach.gif" width="10" height="13" alt="Attachment(s)" title="Attachment(s)" /> <a href="./viewtopic.php?f=20&amp;t=160785&amp;hilit=portal+2" class="topictitle"><span style="color:#25BCBC;">[</span><span style="color:#25BCBC;font-size: 0.9em;">Release</span><span style="color:#25BCBC;">]</span> Portal 2 SoloPlay menu modding</a>
+				
+					<p class="gensmall">in <a href="./viewforum.php?f=20">Developer Forum</a></p>
+				
+			</td>
+			<td class="row2" width="100" align="center"><p class="topicauthor"><a href="./memberlist.php?mode=viewprofile&amp;u=2504321">Bas4c</a></p></td>
+			<td class="row1" width="50" align="center"><p class="topicdetails">1</p></td>
+			<td class="row2" width="50" align="center"><p class="topicdetails">166</p></td>
+			<td class="row1" width="120" align="center">
+				<p class="topicdetails">Sunday, 23 Aug 2026, 17:04</p>
+				<p class="topicdetails"><a href="./memberlist.php?mode=viewprofile&amp;u=2504321">Bas4c</a>
+					<a href="./viewtopic.php?f=20&amp;t=160785&amp;hilit=portal+2&amp;p=3571791#p3571791"><img src="./styles/rinDark/imageset/icon_topic_latest.gif" width="18" height="9" alt="View the latest post" title="View the latest post" /></a>
+				</p>
+			</td>
+		</tr>
+	
+		<tr valign="middle">
+			<td class="row1" width="25" align="center"><img src="./styles/rinDark/imageset/topic_unread.png" width="31" height="27" alt="Unread posts" title="Unread posts" /></td>
+			<td class="row1" width="25" align="center">
+			
+			</td>
+			<td class="row1">
+				<a href="./viewtopic.php?f=10&amp;t=157837&amp;hilit=portal+2&amp;view=unread#unread"><img src="./styles/rinDark/imageset/icon_topic_newest.gif" width="18" height="9" alt="View first unread post" title="View first unread post" /></a>
+				 <a href="./viewtopic.php?f=10&amp;t=157837&amp;hilit=portal+2" class="topictitle"><span style="color:#258CBC;">[</span><span style="color:#258CBC;font-size: 0.9em;">Info</span><span style="color:#258CBC;">]</span> Portal Brawlers [Early Access]</a>
+				
+					<p class="gensmall">in <a href="./viewforum.php?f=10">Main Forum</a></p>
+				
+			</td>
+			<td class="row2" width="100" align="center"><p class="topicauthor"><a href="./memberlist.php?mode=viewprofile&amp;u=550625">GogoVan</a></p></td>
+			<td class="row1" width="50" align="center"><p class="topicdetails">1</p></td>
+			<td class="row2" width="50" align="center"><p class="topicdetails">412</p></td>
+			<td class="row1" width="120" align="center">
+				<p class="topicdetails">Thursday, 28 May 2026, 05:14</p>
+				<p class="topicdetails"><a href="./memberlist.php?mode=viewprofile&amp;u=2835950">kalimataji</a>
+					<a href="./viewtopic.php?f=10&amp;t=157837&amp;hilit=portal+2&amp;p=3519541#p3519541"><img src="./styles/rinDark/imageset/icon_topic_latest.gif" width="18" height="9" alt="View the latest post" title="View the latest post" /></a>
+				</p>
+			</td>
+		</tr>
+	
+		<tr valign="middle">
+			<td class="row1" width="25" align="center"><img src="./styles/rinDark/imageset/topic_unread_hot.png" width="31" height="27" alt="Unread posts" title="Unread posts" /></td>
+			<td class="row1" width="25" align="center">
+			
+			</td>
+			<td class="row1">
+				<a href="./viewtopic.php?f=10&amp;t=70730&amp;hilit=portal+2&amp;view=unread#unread"><img src="./styles/rinDark/imageset/icon_topic_newest.gif" width="18" height="9" alt="View first unread post" title="View first unread post" /></a>
+				<img src="./styles/rinDark/imageset/icon_topic_attach.gif" width="10" height="13" alt="Attachment(s)" title="Attachment(s)" /> <a href="./viewtopic.php?f=10&amp;t=70730&amp;hilit=portal+2" class="topictitle"><span style="color:#258CBC;">[</span><span style="color:#258CBC;font-size: 0.9em;">Info</span><span style="color:#258CBC;">]</span> Portal Knights</a>
+				
+					<p class="gensmall"> [ <img src="./styles/rinDark/imageset/icon_post_target.gif" width="12" height="9" alt="Go to page" title="Go to page" />Go to page: <a href="./viewtopic.php?f=10&amp;t=70730&amp;hilit=portal+2">1</a><span class="page-dots"> ... </span><a href="./viewtopic.php?f=10&amp;t=70730&amp;hilit=portal+2&amp;start=300">21</a><span class="page-sep">, </span><a href="./viewtopic.php?f=10&amp;t=70730&amp;hilit=portal+2&amp;start=315">22</a><span class="page-sep">, </span><a href="./viewtopic.php?f=10&amp;t=70730&amp;hilit=portal+2&amp;start=330">23</a> ] </p>
+				
+					<p class="gensmall">in <a href="./viewforum.php?f=10">Main Forum</a></p>
+				
+			</td>
+			<td class="row2" width="100" align="center"><p class="topicauthor"><a href="./memberlist.php?mode=viewprofile&amp;u=488766">LostMyLeg</a></p></td>
+			<td class="row1" width="50" align="center"><p class="topicdetails">333</p></td>
+			<td class="row2" width="50" align="center"><p class="topicdetails">50914</p></td>
+			<td class="row1" width="120" align="center">
+				<p class="topicdetails">Wednesday, 13 May 2026, 03:16</p>
+				<p class="topicdetails"><a href="./memberlist.php?mode=viewprofile&amp;u=683945">babykiller45</a>
+					<a href="./viewtopic.php?f=10&amp;t=70730&amp;hilit=portal+2&amp;p=3509105#p3509105"><img src="./styles/rinDark/imageset/icon_topic_latest.gif" width="18" height="9" alt="View the latest post" title="View the latest post" /></a>
+				</p>
+			</td>
+		</tr>
+	
+		<tr valign="middle">
+			<td class="row1" width="25" align="center"><img src="./styles/rinDark/imageset/topic_unread.png" width="31" height="27" alt="Unread posts" title="Unread posts" /></td>
+			<td class="row1" width="25" align="center">
+			
+			</td>
+			<td class="row1">
+				<a href="./viewtopic.php?f=10&amp;t=157301&amp;hilit=portal+2&amp;view=unread#unread"><img src="./styles/rinDark/imageset/icon_topic_newest.gif" width="18" height="9" alt="View first unread post" title="View first unread post" /></a>
+				 <a href="./viewtopic.php?f=10&amp;t=157301&amp;hilit=portal+2" class="topictitle"><span style="color:#258CBC;">[</span><span style="color:#258CBC;font-size: 0.9em;">Info</span><span style="color:#258CBC;">]</span> Castaway Diary: Portal to the Unknown Isles [Pre-Release]</a>
+				
+					<p class="gensmall">in <a href="./viewforum.php?f=10">Main Forum</a></p>
+				
+			</td>
+			<td class="row2" width="100" align="center"><p class="topicauthor"><a href="./memberlist.php?mode=viewprofile&amp;u=486392">darkthepro</a></p></td>
+			<td class="row1" width="50" align="center"><p class="topicdetails">0</p></td>
+			<td class="row2" width="50" align="center"><p class="topicdetails">269</p></td>
+			<td class="row1" width="120" align="center">
+				<p class="topicdetails">Tuesday, 14 Apr 2026, 05:31</p>
+				<p class="topicdetails"><a href="./memberlist.php?mode=viewprofile&amp;u=486392">darkthepro</a>
+					<a href="./viewtopic.php?f=10&amp;t=157301&amp;hilit=portal+2&amp;p=3490029#p3490029"><img src="./styles/rinDark/imageset/icon_topic_latest.gif" width="18" height="9" alt="View the latest post" title="View the latest post" /></a>
+				</p>
+			</td>
+		</tr>
+	
+		<tr valign="middle">
+			<td class="row1" width="25" align="center"><img src="./styles/rinDark/imageset/topic_unread.png" width="31" height="27" alt="Unread posts" title="Unread posts" /></td>
+			<td class="row1" width="25" align="center">
+			
+			</td>
+			<td class="row1">
+				<a href="./viewtopic.php?f=10&amp;t=154476&amp;hilit=portal+2&amp;view=unread#unread"><img src="./styles/rinDark/imageset/icon_topic_newest.gif" width="18" height="9" alt="View first unread post" title="View first unread post" /></a>
+				<img src="./styles/rinDark/imageset/icon_topic_attach.gif" width="10" height="13" alt="Attachment(s)" title="Attachment(s)" /> <a href="./viewtopic.php?f=10&amp;t=154476&amp;hilit=portal+2" class="topictitle"><span style="color:#258CBC;">[</span><span style="color:#258CBC;font-size: 0.9em;">Info</span><span style="color:#258CBC;">]</span> Tiny Robots: Portal Escape</a>
+				
+					<p class="gensmall">in <a href="./viewforum.php?f=10">Main Forum</a></p>
+				
+			</td>
+			<td class="row2" width="100" align="center"><p class="topicauthor"><a href="./memberlist.php?mode=viewprofile&amp;u=594828">kanggg</a></p></td>
+			<td class="row1" width="50" align="center"><p class="topicdetails">3</p></td>
+			<td class="row2" width="50" align="center"><p class="topicdetails">322</p></td>
+			<td class="row1" width="120" align="center">
+				<p class="topicdetails">Sunday, 18 Jan 2026, 11:39</p>
+				<p class="topicdetails"><a href="./memberlist.php?mode=viewprofile&amp;u=3106247">AstralGames</a>
+					<a href="./viewtopic.php?f=10&amp;t=154476&amp;hilit=portal+2&amp;p=3435514#p3435514"><img src="./styles/rinDark/imageset/icon_topic_latest.gif" width="18" height="9" alt="View the latest post" title="View the latest post" /></a>
+				</p>
+			</td>
+		</tr>
+	
+		<tr valign="middle">
+			<td class="row1" width="25" align="center"><img src="./styles/rinDark/imageset/topic_unread_hot.png" width="31" height="27" alt="Unread posts" title="Unread posts" /></td>
+			<td class="row1" width="25" align="center">
+			
+			</td>
+			<td class="row1">
+				<a href="./viewtopic.php?f=10&amp;t=85367&amp;hilit=portal+2&amp;view=unread#unread"><img src="./styles/rinDark/imageset/icon_topic_newest.gif" width="18" height="9" alt="View first unread post" title="View first unread post" /></a>
+				<img src="./styles/rinDark/imageset/icon_topic_attach.gif" width="10" height="13" alt="Attachment(s)" title="Attachment(s)" /> <a href="./viewtopic.php?f=10&amp;t=85367&amp;hilit=portal+2" class="topictitle"><span style="color:#258CBC;">[</span><span style="color:#258CBC;font-size: 0.9em;">Info</span><span style="color:#258CBC;">]</span> Bridge Constructor Portal</a>
+				
+					<p class="gensmall"> [ <img src="./styles/rinDark/imageset/icon_post_target.gif" width="12" height="9" alt="Go to page" title="Go to page" />Go to page: <a href="./viewtopic.php?f=10&amp;t=85367&amp;hilit=portal+2">1</a><span class="page-dots"> ... </span><a href="./viewtopic.php?f=10&amp;t=85367&amp;hilit=portal+2&amp;start=45">4</a><span class="page-sep">, </span><a href="./viewtopic.php?f=10&amp;t=85367&amp;hilit=portal+2&amp;start=60">5</a><span class="page-sep">, </span><a href="./viewtopic.php?f=10&amp;t=85367&amp;hilit=portal+2&amp;start=75">6</a> ] </p>
+				
+					<p class="gensmall">in <a href="./viewforum.php?f=10">Main Forum</a></p>
+				
+			</td>
+			<td class="row2" width="100" align="center"><p class="topicauthor"><a href="./memberlist.php?mode=viewprofile&amp;u=531630">kalamity222</a></p></td>
+			<td class="row1" width="50" align="center"><p class="topicdetails">86</p></td>
+			<td class="row2" width="50" align="center"><p class="topicdetails">23563</p></td>
+			<td class="row1" width="120" align="center">
+				<p class="topicdetails">Tuesday, 16 Dec 2025, 13:10</p>
+				<p class="topicdetails"><a href="./memberlist.php?mode=viewprofile&amp;u=550359" style="color: #BF9F00;" class="username-coloured">hal210</a>
+					<a href="./viewtopic.php?f=10&amp;t=85367&amp;hilit=portal+2&amp;p=3417147#p3417147"><img src="./styles/rinDark/imageset/icon_topic_latest.gif" width="18" height="9" alt="View the latest post" title="View the latest post" /></a>
+				</p>
+			</td>
+		</tr>
+	
+		<tr valign="middle">
+			<td class="row1" width="25" align="center"><img src="./styles/rinDark/imageset/topic_unread_hot.png" width="31" height="27" alt="Unread posts" title="Unread posts" /></td>
+			<td class="row1" width="25" align="center">
+			
+			</td>
+			<td class="row1">
+				<a href="./viewtopic.php?f=10&amp;t=107263&amp;hilit=portal+2&amp;view=unread#unread"><img src="./styles/rinDark/imageset/icon_topic_newest.gif" width="18" height="9" alt="View first unread post" title="View first unread post" /></a>
+				<img src="./styles/rinDark/imageset/icon_topic_attach.gif" width="10" height="13" alt="Attachment(s)" title="Attachment(s)" /> <a href="./viewtopic.php?f=10&amp;t=107263&amp;hilit=portal+2" class="topictitle"><span style="color:#258CBC;">[</span><span style="color:#258CBC;font-size: 0.9em;">Info</span><span style="color:#258CBC;">]</span> Portal: Revolution [Mod]</a>
+				
+					<p class="gensmall"> [ <img src="./styles/rinDark/imageset/icon_post_target.gif" width="12" height="9" alt="Go to page" title="Go to page" />Go to page: <a href="./viewtopic.php?f=10&amp;t=107263&amp;hilit=portal+2">1</a><span class="page-sep">, </span><a href="./viewtopic.php?f=10&amp;t=107263&amp;hilit=portal+2&amp;start=15">2</a><span class="page-sep">, </span><a href="./viewtopic.php?f=10&amp;t=107263&amp;hilit=portal+2&amp;start=30">3</a><span class="page-sep">, </span><a href="./viewtopic.php?f=10&amp;t=107263&amp;hilit=portal+2&amp;start=45">4</a><span class="page-sep">, </span><a href="./viewtopic.php?f=10&amp;t=107263&amp;hilit=portal+2&amp;start=60">5</a> ] </p>
+				
+					<p class="gensmall">in <a href="./viewforum.php?f=10">Main Forum</a></p>
+				
+			</td>
+			<td class="row2" width="100" align="center"><p class="topicauthor"><a href="./memberlist.php?mode=viewprofile&amp;u=594886">Bl@ckIce</a></p></td>
+			<td class="row1" width="50" align="center"><p class="topicdetails">71</p></td>
+			<td class="row2" width="50" align="center"><p class="topicdetails">12379</p></td>
+			<td class="row1" width="120" align="center">
+				<p class="topicdetails">Thursday, 23 Oct 2025, 19:22</p>
+				<p class="topicdetails"><a href="./memberlist.php?mode=viewprofile&amp;u=777143">User100</a>
+					<a href="./viewtopic.php?f=10&amp;t=107263&amp;hilit=portal+2&amp;p=3382007#p3382007"><img src="./styles/rinDark/imageset/icon_topic_latest.gif" width="18" height="9" alt="View the latest post" title="View the latest post" /></a>
+				</p>
+			</td>
+		</tr>
+	
+		<tr valign="middle">
+			<td class="row1" width="25" align="center"><img src="./styles/rinDark/imageset/topic_unread.png" width="31" height="27" alt="Unread posts" title="Unread posts" /></td>
+			<td class="row1" width="25" align="center">
+			
+			</td>
+			<td class="row1">
+				<a href="./viewtopic.php?f=10&amp;t=151568&amp;hilit=portal+2&amp;view=unread#unread"><img src="./styles/rinDark/imageset/icon_topic_newest.gif" width="18" height="9" alt="View first unread post" title="View first unread post" /></a>
+				 <a href="./viewtopic.php?f=10&amp;t=151568&amp;hilit=portal+2" class="topictitle"><span style="color:#258CBC;">[</span><span style="color:#258CBC;font-size: 0.9em;">Info</span><span style="color:#258CBC;">]</span> Animal portal - Puzzle</a>
+				
+					<p class="gensmall">in <a href="./viewforum.php?f=10">Main Forum</a></p>
+				
+			</td>
+			<td class="row2" width="100" align="center"><p class="topicauthor"><a href="./memberlist.php?mode=viewprofile&amp;u=550625">GogoVan</a></p></td>
+			<td class="row1" width="50" align="center"><p class="topicdetails">0</p></td>
+			<td class="row2" width="50" align="center"><p class="topicdetails">70</p></td>
+			<td class="row1" width="120" align="center">
+				<p class="topicdetails">Tuesday, 16 Sep 2025, 09:30</p>
+				<p class="topicdetails"><a href="./memberlist.php?mode=viewprofile&amp;u=550625">GogoVan</a>
+					<a href="./viewtopic.php?f=10&amp;t=151568&amp;hilit=portal+2&amp;p=3357964#p3357964"><img src="./styles/rinDark/imageset/icon_topic_latest.gif" width="18" height="9" alt="View the latest post" title="View the latest post" /></a>
+				</p>
+			</td>
+		</tr>
+	
+		<tr valign="middle">
+			<td class="row1" width="25" align="center"><img src="./styles/rinDark/imageset/topic_unread.png" width="31" height="27" alt="Unread posts" title="Unread posts" /></td>
+			<td class="row1" width="25" align="center">
+			
+			</td>
+			<td class="row1">
+				<a href="./viewtopic.php?f=10&amp;t=84596&amp;hilit=portal+2&amp;view=unread#unread"><img src="./styles/rinDark/imageset/icon_topic_newest.gif" width="18" height="9" alt="View first unread post" title="View first unread post" /></a>
+				 <a href="./viewtopic.php?f=10&amp;t=84596&amp;hilit=portal+2" class="topictitle"><span style="color:#258CBC;">[</span><span style="color:#258CBC;font-size: 0.9em;">Info</span><span style="color:#258CBC;">]</span> Teenage Mutant Ninja Turtles: Portal Power</a>
+				
+					<p class="gensmall">in <a href="./viewforum.php?f=10">Main Forum</a></p>
+				
+			</td>
+			<td class="row2" width="100" align="center"><p class="topicauthor"><a href="./memberlist.php?mode=viewprofile&amp;u=531630">kalamity222</a></p></td>
+			<td class="row1" width="50" align="center"><p class="topicdetails">4</p></td>
+			<td class="row2" width="50" align="center"><p class="topicdetails">1323</p></td>
+			<td class="row1" width="120" align="center">
+				<p class="topicdetails">Thursday, 07 Aug 2025, 13:01</p>
+				<p class="topicdetails"><a href="./memberlist.php?mode=viewprofile&amp;u=482217">TigerTheGreat</a>
+					<a href="./viewtopic.php?f=10&amp;t=84596&amp;hilit=portal+2&amp;p=3335596#p3335596"><img src="./styles/rinDark/imageset/icon_topic_latest.gif" width="18" height="9" alt="View the latest post" title="View the latest post" /></a>
+				</p>
+			</td>
+		</tr>
+	
+		<tr valign="middle">
+			<td class="row1" width="25" align="center"><img src="./styles/rinDark/imageset/topic_unread.png" width="31" height="27" alt="Unread posts" title="Unread posts" /></td>
+			<td class="row1" width="25" align="center">
+			
+			</td>
+			<td class="row1">
+				<a href="./viewtopic.php?f=10&amp;t=119825&amp;hilit=portal+2&amp;view=unread#unread"><img src="./styles/rinDark/imageset/icon_topic_newest.gif" width="18" height="9" alt="View first unread post" title="View first unread post" /></a>
+				 <a href="./viewtopic.php?f=10&amp;t=119825&amp;hilit=portal+2" class="topictitle"><span style="color:#258CBC;">[</span><span style="color:#258CBC;font-size: 0.9em;">Info</span><span style="color:#258CBC;">]</span> Portal 2 - The Final Hours</a>
+				
+					<p class="gensmall">in <a href="./viewforum.php?f=10">Main Forum</a></p>
+				
+			</td>
+			<td class="row2" width="100" align="center"><p class="topicauthor"><a href="./memberlist.php?mode=viewprofile&amp;u=496875" style="color: #ACBFAC;" class="username-coloured">Rui</a></p></td>
+			<td class="row1" width="50" align="center"><p class="topicdetails">4</p></td>
+			<td class="row2" width="50" align="center"><p class="topicdetails">1026</p></td>
+			<td class="row1" width="120" align="center">
+				<p class="topicdetails">Sunday, 29 Jun 2025, 21:17</p>
+				<p class="topicdetails"><a href="./memberlist.php?mode=viewprofile&amp;u=550359" style="color: #BF9F00;" class="username-coloured">hal210</a>
+					<a href="./viewtopic.php?f=10&amp;t=119825&amp;hilit=portal+2&amp;p=3312521#p3312521"><img src="./styles/rinDark/imageset/icon_topic_latest.gif" width="18" height="9" alt="View the latest post" title="View the latest post" /></a>
+				</p>
+			</td>
+		</tr>
+	
+		<tr valign="middle">
+			<td class="row1" width="25" align="center"><img src="./styles/rinDark/imageset/topic_unread.png" width="31" height="27" alt="Unread posts" title="Unread posts" /></td>
+			<td class="row1" width="25" align="center">
+			
+			</td>
+			<td class="row1">
+				<a href="./viewtopic.php?f=1&amp;t=114907&amp;hilit=portal+2&amp;view=unread#unread"><img src="./styles/rinDark/imageset/icon_topic_newest.gif" width="18" height="9" alt="View first unread post" title="View first unread post" /></a>
+				 <a href="./viewtopic.php?f=1&amp;t=114907&amp;hilit=portal+2" class="topictitle"> Portal 2 Educational Version</a>
+				
+					<p class="gensmall">in <a href="./viewforum.php?f=1">Общий форум</a></p>
+				
+			</td>
+			<td class="row2" width="100" align="center"><p class="topicauthor"><a href="./memberlist.php?mode=viewprofile&amp;u=1193731">Universal_Union</a></p></td>
+			<td class="row1" width="50" align="center"><p class="topicdetails">3</p></td>
+			<td class="row2" width="50" align="center"><p class="topicdetails">3741</p></td>
+			<td class="row1" width="120" align="center">
+				<p class="topicdetails">Thursday, 15 May 2025, 17:03</p>
+				<p class="topicdetails"><a href="./memberlist.php?mode=viewprofile&amp;u=1640471">nocss</a>
+					<a href="./viewtopic.php?f=1&amp;t=114907&amp;hilit=portal+2&amp;p=3281108#p3281108"><img src="./styles/rinDark/imageset/icon_topic_latest.gif" width="18" height="9" alt="View the latest post" title="View the latest post" /></a>
+				</p>
+			</td>
+		</tr>
+	
+		<tr valign="middle">
+			<td class="row1" width="25" align="center"><img src="./styles/rinDark/imageset/topic_unread.png" width="31" height="27" alt="Unread posts" title="Unread posts" /></td>
+			<td class="row1" width="25" align="center">
+			
+			</td>
+			<td class="row1">
+				<a href="./viewtopic.php?f=10&amp;t=109245&amp;hilit=portal+2&amp;view=unread#unread"><img src="./styles/rinDark/imageset/icon_topic_newest.gif" width="18" height="9" alt="View first unread post" title="View first unread post" /></a>
+				 <a href="./viewtopic.php?f=10&amp;t=109245&amp;hilit=portal+2" class="topictitle"><span style="color:#258CBC;">[</span><span style="color:#258CBC;font-size: 0.9em;">Info</span><span style="color:#258CBC;">]</span> Monster Portal</a>
+				
+					<p class="gensmall">in <a href="./viewforum.php?f=10">Main Forum</a></p>
+				
+			</td>
+			<td class="row2" width="100" align="center"><p class="topicauthor"><a href="./memberlist.php?mode=viewprofile&amp;u=904799">Deleted User 904799</a></p></td>
+			<td class="row1" width="50" align="center"><p class="topicdetails">2</p></td>
+			<td class="row2" width="50" align="center"><p class="topicdetails">295</p></td>
+			<td class="row1" width="120" align="center">
+				<p class="topicdetails">Saturday, 29 Mar 2025, 17:02</p>
+				<p class="topicdetails"><a href="./memberlist.php?mode=viewprofile&amp;u=3086400">EssentialLogic</a>
+					<a href="./viewtopic.php?f=10&amp;t=109245&amp;hilit=portal+2&amp;p=3248810#p3248810"><img src="./styles/rinDark/imageset/icon_topic_latest.gif" width="18" height="9" alt="View the latest post" title="View the latest post" /></a>
+				</p>
+			</td>
+		</tr>
+	
+		<tr valign="middle">
+			<td class="row1" width="25" align="center"><img src="./styles/rinDark/imageset/topic_unread.png" width="31" height="27" alt="Unread posts" title="Unread posts" /></td>
+			<td class="row1" width="25" align="center">
+			
+			</td>
+			<td class="row1">
+				<a href="./viewtopic.php?f=10&amp;t=134149&amp;hilit=portal+2&amp;view=unread#unread"><img src="./styles/rinDark/imageset/icon_topic_newest.gif" width="18" height="9" alt="View first unread post" title="View first unread post" /></a>
+				<img src="./styles/rinDark/imageset/icon_topic_attach.gif" width="10" height="13" alt="Attachment(s)" title="Attachment(s)" /> <a href="./viewtopic.php?f=10&amp;t=134149&amp;hilit=portal+2" class="topictitle"><span style="color:#258CBC;">[</span><span style="color:#258CBC;font-size: 0.9em;">Info</span><span style="color:#258CBC;">]</span> Portal: Prelude RTX [Mod]</a>
+				
+					<p class="gensmall"> [ <img src="./styles/rinDark/imageset/icon_post_target.gif" width="12" height="9" alt="Go to page" title="Go to page" />Go to page: <a href="./viewtopic.php?f=10&amp;t=134149&amp;hilit=portal+2">1</a><span class="page-sep">, </span><a href="./viewtopic.php?f=10&amp;t=134149&amp;hilit=portal+2&amp;start=15">2</a> ] </p>
+				
+					<p class="gensmall">in <a href="./viewforum.php?f=10">Main Forum</a></p>
+				
+			</td>
+			<td class="row2" width="100" align="center"><p class="topicauthor"><a href="./memberlist.php?mode=viewprofile&amp;u=594886">Bl@ckIce</a></p></td>
+			<td class="row1" width="50" align="center"><p class="topicdetails">17</p></td>
+			<td class="row2" width="50" align="center"><p class="topicdetails">3296</p></td>
+			<td class="row1" width="120" align="center">
+				<p class="topicdetails">Monday, 02 Dec 2024, 14:23</p>
+				<p class="topicdetails"><a href="./memberlist.php?mode=viewprofile&amp;u=1546403">joint77</a>
+					<a href="./viewtopic.php?f=10&amp;t=134149&amp;hilit=portal+2&amp;p=3177786#p3177786"><img src="./styles/rinDark/imageset/icon_topic_latest.gif" width="18" height="9" alt="View the latest post" title="View the latest post" /></a>
+				</p>
+			</td>
+		</tr>
+	
+		<tr valign="middle">
+			<td class="row1" width="25" align="center"><img src="./styles/rinDark/imageset/topic_unread.png" width="31" height="27" alt="Unread posts" title="Unread posts" /></td>
+			<td class="row1" width="25" align="center">
+			
+			</td>
+			<td class="row1">
+				<a href="./viewtopic.php?f=10&amp;t=112717&amp;hilit=portal+2&amp;view=unread#unread"><img src="./styles/rinDark/imageset/icon_topic_newest.gif" width="18" height="9" alt="View first unread post" title="View first unread post" /></a>
+				<img src="./styles/rinDark/imageset/icon_topic_attach.gif" width="10" height="13" alt="Attachment(s)" title="Attachment(s)" /> <a href="./viewtopic.php?f=10&amp;t=112717&amp;hilit=portal+2" class="topictitle"><span style="color:#258CBC;">[</span><span style="color:#258CBC;font-size: 0.9em;">Info</span><span style="color:#258CBC;">]</span> Portal Defect</a>
+				
+					<p class="gensmall">in <a href="./viewforum.php?f=10">Main Forum</a></p>
+				
+			</td>
+			<td class="row2" width="100" align="center"><p class="topicauthor"><a href="./memberlist.php?mode=viewprofile&amp;u=594886">Bl@ckIce</a></p></td>
+			<td class="row1" width="50" align="center"><p class="topicdetails">3</p></td>
+			<td class="row2" width="50" align="center"><p class="topicdetails">649</p></td>
+			<td class="row1" width="120" align="center">
+				<p class="topicdetails">Thursday, 04 Jul 2024, 19:06</p>
+				<p class="topicdetails"><a href="./memberlist.php?mode=viewprofile&amp;u=583713">hallo51</a>
+					<a href="./viewtopic.php?f=10&amp;t=112717&amp;hilit=portal+2&amp;p=3084180#p3084180"><img src="./styles/rinDark/imageset/icon_topic_latest.gif" width="18" height="9" alt="View the latest post" title="View the latest post" /></a>
+				</p>
+			</td>
+		</tr>
+	
+		<tr valign="middle">
+			<td class="row1" width="25" align="center"><img src="./styles/rinDark/imageset/topic_unread_locked.png" width="31" height="27" alt="Unread posts" title="Unread posts" /></td>
+			<td class="row1" width="25" align="center">
+			
+			</td>
+			<td class="row1">
+				<a href="./viewtopic.php?f=22&amp;t=134367&amp;hilit=portal+2&amp;view=unread#unread"><img src="./styles/rinDark/imageset/icon_topic_newest.gif" width="18" height="9" alt="View first unread post" title="View first unread post" /></a>
+				 <a href="./viewtopic.php?f=22&amp;t=134367&amp;hilit=portal+2" class="topictitle"><img src="./images/topic_tags/scs_on.png" /><span style="display:none;">SCS - online</span> Portal Dungeon [27.06.2024]</a>
+				
+					<p class="gensmall">in <a href="./viewforum.php?f=22">Steam Content Sharing</a></p>
+				
+			</td>
+			<td class="row2" width="100" align="center"><p class="topicauthor"><a href="./memberlist.php?mode=viewprofile&amp;u=328528" style="color: #5A4BBC;" class="username-coloured">SCS God</a></p></td>
+			<td class="row1" width="50" align="center"><p class="topicdetails">1</p></td>
+			<td class="row2" width="50" align="center"><p class="topicdetails">831</p></td>
+			<td class="row1" width="120" align="center">
+				<p class="topicdetails">Thursday, 27 Jun 2024, 13:24</p>
+				<p class="topicdetails"><a href="./memberlist.php?mode=viewprofile&amp;u=328528" style="color: #5A4BBC;" class="username-coloured">SCS God</a>
+					<a href="./viewtopic.php?f=22&amp;t=134367&amp;hilit=portal+2&amp;p=2868188#p2868188"><img src="./styles/rinDark/imageset/icon_topic_latest.gif" width="18" height="9" alt="View the latest post" title="View the latest post" /></a>
+				</p>
+			</td>
+		</tr>
+	
+		<tr valign="middle">
+			<td class="row1" width="25" align="center"><img src="./styles/rinDark/imageset/topic_unread.png" width="31" height="27" alt="Unread posts" title="Unread posts" /></td>
+			<td class="row1" width="25" align="center">
+			
+			</td>
+			<td class="row1">
+				<a href="./viewtopic.php?f=10&amp;t=119826&amp;hilit=portal+2&amp;view=unread#unread"><img src="./styles/rinDark/imageset/icon_topic_newest.gif" width="18" height="9" alt="View first unread post" title="View first unread post" /></a>
+				 <a href="./viewtopic.php?f=10&amp;t=119826&amp;hilit=portal+2" class="topictitle"><span style="color:#258CBC;">[</span><span style="color:#258CBC;font-size: 0.9em;">Info</span><span style="color:#258CBC;">]</span> Portal 2 Sixense Perceptual Pack</a>
+				
+					<p class="gensmall">in <a href="./viewforum.php?f=10">Main Forum</a></p>
+				
+			</td>
+			<td class="row2" width="100" align="center"><p class="topicauthor"><a href="./memberlist.php?mode=viewprofile&amp;u=496875" style="color: #ACBFAC;" class="username-coloured">Rui</a></p></td>
+			<td class="row1" width="50" align="center"><p class="topicdetails">2</p></td>
+			<td class="row2" width="50" align="center"><p class="topicdetails">587</p></td>
+			<td class="row1" width="120" align="center">
+				<p class="topicdetails">Tuesday, 25 Jun 2024, 15:49</p>
+				<p class="topicdetails"><a href="./memberlist.php?mode=viewprofile&amp;u=496875" style="color: #ACBFAC;" class="username-coloured">Rui</a>
+					<a href="./viewtopic.php?f=10&amp;t=119826&amp;hilit=portal+2&amp;p=3078466#p3078466"><img src="./styles/rinDark/imageset/icon_topic_latest.gif" width="18" height="9" alt="View the latest post" title="View the latest post" /></a>
+				</p>
+			</td>
+		</tr>
+	
+		<tr valign="middle">
+			<td class="row1" width="25" align="center"><img src="./styles/rinDark/imageset/topic_unread_locked.png" width="31" height="27" alt="Unread posts" title="Unread posts" /></td>
+			<td class="row1" width="25" align="center">
+			
+			</td>
+			<td class="row1">
+				<a href="./viewtopic.php?f=22&amp;t=59238&amp;hilit=portal+2&amp;view=unread#unread"><img src="./styles/rinDark/imageset/icon_topic_newest.gif" width="18" height="9" alt="View first unread post" title="View first unread post" /></a>
+				 <a href="./viewtopic.php?f=22&amp;t=59238&amp;hilit=portal+2" class="topictitle"><img src="./images/topic_tags/scs_on.png" /><span style="display:none;">SCS - online</span> Portal Series [25.06.2024]</a>
+				
+					<p class="gensmall">in <a href="./viewforum.php?f=22">Steam Content Sharing</a></p>
+				
+			</td>
+			<td class="row2" width="100" align="center"><p class="topicauthor"><a href="./memberlist.php?mode=viewprofile&amp;u=328528" style="color: #5A4BBC;" class="username-coloured">SCS God</a></p></td>
+			<td class="row1" width="50" align="center"><p class="topicdetails">1</p></td>
+			<td class="row2" width="50" align="center"><p class="topicdetails">66470</p></td>
+			<td class="row1" width="120" align="center">
+				<p class="topicdetails">Tuesday, 25 Jun 2024, 15:49</p>
+				<p class="topicdetails"><a href="./memberlist.php?mode=viewprofile&amp;u=328528" style="color: #5A4BBC;" class="username-coloured">SCS God</a>
+					<a href="./viewtopic.php?f=22&amp;t=59238&amp;hilit=portal+2&amp;p=3078461#p3078461"><img src="./styles/rinDark/imageset/icon_topic_latest.gif" width="18" height="9" alt="View the latest post" title="View the latest post" /></a>
+				</p>
+			</td>
+		</tr>
+	
+		<tr valign="middle">
+			<td class="row1" width="25" align="center"><img src="./styles/rinDark/imageset/topic_unread.png" width="31" height="27" alt="Unread posts" title="Unread posts" /></td>
+			<td class="row1" width="25" align="center">
+			
+			</td>
+			<td class="row1">
+				<a href="./viewtopic.php?f=10&amp;t=68757&amp;hilit=portal+2&amp;view=unread#unread"><img src="./styles/rinDark/imageset/icon_topic_newest.gif" width="18" height="9" alt="View first unread post" title="View first unread post" /></a>
+				<img src="./styles/rinDark/imageset/icon_topic_attach.gif" width="10" height="13" alt="Attachment(s)" title="Attachment(s)" /> <a href="./viewtopic.php?f=10&amp;t=68757&amp;hilit=portal+2" class="topictitle"><span style="color:#258CBC;">[</span><span style="color:#258CBC;font-size: 0.9em;">Info</span><span style="color:#258CBC;">]</span> Zanzarah: The Hidden Portal</a>
+				
+					<p class="gensmall"> [ <img src="./styles/rinDark/imageset/icon_post_target.gif" width="12" height="9" alt="Go to page" title="Go to page" />Go to page: <a href="./viewtopic.php?f=10&amp;t=68757&amp;hilit=portal+2">1</a><span class="page-sep">, </span><a href="./viewtopic.php?f=10&amp;t=68757&amp;hilit=portal+2&amp;start=15">2</a> ] </p>
+				
+					<p class="gensmall">in <a href="./viewforum.php?f=10">Main Forum</a></p>
+				
+			</td>
+			<td class="row2" width="100" align="center"><p class="topicauthor"><a href="./memberlist.php?mode=viewprofile&amp;u=476393">jAck_h!De</a></p></td>
+			<td class="row1" width="50" align="center"><p class="topicdetails">16</p></td>
+			<td class="row2" width="50" align="center"><p class="topicdetails">9557</p></td>
+			<td class="row1" width="120" align="center">
+				<p class="topicdetails">Friday, 10 Nov 2023, 16:13</p>
+				<p class="topicdetails"><a href="./memberlist.php?mode=viewprofile&amp;u=496875" style="color: #ACBFAC;" class="username-coloured">Rui</a>
+					<a href="./viewtopic.php?f=10&amp;t=68757&amp;hilit=portal+2&amp;p=2935637#p2935637"><img src="./styles/rinDark/imageset/icon_topic_latest.gif" width="18" height="9" alt="View the latest post" title="View the latest post" /></a>
+				</p>
+			</td>
+		</tr>
+	
+		<tr valign="middle">
+			<td class="row1" width="25" align="center"><img src="./styles/rinDark/imageset/topic_unread_locked.png" width="31" height="27" alt="Unread posts" title="Unread posts" /></td>
+			<td class="row1" width="25" align="center">
+			
+			</td>
+			<td class="row1">
+				<a href="./viewtopic.php?f=22&amp;t=91772&amp;hilit=portal+2&amp;view=unread#unread"><img src="./styles/rinDark/imageset/icon_topic_newest.gif" width="18" height="9" alt="View first unread post" title="View first unread post" /></a>
+				 <a href="./viewtopic.php?f=22&amp;t=91772&amp;hilit=portal+2" class="topictitle"><img src="./images/topic_tags/scs_on.png" /><span style="display:none;">SCS - online</span> ZanZarah: The Hidden Portal [10.11.2023]</a>
+				
+					<p class="gensmall">in <a href="./viewforum.php?f=22">Steam Content Sharing</a></p>
+				
+			</td>
+			<td class="row2" width="100" align="center"><p class="topicauthor"><a href="./memberlist.php?mode=viewprofile&amp;u=328528" style="color: #5A4BBC;" class="username-coloured">SCS God</a></p></td>
+			<td class="row1" width="50" align="center"><p class="topicdetails">1</p></td>
+			<td class="row2" width="50" align="center"><p class="topicdetails">344</p></td>
+			<td class="row1" width="120" align="center">
+				<p class="topicdetails">Friday, 10 Nov 2023, 15:55</p>
+				<p class="topicdetails"><a href="./memberlist.php?mode=viewprofile&amp;u=328528" style="color: #5A4BBC;" class="username-coloured">SCS God</a>
+					<a href="./viewtopic.php?f=22&amp;t=91772&amp;hilit=portal+2&amp;p=1750951#p1750951"><img src="./styles/rinDark/imageset/icon_topic_latest.gif" width="18" height="9" alt="View the latest post" title="View the latest post" /></a>
+				</p>
+			</td>
+		</tr>
+	
+		<tr valign="middle">
+			<td class="row1" width="25" align="center"><img src="./styles/rinDark/imageset/topic_unread.png" width="31" height="27" alt="Unread posts" title="Unread posts" /></td>
+			<td class="row1" width="25" align="center">
+			
+			</td>
+			<td class="row1">
+				<a href="./viewtopic.php?f=10&amp;t=136370&amp;hilit=portal+2&amp;view=unread#unread"><img src="./styles/rinDark/imageset/icon_topic_newest.gif" width="18" height="9" alt="View first unread post" title="View first unread post" /></a>
+				 <a href="./viewtopic.php?f=10&amp;t=136370&amp;hilit=portal+2" class="topictitle"><span style="color:#258CBC;">[</span><span style="color:#258CBC;font-size: 0.9em;">Info</span><span style="color:#258CBC;">]</span> Portal Puzzle</a>
+				
+					<p class="gensmall">in <a href="./viewforum.php?f=10">Main Forum</a></p>
+				
+			</td>
+			<td class="row2" width="100" align="center"><p class="topicauthor"><a href="./memberlist.php?mode=viewprofile&amp;u=478391">Haoose</a></p></td>
+			<td class="row1" width="50" align="center"><p class="topicdetails">0</p></td>
+			<td class="row2" width="50" align="center"><p class="topicdetails">129</p></td>
+			<td class="row1" width="120" align="center">
+				<p class="topicdetails">Wednesday, 08 Nov 2023, 15:54</p>
+				<p class="topicdetails"><a href="./memberlist.php?mode=viewprofile&amp;u=478391">Haoose</a>
+					<a href="./viewtopic.php?f=10&amp;t=136370&amp;hilit=portal+2&amp;p=2934094#p2934094"><img src="./styles/rinDark/imageset/icon_topic_latest.gif" width="18" height="9" alt="View the latest post" title="View the latest post" /></a>
+				</p>
+			</td>
+		</tr>
+	
+		<tr valign="middle">
+			<td class="row1" width="25" align="center"><img src="./styles/rinDark/imageset/topic_unread.png" width="31" height="27" alt="Unread posts" title="Unread posts" /></td>
+			<td class="row1" width="25" align="center">
+			
+			</td>
+			<td class="row1">
+				<a href="./viewtopic.php?f=10&amp;t=133858&amp;hilit=portal+2&amp;view=unread#unread"><img src="./styles/rinDark/imageset/icon_topic_newest.gif" width="18" height="9" alt="View first unread post" title="View first unread post" /></a>
+				 <a href="./viewtopic.php?f=10&amp;t=133858&amp;hilit=portal+2" class="topictitle"><span style="color:#258CBC;">[</span><span style="color:#258CBC;font-size: 0.9em;">Info</span><span style="color:#258CBC;">]</span> Portal: BAGLEY [FP2] [Mod] [Pre-Release]</a>
+				
+					<p class="gensmall">in <a href="./viewforum.php?f=10">Main Forum</a></p>
+				
+			</td>
+			<td class="row2" width="100" align="center"><p class="topicauthor"><a href="./memberlist.php?mode=viewprofile&amp;u=594886">Bl@ckIce</a></p></td>
+			<td class="row1" width="50" align="center"><p class="topicdetails">0</p></td>
+			<td class="row2" width="50" align="center"><p class="topicdetails">345</p></td>
+			<td class="row1" width="120" align="center">
+				<p class="topicdetails">Thursday, 13 Jul 2023, 20:37</p>
+				<p class="topicdetails"><a href="./memberlist.php?mode=viewprofile&amp;u=594886">Bl@ckIce</a>
+					<a href="./viewtopic.php?f=10&amp;t=133858&amp;hilit=portal+2&amp;p=2856524#p2856524"><img src="./styles/rinDark/imageset/icon_topic_latest.gif" width="18" height="9" alt="View the latest post" title="View the latest post" /></a>
+				</p>
+			</td>
+		</tr>
+	
+		<tr valign="middle">
+			<td class="row1" width="25" align="center"><img src="./styles/rinDark/imageset/topic_unread_hot.png" width="31" height="27" alt="Unread posts" title="Unread posts" /></td>
+			<td class="row1" width="25" align="center">
+			
+			</td>
+			<td class="row1">
+				<a href="./viewtopic.php?f=15&amp;t=61505&amp;hilit=portal+2&amp;view=unread#unread"><img src="./styles/rinDark/imageset/icon_topic_newest.gif" width="18" height="9" alt="View first unread post" title="View first unread post" /></a>
+				 <a href="./viewtopic.php?f=15&amp;t=61505&amp;hilit=portal+2" class="topictitle"><span style="color:#2541BC;">[</span><span style="color:#2541BC;font-size: 0.9em;">Standalone</span><span style="color:#2541BC;">]</span> Portal 2 (Godmode) - v1.28</a>
+				
+					<p class="gensmall"> [ <img src="./styles/rinDark/imageset/icon_post_target.gif" width="12" height="9" alt="Go to page" title="Go to page" />Go to page: <a href="./viewtopic.php?f=15&amp;t=61505&amp;hilit=portal+2">1</a><span class="page-dots"> ... </span><a href="./viewtopic.php?f=15&amp;t=61505&amp;hilit=portal+2&amp;start=90">7</a><span class="page-sep">, </span><a href="./viewtopic.php?f=15&amp;t=61505&amp;hilit=portal+2&amp;start=105">8</a><span class="page-sep">, </span><a href="./viewtopic.php?f=15&amp;t=61505&amp;hilit=portal+2&amp;start=120">9</a> ] </p>
+				
+					<p class="gensmall">in <a href="./viewforum.php?f=15">Archive</a></p>
+				
+			</td>
+			<td class="row2" width="100" align="center"><p class="topicauthor"><a href="./memberlist.php?mode=viewprofile&amp;u=434078">Godmode_On</a></p></td>
+			<td class="row1" width="50" align="center"><p class="topicdetails">123</p></td>
+			<td class="row2" width="50" align="center"><p class="topicdetails">41532</p></td>
+			<td class="row1" width="120" align="center">
+				<p class="topicdetails">Friday, 09 Jun 2023, 06:48</p>
+				<p class="topicdetails"><a href="./memberlist.php?mode=viewprofile&amp;u=2187351">OkeeDokee</a>
+					<a href="./viewtopic.php?f=15&amp;t=61505&amp;hilit=portal+2&amp;p=2843559#p2843559"><img src="./styles/rinDark/imageset/icon_topic_latest.gif" width="18" height="9" alt="View the latest post" title="View the latest post" /></a>
+				</p>
+			</td>
+		</tr>
+	
+		<tr valign="middle">
+			<td class="row1" width="25" align="center"><img src="./styles/rinDark/imageset/topic_unread.png" width="31" height="27" alt="Unread posts" title="Unread posts" /></td>
+			<td class="row1" width="25" align="center">
+			
+			</td>
+			<td class="row1">
+				<a href="./viewtopic.php?f=10&amp;t=129497&amp;hilit=portal+2&amp;view=unread#unread"><img src="./styles/rinDark/imageset/icon_topic_newest.gif" width="18" height="9" alt="View first unread post" title="View first unread post" /></a>
+				 <a href="./viewtopic.php?f=10&amp;t=129497&amp;hilit=portal+2" class="topictitle"><span style="color:#258CBC;">[</span><span style="color:#258CBC;font-size: 0.9em;">Info</span><span style="color:#258CBC;">]</span> Royal Roads 3 Portal</a>
+				
+					<p class="gensmall">in <a href="./viewforum.php?f=10">Main Forum</a></p>
+				
+			</td>
+			<td class="row2" width="100" align="center"><p class="topicauthor"><a href="./memberlist.php?mode=viewprofile&amp;u=594886">Bl@ckIce</a></p></td>
+			<td class="row1" width="50" align="center"><p class="topicdetails">0</p></td>
+			<td class="row2" width="50" align="center"><p class="topicdetails">196</p></td>
+			<td class="row1" width="120" align="center">
+				<p class="topicdetails">Saturday, 28 Jan 2023, 18:20</p>
+				<p class="topicdetails"><a href="./memberlist.php?mode=viewprofile&amp;u=594886">Bl@ckIce</a>
+					<a href="./viewtopic.php?f=10&amp;t=129497&amp;hilit=portal+2&amp;p=2761313#p2761313"><img src="./styles/rinDark/imageset/icon_topic_latest.gif" width="18" height="9" alt="View the latest post" title="View the latest post" /></a>
+				</p>
+			</td>
+		</tr>
+	
+		<tr valign="middle">
+			<td class="row1" width="25" align="center"><img src="./styles/rinDark/imageset/topic_unread.png" width="31" height="27" alt="Unread posts" title="Unread posts" /></td>
+			<td class="row1" width="25" align="center">
+			
+			</td>
+			<td class="row1">
+				<a href="./viewtopic.php?f=10&amp;t=128768&amp;hilit=portal+2&amp;view=unread#unread"><img src="./styles/rinDark/imageset/icon_topic_newest.gif" width="18" height="9" alt="View first unread post" title="View first unread post" /></a>
+				 <a href="./viewtopic.php?f=10&amp;t=128768&amp;hilit=portal+2" class="topictitle"><span style="color:#258CBC;">[</span><span style="color:#258CBC;font-size: 0.9em;">Info</span><span style="color:#258CBC;">]</span> Portal war</a>
+				
+					<p class="gensmall">in <a href="./viewforum.php?f=10">Main Forum</a></p>
+				
+			</td>
+			<td class="row2" width="100" align="center"><p class="topicauthor"><a href="./memberlist.php?mode=viewprofile&amp;u=550359" style="color: #BF9F00;" class="username-coloured">hal210</a></p></td>
+			<td class="row1" width="50" align="center"><p class="topicdetails">0</p></td>
+			<td class="row2" width="50" align="center"><p class="topicdetails">128</p></td>
+			<td class="row1" width="120" align="center">
+				<p class="topicdetails">Friday, 06 Jan 2023, 20:34</p>
+				<p class="topicdetails"><a href="./memberlist.php?mode=viewprofile&amp;u=550359" style="color: #BF9F00;" class="username-coloured">hal210</a>
+					<a href="./viewtopic.php?f=10&amp;t=128768&amp;hilit=portal+2&amp;p=2747521#p2747521"><img src="./styles/rinDark/imageset/icon_topic_latest.gif" width="18" height="9" alt="View the latest post" title="View the latest post" /></a>
+				</p>
+			</td>
+		</tr>
+	
+		<tr valign="middle">
+			<td class="row1" width="25" align="center"><img src="./styles/rinDark/imageset/topic_unread.png" width="31" height="27" alt="Unread posts" title="Unread posts" /></td>
+			<td class="row1" width="25" align="center">
+			
+			</td>
+			<td class="row1">
+				<a href="./viewtopic.php?f=10&amp;t=118387&amp;hilit=portal+2&amp;view=unread#unread"><img src="./styles/rinDark/imageset/icon_topic_newest.gif" width="18" height="9" alt="View first unread post" title="View first unread post" /></a>
+				 <a href="./viewtopic.php?f=10&amp;t=118387&amp;hilit=portal+2" class="topictitle"><span style="color:#258CBC;">[</span><span style="color:#258CBC;font-size: 0.9em;">Info</span><span style="color:#258CBC;">]</span> Aperture: Salt Mines [Portal Mod]</a>
+				
+					<p class="gensmall">in <a href="./viewforum.php?f=10">Main Forum</a></p>
+				
+			</td>
+			<td class="row2" width="100" align="center"><p class="topicauthor"><a href="./memberlist.php?mode=viewprofile&amp;u=594886">Bl@ckIce</a></p></td>
+			<td class="row1" width="50" align="center"><p class="topicdetails">0</p></td>
+			<td class="row2" width="50" align="center"><p class="topicdetails">353</p></td>
+			<td class="row1" width="120" align="center">
+				<p class="topicdetails">Wednesday, 05 Oct 2022, 14:43</p>
+				<p class="topicdetails"><a href="./memberlist.php?mode=viewprofile&amp;u=594886">Bl@ckIce</a>
+					<a href="./viewtopic.php?f=10&amp;t=118387&amp;hilit=portal+2&amp;p=2515755#p2515755"><img src="./styles/rinDark/imageset/icon_topic_latest.gif" width="18" height="9" alt="View the latest post" title="View the latest post" /></a>
+				</p>
+			</td>
+		</tr>
+	
+		<tr valign="middle">
+			<td class="row1" width="25" align="center"><img src="./styles/rinDark/imageset/topic_unread.png" width="31" height="27" alt="Unread posts" title="Unread posts" /></td>
+			<td class="row1" width="25" align="center">
+			
+			</td>
+			<td class="row1">
+				<a href="./viewtopic.php?f=10&amp;t=126559&amp;hilit=portal+2&amp;view=unread#unread"><img src="./styles/rinDark/imageset/icon_topic_newest.gif" width="18" height="9" alt="View first unread post" title="View first unread post" /></a>
+				 <a href="./viewtopic.php?f=10&amp;t=126559&amp;hilit=portal+2" class="topictitle"><span style="color:#258CBC;">[</span><span style="color:#258CBC;font-size: 0.9em;">Info</span><span style="color:#258CBC;">]</span> Portal Mortal</a>
+				
+					<p class="gensmall">in <a href="./viewforum.php?f=10">Main Forum</a></p>
+				
+			</td>
+			<td class="row2" width="100" align="center"><p class="topicauthor"><a href="./memberlist.php?mode=viewprofile&amp;u=559695">Diogenes</a></p></td>
+			<td class="row1" width="50" align="center"><p class="topicdetails">0</p></td>
+			<td class="row2" width="50" align="center"><p class="topicdetails">136</p></td>
+			<td class="row1" width="120" align="center">
+				<p class="topicdetails">Wednesday, 21 Sep 2022, 11:19</p>
+				<p class="topicdetails"><a href="./memberlist.php?mode=viewprofile&amp;u=559695">Diogenes</a>
+					<a href="./viewtopic.php?f=10&amp;t=126559&amp;hilit=portal+2&amp;p=2681429#p2681429"><img src="./styles/rinDark/imageset/icon_topic_latest.gif" width="18" height="9" alt="View the latest post" title="View the latest post" /></a>
+				</p>
+			</td>
+		</tr>
+	
+		<tr valign="middle">
+			<td class="row1" width="25" align="center"><img src="./styles/rinDark/imageset/topic_unread.png" width="31" height="27" alt="Unread posts" title="Unread posts" /></td>
+			<td class="row1" width="25" align="center">
+			
+			</td>
+			<td class="row1">
+				<a href="./viewtopic.php?f=10&amp;t=123702&amp;hilit=portal+2&amp;view=unread#unread"><img src="./styles/rinDark/imageset/icon_topic_newest.gif" width="18" height="9" alt="View first unread post" title="View first unread post" /></a>
+				 <a href="./viewtopic.php?f=10&amp;t=123702&amp;hilit=portal+2" class="topictitle"><span style="color:#258CBC;">[</span><span style="color:#258CBC;font-size: 0.9em;">Info</span><span style="color:#258CBC;">]</span> Portal of Evil: Stolen Runes Collector's Edition</a>
+				
+					<p class="gensmall">in <a href="./viewforum.php?f=10">Main Forum</a></p>
+				
+			</td>
+			<td class="row2" width="100" align="center"><p class="topicauthor"><a href="./memberlist.php?mode=viewprofile&amp;u=496875" style="color: #ACBFAC;" class="username-coloured">Rui</a></p></td>
+			<td class="row1" width="50" align="center"><p class="topicdetails">0</p></td>
+			<td class="row2" width="50" align="center"><p class="topicdetails">72</p></td>
+			<td class="row1" width="120" align="center">
+				<p class="topicdetails">Saturday, 11 Jun 2022, 16:53</p>
+				<p class="topicdetails"><a href="./memberlist.php?mode=viewprofile&amp;u=496875" style="color: #ACBFAC;" class="username-coloured">Rui</a>
+					<a href="./viewtopic.php?f=10&amp;t=123702&amp;hilit=portal+2&amp;p=2619536#p2619536"><img src="./styles/rinDark/imageset/icon_topic_latest.gif" width="18" height="9" alt="View the latest post" title="View the latest post" /></a>
+				</p>
+			</td>
+		</tr>
+	
+		<tr valign="middle">
+			<td class="row1" width="25" align="center"><img src="./styles/rinDark/imageset/topic_unread_locked.png" width="31" height="27" alt="Unread posts" title="Unread posts" /></td>
+			<td class="row1" width="25" align="center">
+			
+			</td>
+			<td class="row1">
+				<a href="./viewtopic.php?f=22&amp;t=123698&amp;hilit=portal+2&amp;view=unread#unread"><img src="./styles/rinDark/imageset/icon_topic_newest.gif" width="18" height="9" alt="View first unread post" title="View first unread post" /></a>
+				 <a href="./viewtopic.php?f=22&amp;t=123698&amp;hilit=portal+2" class="topictitle"><img src="./images/topic_tags/scs_off.png" /><span style="display:none;">SCS - offline</span> Portal of Evil: Stolen Runes CE [11.06.2022]</a>
+				
+					<p class="gensmall">in <a href="./viewforum.php?f=22">Steam Content Sharing</a></p>
+				
+			</td>
+			<td class="row2" width="100" align="center"><p class="topicauthor"><a href="./memberlist.php?mode=viewprofile&amp;u=328528" style="color: #5A4BBC;" class="username-coloured">SCS God</a></p></td>
+			<td class="row1" width="50" align="center"><p class="topicdetails">0</p></td>
+			<td class="row2" width="50" align="center"><p class="topicdetails">86</p></td>
+			<td class="row1" width="120" align="center">
+				<p class="topicdetails">Saturday, 11 Jun 2022, 16:47</p>
+				<p class="topicdetails"><a href="./memberlist.php?mode=viewprofile&amp;u=328528" style="color: #5A4BBC;" class="username-coloured">SCS God</a>
+					<a href="./viewtopic.php?f=22&amp;t=123698&amp;hilit=portal+2&amp;p=2619525#p2619525"><img src="./styles/rinDark/imageset/icon_topic_latest.gif" width="18" height="9" alt="View the latest post" title="View the latest post" /></a>
+				</p>
+			</td>
+		</tr>
+	
+		<tr valign="middle">
+			<td class="row1" width="25" align="center"><img src="./styles/rinDark/imageset/topic_unread_locked.png" width="31" height="27" alt="Unread posts" title="Unread posts" /></td>
+			<td class="row1" width="25" align="center">
+			
+			</td>
+			<td class="row1">
+				<a href="./viewtopic.php?f=22&amp;t=72522&amp;hilit=portal+2&amp;view=unread#unread"><img src="./styles/rinDark/imageset/icon_topic_newest.gif" width="18" height="9" alt="View first unread post" title="View first unread post" /></a>
+				 <a href="./viewtopic.php?f=22&amp;t=72522&amp;hilit=portal+2" class="topictitle"><img src="./images/topic_tags/scs_off.png" /><span style="display:none;">SCS - offline</span> Portal Knights [02.04.2022]</a>
+				
+					<p class="gensmall">in <a href="./viewforum.php?f=22">Steam Content Sharing</a></p>
+				
+			</td>
+			<td class="row2" width="100" align="center"><p class="topicauthor"><a href="./memberlist.php?mode=viewprofile&amp;u=328528" style="color: #5A4BBC;" class="username-coloured">SCS God</a></p></td>
+			<td class="row1" width="50" align="center"><p class="topicdetails">0</p></td>
+			<td class="row2" width="50" align="center"><p class="topicdetails">4164</p></td>
+			<td class="row1" width="120" align="center">
+				<p class="topicdetails">Saturday, 02 Apr 2022, 16:00</p>
+				<p class="topicdetails"><a href="./memberlist.php?mode=viewprofile&amp;u=328528" style="color: #5A4BBC;" class="username-coloured">SCS God</a>
+					<a href="./viewtopic.php?f=22&amp;t=72522&amp;hilit=portal+2&amp;p=1248502#p1248502"><img src="./styles/rinDark/imageset/icon_topic_latest.gif" width="18" height="9" alt="View the latest post" title="View the latest post" /></a>
+				</p>
+			</td>
+		</tr>
+	
+		<tr valign="middle">
+			<td class="row1" width="25" align="center"><img src="./styles/rinDark/imageset/topic_unread.png" width="31" height="27" alt="Unread posts" title="Unread posts" /></td>
+			<td class="row1" width="25" align="center">
+			
+			</td>
+			<td class="row1">
+				<a href="./viewtopic.php?f=10&amp;t=76081&amp;hilit=portal+2&amp;view=unread#unread"><img src="./styles/rinDark/imageset/icon_topic_newest.gif" width="18" height="9" alt="View first unread post" title="View first unread post" /></a>
+				 <a href="./viewtopic.php?f=10&amp;t=76081&amp;hilit=portal+2" class="topictitle"><span style="color:#258CBC;">[</span><span style="color:#258CBC;font-size: 0.9em;">Info</span><span style="color:#258CBC;">]</span> Portal Stories VR [HTC VIVE, OCULUS]</a>
+				
+					<p class="gensmall"> [ <img src="./styles/rinDark/imageset/icon_post_target.gif" width="12" height="9" alt="Go to page" title="Go to page" />Go to page: <a href="./viewtopic.php?f=10&amp;t=76081&amp;hilit=portal+2">1</a><span class="page-sep">, </span><a href="./viewtopic.php?f=10&amp;t=76081&amp;hilit=portal+2&amp;start=15">2</a> ] </p>
+				
+					<p class="gensmall">in <a href="./viewforum.php?f=10">Main Forum</a></p>
+				
+			</td>
+			<td class="row2" width="100" align="center"><p class="topicauthor"><a href="./memberlist.php?mode=viewprofile&amp;u=624356">Virtual Boy</a></p></td>
+			<td class="row1" width="50" align="center"><p class="topicdetails">19</p></td>
+			<td class="row2" width="50" align="center"><p class="topicdetails">3576</p></td>
+			<td class="row1" width="120" align="center">
+				<p class="topicdetails">Monday, 24 Jan 2022, 10:49</p>
+				<p class="topicdetails"><a href="./memberlist.php?mode=viewprofile&amp;u=611628" style="color: #ACBFAC;" class="username-coloured">ASDF</a>
+					<a href="./viewtopic.php?f=10&amp;t=76081&amp;hilit=portal+2&amp;p=2529573#p2529573"><img src="./styles/rinDark/imageset/icon_topic_latest.gif" width="18" height="9" alt="View the latest post" title="View the latest post" /></a>
+				</p>
+			</td>
+		</tr>
+	
+		<tr valign="middle">
+			<td class="row1" width="25" align="center"><img src="./styles/rinDark/imageset/topic_unread_locked.png" width="31" height="27" alt="Unread posts" title="Unread posts" /></td>
+			<td class="row1" width="25" align="center">
+			
+			</td>
+			<td class="row1">
+				<a href="./viewtopic.php?f=22&amp;t=119059&amp;hilit=portal+2&amp;view=unread#unread"><img src="./styles/rinDark/imageset/icon_topic_newest.gif" width="18" height="9" alt="View first unread post" title="View first unread post" /></a>
+				 <a href="./viewtopic.php?f=22&amp;t=119059&amp;hilit=portal+2" class="topictitle"><img src="./images/topic_tags/scs_off.png" /><span style="display:none;">SCS - offline</span> Portal Stories: VR [23.01.2022]</a>
+				
+					<p class="gensmall">in <a href="./viewforum.php?f=22">Steam Content Sharing</a></p>
+				
+			</td>
+			<td class="row2" width="100" align="center"><p class="topicauthor"><a href="./memberlist.php?mode=viewprofile&amp;u=328528" style="color: #5A4BBC;" class="username-coloured">SCS God</a></p></td>
+			<td class="row1" width="50" align="center"><p class="topicdetails">0</p></td>
+			<td class="row2" width="50" align="center"><p class="topicdetails">140</p></td>
+			<td class="row1" width="120" align="center">
+				<p class="topicdetails">Sunday, 23 Jan 2022, 14:16</p>
+				<p class="topicdetails"><a href="./memberlist.php?mode=viewprofile&amp;u=328528" style="color: #5A4BBC;" class="username-coloured">SCS God</a>
+					<a href="./viewtopic.php?f=22&amp;t=119059&amp;hilit=portal+2&amp;p=2529196#p2529196"><img src="./styles/rinDark/imageset/icon_topic_latest.gif" width="18" height="9" alt="View the latest post" title="View the latest post" /></a>
+				</p>
+			</td>
+		</tr>
+	
+		<tr valign="middle">
+			<td class="row1" width="25" align="center"><img src="./styles/rinDark/imageset/topic_unread.png" width="31" height="27" alt="Unread posts" title="Unread posts" /></td>
+			<td class="row1" width="25" align="center">
+			
+			</td>
+			<td class="row1">
+				<a href="./viewtopic.php?f=10&amp;t=118781&amp;hilit=portal+2&amp;view=unread#unread"><img src="./styles/rinDark/imageset/icon_topic_newest.gif" width="18" height="9" alt="View first unread post" title="View first unread post" /></a>
+				 <a href="./viewtopic.php?f=10&amp;t=118781&amp;hilit=portal+2" class="topictitle"><span style="color:#258CBC;">[</span><span style="color:#258CBC;font-size: 0.9em;">Info</span><span style="color:#258CBC;">]</span> Two World Portal</a>
+				
+					<p class="gensmall">in <a href="./viewforum.php?f=10">Main Forum</a></p>
+				
+			</td>
+			<td class="row2" width="100" align="center"><p class="topicauthor"><a href="./memberlist.php?mode=viewprofile&amp;u=496875" style="color: #ACBFAC;" class="username-coloured">Rui</a></p></td>
+			<td class="row1" width="50" align="center"><p class="topicdetails">1</p></td>
+			<td class="row2" width="50" align="center"><p class="topicdetails">172</p></td>
+			<td class="row1" width="120" align="center">
+				<p class="topicdetails">Sunday, 16 Jan 2022, 03:55</p>
+				<p class="topicdetails"><a href="./memberlist.php?mode=viewprofile&amp;u=916835" style="color: #00BF00;" class="username-coloured">Valentine</a>
+					<a href="./viewtopic.php?f=10&amp;t=118781&amp;hilit=portal+2&amp;p=2525122#p2525122"><img src="./styles/rinDark/imageset/icon_topic_latest.gif" width="18" height="9" alt="View the latest post" title="View the latest post" /></a>
+				</p>
+			</td>
+		</tr>
+	
+		<tr valign="middle">
+			<td class="row1" width="25" align="center"><img src="./styles/rinDark/imageset/topic_unread.png" width="31" height="27" alt="Unread posts" title="Unread posts" /></td>
+			<td class="row1" width="25" align="center">
+			
+			</td>
+			<td class="row1">
+				<a href="./viewtopic.php?f=10&amp;t=116979&amp;hilit=portal+2&amp;view=unread#unread"><img src="./styles/rinDark/imageset/icon_topic_newest.gif" width="18" height="9" alt="View first unread post" title="View first unread post" /></a>
+				<img src="./styles/rinDark/imageset/icon_topic_attach.gif" width="10" height="13" alt="Attachment(s)" title="Attachment(s)" /> <a href="./viewtopic.php?f=10&amp;t=116979&amp;hilit=portal+2" class="topictitle"><span style="color:#258CBC;">[</span><span style="color:#258CBC;font-size: 0.9em;">Info</span><span style="color:#258CBC;">]</span> Portal Dungeon: Goblin Escape</a>
+				
+					<p class="gensmall">in <a href="./viewforum.php?f=10">Main Forum</a></p>
+				
+			</td>
+			<td class="row2" width="100" align="center"><p class="topicauthor"><a href="./memberlist.php?mode=viewprofile&amp;u=712842">LikeAG6</a></p></td>
+			<td class="row1" width="50" align="center"><p class="topicdetails">2</p></td>
+			<td class="row2" width="50" align="center"><p class="topicdetails">434</p></td>
+			<td class="row1" width="120" align="center">
+				<p class="topicdetails">Thursday, 04 Nov 2021, 15:37</p>
+				<p class="topicdetails"><a href="./memberlist.php?mode=viewprofile&amp;u=553522">FitGirlLV</a>
+					<a href="./viewtopic.php?f=10&amp;t=116979&amp;hilit=portal+2&amp;p=2479059#p2479059"><img src="./styles/rinDark/imageset/icon_topic_latest.gif" width="18" height="9" alt="View the latest post" title="View the latest post" /></a>
+				</p>
+			</td>
+		</tr>
+	
+		<tr valign="middle">
+			<td class="row1" width="25" align="center"><img src="./styles/rinDark/imageset/topic_unread.png" width="31" height="27" alt="Unread posts" title="Unread posts" /></td>
+			<td class="row1" width="25" align="center">
+			
+			</td>
+			<td class="row1">
+				<a href="./viewtopic.php?f=10&amp;t=103957&amp;hilit=portal+2&amp;view=unread#unread"><img src="./styles/rinDark/imageset/icon_topic_newest.gif" width="18" height="9" alt="View first unread post" title="View first unread post" /></a>
+				 <a href="./viewtopic.php?f=10&amp;t=103957&amp;hilit=portal+2" class="topictitle"><span style="color:#258CBC;">[</span><span style="color:#258CBC;font-size: 0.9em;">Info</span><span style="color:#258CBC;">]</span> Desktop Portal [Soft, VR Only, Index/Vive/Rift/WMR]</a>
+				
+					<p class="gensmall">in <a href="./viewforum.php?f=10">Main Forum</a></p>
+				
+			</td>
+			<td class="row2" width="100" align="center"><p class="topicauthor"><a href="./memberlist.php?mode=viewprofile&amp;u=478391">Haoose</a></p></td>
+			<td class="row1" width="50" align="center"><p class="topicdetails">6</p></td>
+			<td class="row2" width="50" align="center"><p class="topicdetails">1367</p></td>
+			<td class="row1" width="120" align="center">
+				<p class="topicdetails">Tuesday, 30 Jun 2020, 09:09</p>
+				<p class="topicdetails"><a href="./memberlist.php?mode=viewprofile&amp;u=294135">Franklin Saint</a>
+					<a href="./viewtopic.php?f=10&amp;t=103957&amp;hilit=portal+2&amp;p=2159535#p2159535"><img src="./styles/rinDark/imageset/icon_topic_latest.gif" width="18" height="9" alt="View the latest post" title="View the latest post" /></a>
+				</p>
+			</td>
+		</tr>
+	
+		<tr valign="middle">
+			<td class="row1" width="25" align="center"><img src="./styles/rinDark/imageset/topic_unread.png" width="31" height="27" alt="Unread posts" title="Unread posts" /></td>
+			<td class="row1" width="25" align="center">
+			
+			</td>
+			<td class="row1">
+				<a href="./viewtopic.php?f=10&amp;t=86915&amp;hilit=portal+2&amp;view=unread#unread"><img src="./styles/rinDark/imageset/icon_topic_newest.gif" width="18" height="9" alt="View first unread post" title="View first unread post" /></a>
+				 <a href="./viewtopic.php?f=10&amp;t=86915&amp;hilit=portal+2" class="topictitle"><span style="color:#258CBC;">[</span><span style="color:#258CBC;font-size: 0.9em;">Info</span><span style="color:#258CBC;">]</span> EXIT 4 - Portal</a>
+				
+					<p class="gensmall">in <a href="./viewforum.php?f=10">Main Forum</a></p>
+				
+			</td>
+			<td class="row2" width="100" align="center"><p class="topicauthor"><a href="./memberlist.php?mode=viewprofile&amp;u=586878">maz666</a></p></td>
+			<td class="row1" width="50" align="center"><p class="topicdetails">9</p></td>
+			<td class="row2" width="50" align="center"><p class="topicdetails">875</p></td>
+			<td class="row1" width="120" align="center">
+				<p class="topicdetails">Thursday, 22 Aug 2019, 01:27</p>
+				<p class="topicdetails"><a href="./memberlist.php?mode=viewprofile&amp;u=577546">daxPL</a>
+					<a href="./viewtopic.php?f=10&amp;t=86915&amp;hilit=portal+2&amp;p=1955474#p1955474"><img src="./styles/rinDark/imageset/icon_topic_latest.gif" width="18" height="9" alt="View the latest post" title="View the latest post" /></a>
+				</p>
+			</td>
+		</tr>
+	
+		<tr valign="middle">
+			<td class="row1" width="25" align="center"><img src="./styles/rinDark/imageset/topic_read_locked.png" width="31" height="27" alt="This topic is locked, you cannot edit posts or make further replies." title="This topic is locked, you cannot edit posts or make further replies." /></td>
+			<td class="row1" width="25" align="center">
+			
+			</td>
+			<td class="row1">
+				
+				 <a href="./viewtopic.php?f=22&amp;t=90358&amp;hilit=portal+2" class="topictitle"><img src="./images/topic_tags/scs_off.png" /><span style="display:none;">SCS - offline</span> Kawaii Rainbow Portal [22.06.2018]</a>
+				
+					<p class="gensmall">in <a href="./viewforum.php?f=22">Steam Content Sharing</a></p>
+				
+			</td>
+			<td class="row2" width="100" align="center"><p class="topicauthor"><a href="./memberlist.php?mode=viewprofile&amp;u=328528" style="color: #5A4BBC;" class="username-coloured">SCS God</a></p></td>
+			<td class="row1" width="50" align="center"><p class="topicdetails">0</p></td>
+			<td class="row2" width="50" align="center"><p class="topicdetails">74</p></td>
+			<td class="row1" width="120" align="center">
+				<p class="topicdetails">Friday, 22 Jun 2018, 17:33</p>
+				<p class="topicdetails"><a href="./memberlist.php?mode=viewprofile&amp;u=328528" style="color: #5A4BBC;" class="username-coloured">SCS God</a>
+					<a href="./viewtopic.php?f=22&amp;t=90358&amp;hilit=portal+2&amp;p=1719776#p1719776"><img src="./styles/rinDark/imageset/icon_topic_latest.gif" width="18" height="9" alt="View the latest post" title="View the latest post" /></a>
+				</p>
+			</td>
+		</tr>
+	
+		<tr valign="middle">
+			<td class="row1" width="25" align="center"><img src="./styles/rinDark/imageset/topic_read_locked.png" width="31" height="27" alt="This topic is locked, you cannot edit posts or make further replies." title="This topic is locked, you cannot edit posts or make further replies." /></td>
+			<td class="row1" width="25" align="center">
+			
+			</td>
+			<td class="row1">
+				
+				 <a href="./viewtopic.php?f=22&amp;t=89241&amp;hilit=portal+2" class="topictitle"><img src="./images/topic_tags/scs_off.png" /><span style="display:none;">SCS - offline</span> Mortal Squad: Portal to Hell [19.05.2018]</a>
+				
+					<p class="gensmall">in <a href="./viewforum.php?f=22">Steam Content Sharing</a></p>
+				
+			</td>
+			<td class="row2" width="100" align="center"><p class="topicauthor"><a href="./memberlist.php?mode=viewprofile&amp;u=328528" style="color: #5A4BBC;" class="username-coloured">SCS God</a></p></td>
+			<td class="row1" width="50" align="center"><p class="topicdetails">0</p></td>
+			<td class="row2" width="50" align="center"><p class="topicdetails">68</p></td>
+			<td class="row1" width="120" align="center">
+				<p class="topicdetails">Saturday, 19 May 2018, 07:28</p>
+				<p class="topicdetails"><a href="./memberlist.php?mode=viewprofile&amp;u=328528" style="color: #5A4BBC;" class="username-coloured">SCS God</a>
+					<a href="./viewtopic.php?f=22&amp;t=89241&amp;hilit=portal+2&amp;p=1697959#p1697959"><img src="./styles/rinDark/imageset/icon_topic_latest.gif" width="18" height="9" alt="View the latest post" title="View the latest post" /></a>
+				</p>
+			</td>
+		</tr>
+	
+		<tr valign="middle">
+			<td class="row1" width="25" align="center"><img src="./styles/rinDark/imageset/topic_read.png" width="31" height="27" alt="There are no new unread posts for this topic." title="There are no new unread posts for this topic." /></td>
+			<td class="row1" width="25" align="center">
+			
+			</td>
+			<td class="row1">
+				
+				 <a href="./viewtopic.php?f=10&amp;t=88254&amp;hilit=portal+2" class="topictitle"><span style="color:#258CBC;">[</span><span style="color:#258CBC;font-size: 0.9em;">Info</span><span style="color:#258CBC;">]</span> Kawaii Rainbow Portal</a>
+				
+					<p class="gensmall">in <a href="./viewforum.php?f=10">Main Forum</a></p>
+				
+			</td>
+			<td class="row2" width="100" align="center"><p class="topicauthor"><a href="./memberlist.php?mode=viewprofile&amp;u=594886">Bl@ckIce</a></p></td>
+			<td class="row1" width="50" align="center"><p class="topicdetails">2</p></td>
+			<td class="row2" width="50" align="center"><p class="topicdetails">277</p></td>
+			<td class="row1" width="120" align="center">
+				<p class="topicdetails">Tuesday, 03 Apr 2018, 18:14</p>
+				<p class="topicdetails"><a href="./memberlist.php?mode=viewprofile&amp;u=496875" style="color: #ACBFAC;" class="username-coloured">Rui</a>
+					<a href="./viewtopic.php?f=10&amp;t=88254&amp;hilit=portal+2&amp;p=1671435#p1671435"><img src="./styles/rinDark/imageset/icon_topic_latest.gif" width="18" height="9" alt="View the latest post" title="View the latest post" /></a>
+				</p>
+			</td>
+		</tr>
+	
+		<tr valign="middle">
+			<td class="row1" width="25" align="center"><img src="./styles/rinDark/imageset/topic_read.png" width="31" height="27" alt="There are no new unread posts for this topic." title="There are no new unread posts for this topic." /></td>
+			<td class="row1" width="25" align="center">
+			
+			</td>
+			<td class="row1">
+				
+				 <a href="./viewtopic.php?f=19&amp;t=65766&amp;hilit=portal+2" class="topictitle"> [GER] Brauche Hilfe - Portal 2 spielen, wie?</a>
+				
+					<p class="gensmall">in <a href="./viewforum.php?f=19">Foreign Languages Forum</a></p>
+				
+			</td>
+			<td class="row2" width="100" align="center"><p class="topicauthor"><a href="./memberlist.php?mode=viewprofile&amp;u=479322">Analgirl.ru</a></p></td>
+			<td class="row1" width="50" align="center"><p class="topicdetails">4</p></td>
+			<td class="row2" width="50" align="center"><p class="topicdetails">5019</p></td>
+			<td class="row1" width="120" align="center">
+				<p class="topicdetails">Wednesday, 21 Feb 2018, 17:58</p>
+				<p class="topicdetails"><a href="./memberlist.php?mode=viewprofile&amp;u=820109">johnabruuz</a>
+					<a href="./viewtopic.php?f=19&amp;t=65766&amp;hilit=portal+2&amp;p=1642261#p1642261"><img src="./styles/rinDark/imageset/icon_topic_latest.gif" width="18" height="9" alt="View the latest post" title="View the latest post" /></a>
+				</p>
+			</td>
+		</tr>
+	
+		<tr valign="middle">
+			<td class="row1" width="25" align="center"><img src="./styles/rinDark/imageset/topic_read_locked.png" width="31" height="27" alt="This topic is locked, you cannot edit posts or make further replies." title="This topic is locked, you cannot edit posts or make further replies." /></td>
+			<td class="row1" width="25" align="center">
+			
+			</td>
+			<td class="row1">
+				
+				 <a href="./viewtopic.php?f=20&amp;t=76801&amp;hilit=portal+2" class="topictitle"><span style="color:#BFBFBF;">[</span><span style="color:#BFBFBF;font-size: 0.9em;">Request</span><span style="color:#BFBFBF;">]</span> [Code Bounty]  Portal 2 maxplayerspatch</a>
+				
+					<p class="gensmall">in <a href="./viewforum.php?f=20">Developer Forum</a></p>
+				
+			</td>
+			<td class="row2" width="100" align="center"><p class="topicauthor"><a href="./memberlist.php?mode=viewprofile&amp;u=469154">facebook.automated</a></p></td>
+			<td class="row1" width="50" align="center"><p class="topicdetails">1</p></td>
+			<td class="row2" width="50" align="center"><p class="topicdetails">693</p></td>
+			<td class="row1" width="120" align="center">
+				<p class="topicdetails">Saturday, 21 Jan 2017, 08:29</p>
+				<p class="topicdetails"><a href="./memberlist.php?mode=viewprofile&amp;u=501706" style="color: #00BF00;" class="username-coloured">Christsnatcher</a>
+					<a href="./viewtopic.php?f=20&amp;t=76801&amp;hilit=portal+2&amp;p=1377627#p1377627"><img src="./styles/rinDark/imageset/icon_topic_latest.gif" width="18" height="9" alt="View the latest post" title="View the latest post" /></a>
+				</p>
+			</td>
+		</tr>
+	
+		<tr valign="middle">
+			<td class="row1" width="25" align="center"><img src="./styles/rinDark/imageset/topic_read.png" width="31" height="27" alt="There are no new unread posts for this topic." title="There are no new unread posts for this topic." /></td>
+			<td class="row1" width="25" align="center">
+			
+			</td>
+			<td class="row1">
+				
+				 <a href="./viewtopic.php?f=10&amp;t=74408&amp;hilit=portal+2" class="topictitle"><span style="color:#258CBC;">[</span><span style="color:#258CBC;font-size: 0.9em;">Info</span><span style="color:#258CBC;">]</span> Skynet Rising: Portal to the Past</a>
+				
+					<p class="gensmall">in <a href="./viewforum.php?f=10">Main Forum</a></p>
+				
+			</td>
+			<td class="row2" width="100" align="center"><p class="topicauthor"><a href="./memberlist.php?mode=viewprofile&amp;u=439862">Whatever.</a></p></td>
+			<td class="row1" width="50" align="center"><p class="topicdetails">10</p></td>
+			<td class="row2" width="50" align="center"><p class="topicdetails">1119</p></td>
+			<td class="row1" width="120" align="center">
+				<p class="topicdetails">Friday, 14 Oct 2016, 15:37</p>
+				<p class="topicdetails"><a href="./memberlist.php?mode=viewprofile&amp;u=550359" style="color: #BF9F00;" class="username-coloured">hal210</a>
+					<a href="./viewtopic.php?f=10&amp;t=74408&amp;hilit=portal+2&amp;p=1312606#p1312606"><img src="./styles/rinDark/imageset/icon_topic_latest.gif" width="18" height="9" alt="View the latest post" title="View the latest post" /></a>
+				</p>
+			</td>
+		</tr>
+	
+		<tr valign="middle">
+			<td class="row1" width="25" align="center"><img src="./styles/rinDark/imageset/topic_read.png" width="31" height="27" alt="There are no new unread posts for this topic." title="There are no new unread posts for this topic." /></td>
+			<td class="row1" width="25" align="center">
+			
+			</td>
+			<td class="row1">
+				
+				<img src="./styles/rinDark/imageset/icon_topic_attach.gif" width="10" height="13" alt="Attachment(s)" title="Attachment(s)" /> <a href="./viewtopic.php?f=15&amp;t=61972&amp;hilit=portal+2" class="topictitle"> Portal 2 | v28 inc. 2 DLC and Multiplayer</a>
+				
+					<p class="gensmall"> [ <img src="./styles/rinDark/imageset/icon_post_target.gif" width="12" height="9" alt="Go to page" title="Go to page" />Go to page: <a href="./viewtopic.php?f=15&amp;t=61972&amp;hilit=portal+2">1</a><span class="page-sep">, </span><a href="./viewtopic.php?f=15&amp;t=61972&amp;hilit=portal+2&amp;start=15">2</a> ] </p>
+				
+					<p class="gensmall">in <a href="./viewforum.php?f=15">Archive</a></p>
+				
+			</td>
+			<td class="row2" width="100" align="center"><p class="topicauthor"><a href="./memberlist.php?mode=viewprofile&amp;u=495802">Voksi_Bulgarian</a></p></td>
+			<td class="row1" width="50" align="center"><p class="topicdetails">26</p></td>
+			<td class="row2" width="50" align="center"><p class="topicdetails">30848</p></td>
+			<td class="row1" width="120" align="center">
+				<p class="topicdetails">Monday, 02 Nov 2015, 17:47</p>
+				<p class="topicdetails"><a href="./memberlist.php?mode=viewprofile&amp;u=471042">Sirrobinn</a>
+					<a href="./viewtopic.php?f=15&amp;t=61972&amp;hilit=portal+2&amp;p=1132075#p1132075"><img src="./styles/rinDark/imageset/icon_topic_latest.gif" width="18" height="9" alt="View the latest post" title="View the latest post" /></a>
+				</p>
+			</td>
+		</tr>
+	
+		<tr valign="middle">
+			<td class="row1" width="25" align="center"><img src="./styles/rinDark/imageset/topic_read.png" width="31" height="27" alt="There are no new unread posts for this topic." title="There are no new unread posts for this topic." /></td>
+			<td class="row1" width="25" align="center">
+			
+			</td>
+			<td class="row1">
+				
+				 <a href="./viewtopic.php?f=10&amp;t=59395&amp;hilit=portal+2" class="topictitle"><span style="color:#25BCBC;">[</span><span style="color:#25BCBC;font-size: 0.9em;">Release</span><span style="color:#25BCBC;">]</span> Portal 2 maxplayers patch</a>
+				
+					<p class="gensmall"> [ <img src="./styles/rinDark/imageset/icon_post_target.gif" width="12" height="9" alt="Go to page" title="Go to page" />Go to page: <a href="./viewtopic.php?f=10&amp;t=59395&amp;hilit=portal+2">1</a><span class="page-sep">, </span><a href="./viewtopic.php?f=10&amp;t=59395&amp;hilit=portal+2&amp;start=15">2</a><span class="page-sep">, </span><a href="./viewtopic.php?f=10&amp;t=59395&amp;hilit=portal+2&amp;start=30">3</a><span class="page-sep">, </span><a href="./viewtopic.php?f=10&amp;t=59395&amp;hilit=portal+2&amp;start=45">4</a> ] </p>
+				
+					<p class="gensmall">in <a href="./viewforum.php?f=10">Main Forum</a></p>
+				
+			</td>
+			<td class="row2" width="100" align="center"><p class="topicauthor"><a href="./memberlist.php?mode=viewprofile&amp;u=468903">CLSR</a></p></td>
+			<td class="row1" width="50" align="center"><p class="topicdetails">45</p></td>
+			<td class="row2" width="50" align="center"><p class="topicdetails">17203</p></td>
+			<td class="row1" width="120" align="center">
+				<p class="topicdetails">Thursday, 05 Feb 2015, 12:45</p>
+				<p class="topicdetails"><a href="./memberlist.php?mode=viewprofile&amp;u=510300">bugmenot145236</a>
+					<a href="./viewtopic.php?f=10&amp;t=59395&amp;hilit=portal+2&amp;p=1011052#p1011052"><img src="./styles/rinDark/imageset/icon_topic_latest.gif" width="18" height="9" alt="View the latest post" title="View the latest post" /></a>
+				</p>
+			</td>
+		</tr>
+	
+		<tr valign="middle">
+			<td class="row1" width="25" align="center"><img src="./styles/rinDark/imageset/topic_read.png" width="31" height="27" alt="There are no new unread posts for this topic." title="There are no new unread posts for this topic." /></td>
+			<td class="row1" width="25" align="center">
+			
+			</td>
+			<td class="row1">
+				
+				 <a href="./viewtopic.php?f=31&amp;t=64967&amp;hilit=portal+2" class="topictitle"><span style="color:#BFBFBF;">[</span><span style="color:#BFBFBF;font-size: 0.9em;">Request</span><span style="color:#BFBFBF;">]</span> Portal 2 and other ceg games legit owner</a>
+				
+					<p class="gensmall">in <a href="./viewforum.php?f=31">Ancient Threads</a></p>
+				
+			</td>
+			<td class="row2" width="100" align="center"><p class="topicauthor"><a href="./memberlist.php?mode=viewprofile&amp;u=305465" style="color: #00BFBF;" class="username-coloured">steamCooker</a></p></td>
+			<td class="row1" width="50" align="center"><p class="topicdetails">6</p></td>
+			<td class="row2" width="50" align="center"><p class="topicdetails">3841</p></td>
+			<td class="row1" width="120" align="center">
+				<p class="topicdetails">Thursday, 03 Jul 2014, 09:49</p>
+				<p class="topicdetails"><a href="./memberlist.php?mode=viewprofile&amp;u=305465" style="color: #00BFBF;" class="username-coloured">steamCooker</a>
+					<a href="./viewtopic.php?f=31&amp;t=64967&amp;hilit=portal+2&amp;p=928596#p928596"><img src="./styles/rinDark/imageset/icon_topic_latest.gif" width="18" height="9" alt="View the latest post" title="View the latest post" /></a>
+				</p>
+			</td>
+		</tr>
+	
+		<tr valign="middle">
+			<td class="row1" width="25" align="center"><img src="./styles/rinDark/imageset/topic_read_locked.png" width="31" height="27" alt="This topic is locked, you cannot edit posts or make further replies." title="This topic is locked, you cannot edit posts or make further replies." /></td>
+			<td class="row1" width="25" align="center">
+			
+			</td>
+			<td class="row1">
+				
+				 <a href="./viewtopic.php?f=31&amp;t=64624&amp;hilit=portal+2" class="topictitle"> portal 2 making test chamber</a>
+				
+					<p class="gensmall">in <a href="./viewforum.php?f=31">Ancient Threads</a></p>
+				
+			</td>
+			<td class="row2" width="100" align="center"><p class="topicauthor"><a href="./memberlist.php?mode=viewprofile&amp;u=476933">BAlS</a></p></td>
+			<td class="row1" width="50" align="center"><p class="topicdetails">1</p></td>
+			<td class="row2" width="50" align="center"><p class="topicdetails">1314</p></td>
+			<td class="row1" width="120" align="center">
+				<p class="topicdetails">Thursday, 01 May 2014, 19:45</p>
+				<p class="topicdetails"><a href="./memberlist.php?mode=viewprofile&amp;u=271992" style="color: #ACBFAC;" class="username-coloured">.Rar</a>
+					<a href="./viewtopic.php?f=31&amp;t=64624&amp;hilit=portal+2&amp;p=908653#p908653"><img src="./styles/rinDark/imageset/icon_topic_latest.gif" width="18" height="9" alt="View the latest post" title="View the latest post" /></a>
+				</p>
+			</td>
+		</tr>
+	
+		<tr valign="middle">
+			<td class="row1" width="25" align="center"><img src="./styles/rinDark/imageset/topic_read_locked.png" width="31" height="27" alt="This topic is locked, you cannot edit posts or make further replies." title="This topic is locked, you cannot edit posts or make further replies." /></td>
+			<td class="row1" width="25" align="center">
+			
+			</td>
+			<td class="row1">
+				
+				 <a href="./viewtopic.php?f=31&amp;t=64023&amp;hilit=portal+2" class="topictitle"><span style="color:#BFBFBF;">[</span><span style="color:#BFBFBF;font-size: 0.9em;">Request</span><span style="color:#BFBFBF;">]</span> Portal 1</a>
+				
+					<p class="gensmall">in <a href="./viewforum.php?f=31">Ancient Threads</a></p>
+				
+			</td>
+			<td class="row2" width="100" align="center"><p class="topicauthor"><a href="./memberlist.php?mode=viewprofile&amp;u=514420">CustomCar</a></p></td>
+			<td class="row1" width="50" align="center"><p class="topicdetails">4</p></td>
+			<td class="row2" width="50" align="center"><p class="topicdetails">2226</p></td>
+			<td class="row1" width="120" align="center">
+				<p class="topicdetails">Saturday, 04 Jan 2014, 12:46</p>
+				<p class="topicdetails"><a href="./memberlist.php?mode=viewprofile&amp;u=514420">CustomCar</a>
+					<a href="./viewtopic.php?f=31&amp;t=64023&amp;hilit=portal+2&amp;p=882474#p882474"><img src="./styles/rinDark/imageset/icon_topic_latest.gif" width="18" height="9" alt="View the latest post" title="View the latest post" /></a>
+				</p>
+			</td>
+		</tr>
+	
+		<tr valign="middle">
+			<td class="row1" width="25" align="center"><img src="./styles/rinDark/imageset/topic_read.png" width="31" height="27" alt="There are no new unread posts for this topic." title="There are no new unread posts for this topic." /></td>
+			<td class="row1" width="25" align="center">
+			
+			</td>
+			<td class="row1">
+				
+				 <a href="./viewtopic.php?f=31&amp;t=64007&amp;hilit=portal+2" class="topictitle"> Portal 2 - I need the Perpetual Testing Initiative</a>
+				
+					<p class="gensmall">in <a href="./viewforum.php?f=31">Ancient Threads</a></p>
+				
+			</td>
+			<td class="row2" width="100" align="center"><p class="topicauthor"><a href="./memberlist.php?mode=viewprofile&amp;u=518284">abilitage</a></p></td>
+			<td class="row1" width="50" align="center"><p class="topicdetails">0</p></td>
+			<td class="row2" width="50" align="center"><p class="topicdetails">3028</p></td>
+			<td class="row1" width="120" align="center">
+				<p class="topicdetails">Monday, 30 Dec 2013, 05:41</p>
+				<p class="topicdetails"><a href="./memberlist.php?mode=viewprofile&amp;u=518284">abilitage</a>
+					<a href="./viewtopic.php?f=31&amp;t=64007&amp;hilit=portal+2&amp;p=881547#p881547"><img src="./styles/rinDark/imageset/icon_topic_latest.gif" width="18" height="9" alt="View the latest post" title="View the latest post" /></a>
+				</p>
+			</td>
+		</tr>
+	
+		<tr valign="middle">
+			<td class="row1" width="25" align="center"><img src="./styles/rinDark/imageset/topic_read_locked.png" width="31" height="27" alt="This topic is locked, you cannot edit posts or make further replies." title="This topic is locked, you cannot edit posts or make further replies." /></td>
+			<td class="row1" width="25" align="center">
+			
+			</td>
+			<td class="row1">
+				
+				 <a href="./viewtopic.php?f=31&amp;t=63296&amp;hilit=portal+2" class="topictitle"> [Question}Portal 2 progress saving</a>
+				
+					<p class="gensmall">in <a href="./viewforum.php?f=31">Ancient Threads</a></p>
+				
+			</td>
+			<td class="row2" width="100" align="center"><p class="topicauthor"><a href="./memberlist.php?mode=viewprofile&amp;u=508597">sco</a></p></td>
+			<td class="row1" width="50" align="center"><p class="topicdetails">1</p></td>
+			<td class="row2" width="50" align="center"><p class="topicdetails">1267</p></td>
+			<td class="row1" width="120" align="center">
+				<p class="topicdetails">Monday, 15 Jul 2013, 04:55</p>
+				<p class="topicdetails"><a href="./memberlist.php?mode=viewprofile&amp;u=342700" style="color: #ACBFAC;" class="username-coloured">b00t</a>
+					<a href="./viewtopic.php?f=31&amp;t=63296&amp;hilit=portal+2&amp;p=838310#p838310"><img src="./styles/rinDark/imageset/icon_topic_latest.gif" width="18" height="9" alt="View the latest post" title="View the latest post" /></a>
+				</p>
+			</td>
+		</tr>
+	
+		<tr valign="middle">
+			<td class="row1" width="25" align="center"><img src="./styles/rinDark/imageset/topic_read.png" width="31" height="27" alt="There are no new unread posts for this topic." title="There are no new unread posts for this topic." /></td>
+			<td class="row1" width="25" align="center">
+			
+			</td>
+			<td class="row1">
+				
+				 <a href="./viewtopic.php?f=31&amp;t=63259&amp;hilit=portal+2" class="topictitle"> CS:GO, Portal 2 Start up crash???</a>
+				
+					<p class="gensmall">in <a href="./viewforum.php?f=31">Ancient Threads</a></p>
+				
+			</td>
+			<td class="row2" width="100" align="center"><p class="topicauthor"><a href="./memberlist.php?mode=viewprofile&amp;u=506104">Ashley</a></p></td>
+			<td class="row1" width="50" align="center"><p class="topicdetails">2</p></td>
+			<td class="row2" width="50" align="center"><p class="topicdetails">1303</p></td>
+			<td class="row1" width="120" align="center">
+				<p class="topicdetails">Monday, 08 Jul 2013, 14:49</p>
+				<p class="topicdetails"><a href="./memberlist.php?mode=viewprofile&amp;u=506104">Ashley</a>
+					<a href="./viewtopic.php?f=31&amp;t=63259&amp;hilit=portal+2&amp;p=837207#p837207"><img src="./styles/rinDark/imageset/icon_topic_latest.gif" width="18" height="9" alt="View the latest post" title="View the latest post" /></a>
+				</p>
+			</td>
+		</tr>
+	
+		<tr valign="middle">
+			<td class="row1" width="25" align="center"><img src="./styles/rinDark/imageset/topic_read.png" width="31" height="27" alt="There are no new unread posts for this topic." title="There are no new unread posts for this topic." /></td>
+			<td class="row1" width="25" align="center">
+			
+			</td>
+			<td class="row1">
+				
+				 <a href="./viewtopic.php?f=31&amp;t=59505&amp;hilit=portal+2" class="topictitle"> Extra Portal 2 room converted from PS3 - fizzler_effect_test</a>
+				
+					<p class="gensmall">in <a href="./viewforum.php?f=31">Ancient Threads</a></p>
+				
+			</td>
+			<td class="row2" width="100" align="center"><p class="topicauthor"><a href="./memberlist.php?mode=viewprofile&amp;u=469648">gl4dux</a></p></td>
+			<td class="row1" width="50" align="center"><p class="topicdetails">4</p></td>
+			<td class="row2" width="50" align="center"><p class="topicdetails">4993</p></td>
+			<td class="row1" width="120" align="center">
+				<p class="topicdetails">Saturday, 16 Mar 2013, 18:55</p>
+				<p class="topicdetails"><a href="./memberlist.php?mode=viewprofile&amp;u=482217">TigerTheGreat</a>
+					<a href="./viewtopic.php?f=31&amp;t=59505&amp;hilit=portal+2&amp;p=818135#p818135"><img src="./styles/rinDark/imageset/icon_topic_latest.gif" width="18" height="9" alt="View the latest post" title="View the latest post" /></a>
+				</p>
+			</td>
+		</tr>
+	
+		<tr valign="middle">
+			<td class="row1" width="25" align="center"><img src="./styles/rinDark/imageset/topic_read.png" width="31" height="27" alt="There are no new unread posts for this topic." title="There are no new unread posts for this topic." /></td>
+			<td class="row1" width="25" align="center">
+			
+			</td>
+			<td class="row1">
+				
+				 <a href="./viewtopic.php?f=29&amp;t=59639&amp;hilit=portal+2" class="topictitle"><span style="color:#25BCBC;">[</span><span style="color:#25BCBC;font-size: 0.9em;">Release</span><span style="color:#25BCBC;">]</span> P2-Manager v2.1 - Full launcher for Portal 2</a>
+				
+					<p class="gensmall">in <a href="./viewforum.php?f=29">Releases</a></p>
+				
+			</td>
+			<td class="row2" width="100" align="center"><p class="topicauthor"><a href="./memberlist.php?mode=viewprofile&amp;u=441096">Thom@s</a></p></td>
+			<td class="row1" width="50" align="center"><p class="topicdetails">12</p></td>
+			<td class="row2" width="50" align="center"><p class="topicdetails">22570</p></td>
+			<td class="row1" width="120" align="center">
+				<p class="topicdetails">Friday, 08 Feb 2013, 11:47</p>
+				<p class="topicdetails"><a href="./memberlist.php?mode=viewprofile&amp;u=271992" style="color: #ACBFAC;" class="username-coloured">.Rar</a>
+					<a href="./viewtopic.php?f=29&amp;t=59639&amp;hilit=portal+2&amp;p=811401#p811401"><img src="./styles/rinDark/imageset/icon_topic_latest.gif" width="18" height="9" alt="View the latest post" title="View the latest post" /></a>
+				</p>
+			</td>
+		</tr>
+	
+		<tr valign="middle">
+			<td class="row1" width="25" align="center"><img src="./styles/rinDark/imageset/topic_read.png" width="31" height="27" alt="There are no new unread posts for this topic." title="There are no new unread posts for this topic." /></td>
+			<td class="row1" width="25" align="center">
+			
+			</td>
+			<td class="row1">
+				
+				 <a href="./viewtopic.php?f=31&amp;t=62565&amp;hilit=portal+2" class="topictitle"> How do I download Steam Workshop maps for Portal 2?</a>
+				
+					<p class="gensmall">in <a href="./viewforum.php?f=31">Ancient Threads</a></p>
+				
+			</td>
+			<td class="row2" width="100" align="center"><p class="topicauthor"><a href="./memberlist.php?mode=viewprofile&amp;u=499672">niagra</a></p></td>
+			<td class="row1" width="50" align="center"><p class="topicdetails">3</p></td>
+			<td class="row2" width="50" align="center"><p class="topicdetails">2933</p></td>
+			<td class="row1" width="120" align="center">
+				<p class="topicdetails">Thursday, 10 Jan 2013, 17:53</p>
+				<p class="topicdetails"><a href="./memberlist.php?mode=viewprofile&amp;u=499672">niagra</a>
+					<a href="./viewtopic.php?f=31&amp;t=62565&amp;hilit=portal+2&amp;p=809090#p809090"><img src="./styles/rinDark/imageset/icon_topic_latest.gif" width="18" height="9" alt="View the latest post" title="View the latest post" /></a>
+				</p>
+			</td>
+		</tr>
+	
+		<tr valign="middle">
+			<td class="row1" width="25" align="center"><img src="./styles/rinDark/imageset/topic_read.png" width="31" height="27" alt="There are no new unread posts for this topic." title="There are no new unread posts for this topic." /></td>
+			<td class="row1" width="25" align="center">
+			
+			</td>
+			<td class="row1">
+				
+				 <a href="./viewtopic.php?f=15&amp;t=51806&amp;hilit=portal+2" class="topictitle"><span style="color:#2541BC;">[</span><span style="color:#2541BC;font-size: 0.9em;">Standalone</span><span style="color:#2541BC;">]</span> Portal v1.3 (Non-Steam)-Cr@ck-IT</a>
+				
+					<p class="gensmall"> [ <img src="./styles/rinDark/imageset/icon_post_target.gif" width="12" height="9" alt="Go to page" title="Go to page" />Go to page: <a href="./viewtopic.php?f=15&amp;t=51806&amp;hilit=portal+2">1</a><span class="page-sep">, </span><a href="./viewtopic.php?f=15&amp;t=51806&amp;hilit=portal+2&amp;start=15">2</a> ] </p>
+				
+					<p class="gensmall">in <a href="./viewforum.php?f=15">Archive</a></p>
+				
+			</td>
+			<td class="row2" width="100" align="center"><p class="topicauthor"><a href="./memberlist.php?mode=viewprofile&amp;u=168060">CR@CK-iT</a></p></td>
+			<td class="row1" width="50" align="center"><p class="topicdetails">20</p></td>
+			<td class="row2" width="50" align="center"><p class="topicdetails">17409</p></td>
+			<td class="row1" width="120" align="center">
+				<p class="topicdetails">Tuesday, 23 Oct 2012, 13:38</p>
+				<p class="topicdetails"><a href="./memberlist.php?mode=viewprofile&amp;u=342700" style="color: #ACBFAC;" class="username-coloured">b00t</a>
+					<a href="./viewtopic.php?f=15&amp;t=51806&amp;hilit=portal+2&amp;p=796095#p796095"><img src="./styles/rinDark/imageset/icon_topic_latest.gif" width="18" height="9" alt="View the latest post" title="View the latest post" /></a>
+				</p>
+			</td>
+		</tr>
+	
+		<tr valign="middle">
+			<td class="row1" width="25" align="center"><img src="./styles/rinDark/imageset/topic_read.png" width="31" height="27" alt="There are no new unread posts for this topic." title="There are no new unread posts for this topic." /></td>
+			<td class="row1" width="25" align="center">
+			
+			</td>
+			<td class="row1">
+				
+				 <a href="./viewtopic.php?f=15&amp;t=61929&amp;hilit=portal+2" class="topictitle"><span style="color:#BFBFBF;">[</span><span style="color:#BFBFBF;font-size: 0.9em;">Question</span><span style="color:#BFBFBF;">]</span> Installing Portal 2 from retail DVD</a>
+				
+					<p class="gensmall">in <a href="./viewforum.php?f=15">Archive</a></p>
+				
+			</td>
+			<td class="row2" width="100" align="center"><p class="topicauthor"><a href="./memberlist.php?mode=viewprofile&amp;u=495874">Dark-Star88</a></p></td>
+			<td class="row1" width="50" align="center"><p class="topicdetails">0</p></td>
+			<td class="row2" width="50" align="center"><p class="topicdetails">1529</p></td>
+			<td class="row1" width="120" align="center">
+				<p class="topicdetails">Sunday, 21 Oct 2012, 17:00</p>
+				<p class="topicdetails"><a href="./memberlist.php?mode=viewprofile&amp;u=495874">Dark-Star88</a>
+					<a href="./viewtopic.php?f=15&amp;t=61929&amp;hilit=portal+2&amp;p=795730#p795730"><img src="./styles/rinDark/imageset/icon_topic_latest.gif" width="18" height="9" alt="View the latest post" title="View the latest post" /></a>
+				</p>
+			</td>
+		</tr>
+	
+		<tr valign="middle">
+			<td class="row1" width="25" align="center"><img src="./styles/rinDark/imageset/topic_read.png" width="31" height="27" alt="There are no new unread posts for this topic." title="There are no new unread posts for this topic." /></td>
+			<td class="row1" width="25" align="center">
+			
+			</td>
+			<td class="row1">
+				
+				 <a href="./viewtopic.php?f=31&amp;t=61924&amp;hilit=portal+2" class="topictitle"> problem portal 2 dlc 2</a>
+				
+					<p class="gensmall">in <a href="./viewforum.php?f=31">Ancient Threads</a></p>
+				
+			</td>
+			<td class="row2" width="100" align="center"><p class="topicauthor"><a href="./memberlist.php?mode=viewprofile&amp;u=495722">QWERTYman2020</a></p></td>
+			<td class="row1" width="50" align="center"><p class="topicdetails">0</p></td>
+			<td class="row2" width="50" align="center"><p class="topicdetails">1847</p></td>
+			<td class="row1" width="120" align="center">
+				<p class="topicdetails">Thursday, 18 Oct 2012, 08:14</p>
+				<p class="topicdetails"><a href="./memberlist.php?mode=viewprofile&amp;u=495722">QWERTYman2020</a>
+					<a href="./viewtopic.php?f=31&amp;t=61924&amp;hilit=portal+2&amp;p=795677#p795677"><img src="./styles/rinDark/imageset/icon_topic_latest.gif" width="18" height="9" alt="View the latest post" title="View the latest post" /></a>
+				</p>
+			</td>
+		</tr>
+	
+		<tr valign="middle">
+			<td class="row1" width="25" align="center"><img src="./styles/rinDark/imageset/topic_read.png" width="31" height="27" alt="There are no new unread posts for this topic." title="There are no new unread posts for this topic." /></td>
+			<td class="row1" width="25" align="center">
+			
+			</td>
+			<td class="row1">
+				
+				 <a href="./viewtopic.php?f=31&amp;t=59332&amp;hilit=portal+2" class="topictitle"><span style="color:#BCBC25;">[</span><span style="color:#BCBC25;font-size: 0.9em;">Tutorial</span><span style="color:#BCBC25;">]</span> [FR] Portal 2 Coop (multijoueur)</a>
+				
+					<p class="gensmall">in <a href="./viewforum.php?f=31">Ancient Threads</a></p>
+				
+			</td>
+			<td class="row2" width="100" align="center"><p class="topicauthor"><a href="./memberlist.php?mode=viewprofile&amp;u=464637">Lapfinou</a></p></td>
+			<td class="row1" width="50" align="center"><p class="topicdetails">3</p></td>
+			<td class="row2" width="50" align="center"><p class="topicdetails">6286</p></td>
+			<td class="row1" width="120" align="center">
+				<p class="topicdetails">Tuesday, 31 Jul 2012, 04:55</p>
+				<p class="topicdetails"><a href="./memberlist.php?mode=viewprofile&amp;u=450091">b1m2n3</a>
+					<a href="./viewtopic.php?f=31&amp;t=59332&amp;hilit=portal+2&amp;p=786164#p786164"><img src="./styles/rinDark/imageset/icon_topic_latest.gif" width="18" height="9" alt="View the latest post" title="View the latest post" /></a>
+				</p>
+			</td>
+		</tr>
+	
+		<tr valign="middle">
+			<td class="row1" width="25" align="center"><img src="./styles/rinDark/imageset/topic_read_hot.png" width="31" height="27" alt="There are no new unread posts for this topic." title="There are no new unread posts for this topic." /></td>
+			<td class="row1" width="25" align="center">
+			
+			</td>
+			<td class="row1">
+				
+				<img src="./styles/rinDark/imageset/icon_topic_attach.gif" width="10" height="13" alt="Attachment(s)" title="Attachment(s)" /> <a href="./viewtopic.php?f=31&amp;t=59323&amp;hilit=portal+2" class="topictitle"><span style="color:#25BCBC;">[</span><span style="color:#25BCBC;font-size: 0.9em;">Release</span><span style="color:#25BCBC;">]</span> Portal 2 - Coop-Launcher</a>
+				
+					<p class="gensmall"> [ <img src="./styles/rinDark/imageset/icon_post_target.gif" width="12" height="9" alt="Go to page" title="Go to page" />Go to page: <a href="./viewtopic.php?f=31&amp;t=59323&amp;hilit=portal+2">1</a><span class="page-dots"> ... </span><a href="./viewtopic.php?f=31&amp;t=59323&amp;hilit=portal+2&amp;start=60">5</a><span class="page-sep">, </span><a href="./viewtopic.php?f=31&amp;t=59323&amp;hilit=portal+2&amp;start=75">6</a><span class="page-sep">, </span><a href="./viewtopic.php?f=31&amp;t=59323&amp;hilit=portal+2&amp;start=90">7</a> ] </p>
+				
+					<p class="gensmall">in <a href="./viewforum.php?f=31">Ancient Threads</a></p>
+				
+			</td>
+			<td class="row2" width="100" align="center"><p class="topicauthor"><a href="./memberlist.php?mode=viewprofile&amp;u=313416">dekart811</a></p></td>
+			<td class="row1" width="50" align="center"><p class="topicdetails">100</p></td>
+			<td class="row2" width="50" align="center"><p class="topicdetails">72693</p></td>
+			<td class="row1" width="120" align="center">
+				<p class="topicdetails">Wednesday, 11 Jul 2012, 22:12</p>
+				<p class="topicdetails"><a href="./memberlist.php?mode=viewprofile&amp;u=489586">xoti</a>
+					<a href="./viewtopic.php?f=31&amp;t=59323&amp;hilit=portal+2&amp;p=784409#p784409"><img src="./styles/rinDark/imageset/icon_topic_latest.gif" width="18" height="9" alt="View the latest post" title="View the latest post" /></a>
+				</p>
+			</td>
+		</tr>
+	
+		<tr valign="middle">
+			<td class="row1" width="25" align="center"><img src="./styles/rinDark/imageset/topic_read.png" width="31" height="27" alt="There are no new unread posts for this topic." title="There are no new unread posts for this topic." /></td>
+			<td class="row1" width="25" align="center">
+			
+			</td>
+			<td class="row1">
+				
+				 <a href="./viewtopic.php?f=31&amp;t=61430&amp;hilit=portal+2" class="topictitle"><span style="color:#258CBC;">[</span><span style="color:#258CBC;font-size: 0.9em;">Info</span><span style="color:#258CBC;">]</span> Portal 2, went a little crazy</a>
+				
+					<p class="gensmall">in <a href="./viewforum.php?f=31">Ancient Threads</a></p>
+				
+			</td>
+			<td class="row2" width="100" align="center"><p class="topicauthor"><a href="./memberlist.php?mode=viewprofile&amp;u=354505" style="color: #ACBFAC;" class="username-coloured">hegyak</a></p></td>
+			<td class="row1" width="50" align="center"><p class="topicdetails">0</p></td>
+			<td class="row2" width="50" align="center"><p class="topicdetails">1677</p></td>
+			<td class="row1" width="120" align="center">
+				<p class="topicdetails">Wednesday, 04 Jul 2012, 19:41</p>
+				<p class="topicdetails"><a href="./memberlist.php?mode=viewprofile&amp;u=354505" style="color: #ACBFAC;" class="username-coloured">hegyak</a>
+					<a href="./viewtopic.php?f=31&amp;t=61430&amp;hilit=portal+2&amp;p=783724#p783724"><img src="./styles/rinDark/imageset/icon_topic_latest.gif" width="18" height="9" alt="View the latest post" title="View the latest post" /></a>
+				</p>
+			</td>
+		</tr>
+	
+		<tr valign="middle">
+			<td class="row1" width="25" align="center"><img src="./styles/rinDark/imageset/topic_read.png" width="31" height="27" alt="There are no new unread posts for this topic." title="There are no new unread posts for this topic." /></td>
+			<td class="row1" width="25" align="center">
+			
+			</td>
+			<td class="row1">
+				
+				 <a href="./viewtopic.php?f=31&amp;t=61337&amp;hilit=portal+2" class="topictitle"> [QUESTION] Portal 2 DLC 2 download?</a>
+				
+					<p class="gensmall">in <a href="./viewforum.php?f=31">Ancient Threads</a></p>
+				
+			</td>
+			<td class="row2" width="100" align="center"><p class="topicauthor"><a href="./memberlist.php?mode=viewprofile&amp;u=473216">connorlawd</a></p></td>
+			<td class="row1" width="50" align="center"><p class="topicdetails">2</p></td>
+			<td class="row2" width="50" align="center"><p class="topicdetails">2873</p></td>
+			<td class="row1" width="120" align="center">
+				<p class="topicdetails">Thursday, 07 Jun 2012, 08:42</p>
+				<p class="topicdetails"><a href="./memberlist.php?mode=viewprofile&amp;u=416004">IceColdKilla</a>
+					<a href="./viewtopic.php?f=31&amp;t=61337&amp;hilit=portal+2&amp;p=781963#p781963"><img src="./styles/rinDark/imageset/icon_topic_latest.gif" width="18" height="9" alt="View the latest post" title="View the latest post" /></a>
+				</p>
+			</td>
+		</tr>
+	
+		<tr valign="middle">
+			<td class="row1" width="25" align="center"><img src="./styles/rinDark/imageset/topic_read.png" width="31" height="27" alt="There are no new unread posts for this topic." title="There are no new unread posts for this topic." /></td>
+			<td class="row1" width="25" align="center">
+			
+			</td>
+			<td class="row1">
+				
+				 <a href="./viewtopic.php?f=31&amp;t=61179&amp;hilit=portal+2" class="topictitle"> [Game Problem]Portal 2</a>
+				
+					<p class="gensmall">in <a href="./viewforum.php?f=31">Ancient Threads</a></p>
+				
+			</td>
+			<td class="row2" width="100" align="center"><p class="topicauthor"><a href="./memberlist.php?mode=viewprofile&amp;u=483356">aaron5015</a></p></td>
+			<td class="row1" width="50" align="center"><p class="topicdetails">9</p></td>
+			<td class="row2" width="50" align="center"><p class="topicdetails">2805</p></td>
+			<td class="row1" width="120" align="center">
+				<p class="topicdetails">Wednesday, 09 May 2012, 16:13</p>
+				<p class="topicdetails"><a href="./memberlist.php?mode=viewprofile&amp;u=190678">illpillow</a>
+					<a href="./viewtopic.php?f=31&amp;t=61179&amp;hilit=portal+2&amp;p=779356#p779356"><img src="./styles/rinDark/imageset/icon_topic_latest.gif" width="18" height="9" alt="View the latest post" title="View the latest post" /></a>
+				</p>
+			</td>
+		</tr>
+	
+		<tr valign="middle">
+			<td class="row1" width="25" align="center"><img src="./styles/rinDark/imageset/topic_read.png" width="31" height="27" alt="There are no new unread posts for this topic." title="There are no new unread posts for this topic." /></td>
+			<td class="row1" width="25" align="center">
+			
+			</td>
+			<td class="row1">
+				
+				 <a href="./viewtopic.php?f=31&amp;t=61066&amp;hilit=portal+2" class="topictitle"> [Portal 2] Outdated game, with specific glitch working</a>
+				
+					<p class="gensmall"> [ <img src="./styles/rinDark/imageset/icon_post_target.gif" width="12" height="9" alt="Go to page" title="Go to page" />Go to page: <a href="./viewtopic.php?f=31&amp;t=61066&amp;hilit=portal+2">1</a><span class="page-sep">, </span><a href="./viewtopic.php?f=31&amp;t=61066&amp;hilit=portal+2&amp;start=15">2</a><span class="page-sep">, </span><a href="./viewtopic.php?f=31&amp;t=61066&amp;hilit=portal+2&amp;start=30">3</a><span class="page-sep">, </span><a href="./viewtopic.php?f=31&amp;t=61066&amp;hilit=portal+2&amp;start=45">4</a> ] </p>
+				
+					<p class="gensmall">in <a href="./viewforum.php?f=31">Ancient Threads</a></p>
+				
+			</td>
+			<td class="row2" width="100" align="center"><p class="topicauthor"><a href="./memberlist.php?mode=viewprofile&amp;u=484484">ncla</a></p></td>
+			<td class="row1" width="50" align="center"><p class="topicdetails">47</p></td>
+			<td class="row2" width="50" align="center"><p class="topicdetails">8516</p></td>
+			<td class="row1" width="120" align="center">
+				<p class="topicdetails">Friday, 20 Apr 2012, 07:22</p>
+				<p class="topicdetails"><a href="./memberlist.php?mode=viewprofile&amp;u=484484">ncla</a>
+					<a href="./viewtopic.php?f=31&amp;t=61066&amp;hilit=portal+2&amp;p=777597#p777597"><img src="./styles/rinDark/imageset/icon_topic_latest.gif" width="18" height="9" alt="View the latest post" title="View the latest post" /></a>
+				</p>
+			</td>
+		</tr>
+	
+		<tr valign="middle">
+			<td class="row1" width="25" align="center"><img src="./styles/rinDark/imageset/topic_read_locked.png" width="31" height="27" alt="This topic is locked, you cannot edit posts or make further replies." title="This topic is locked, you cannot edit posts or make further replies." /></td>
+			<td class="row1" width="25" align="center">
+			
+			</td>
+			<td class="row1">
+				
+				 <a href="./viewtopic.php?f=31&amp;t=61053&amp;hilit=portal+2" class="topictitle"> How to save the COOP progression in Portal 2?</a>
+				
+					<p class="gensmall">in <a href="./viewforum.php?f=31">Ancient Threads</a></p>
+				
+			</td>
+			<td class="row2" width="100" align="center"><p class="topicauthor"><a href="./memberlist.php?mode=viewprofile&amp;u=483372">Gryphes</a></p></td>
+			<td class="row1" width="50" align="center"><p class="topicdetails">2</p></td>
+			<td class="row2" width="50" align="center"><p class="topicdetails">2325</p></td>
+			<td class="row1" width="120" align="center">
+				<p class="topicdetails">Tuesday, 10 Apr 2012, 13:21</p>
+				<p class="topicdetails"><a href="./memberlist.php?mode=viewprofile&amp;u=342700" style="color: #ACBFAC;" class="username-coloured">b00t</a>
+					<a href="./viewtopic.php?f=31&amp;t=61053&amp;hilit=portal+2&amp;p=776805#p776805"><img src="./styles/rinDark/imageset/icon_topic_latest.gif" width="18" height="9" alt="View the latest post" title="View the latest post" /></a>
+				</p>
+			</td>
+		</tr>
+	
+		<tr valign="middle">
+			<td class="row1" width="25" align="center"><img src="./styles/rinDark/imageset/topic_read_locked.png" width="31" height="27" alt="This topic is locked, you cannot edit posts or make further replies." title="This topic is locked, you cannot edit posts or make further replies." /></td>
+			<td class="row1" width="25" align="center">
+			
+			</td>
+			<td class="row1">
+				
+				<img src="./styles/rinDark/imageset/icon_topic_attach.gif" width="10" height="13" alt="Attachment(s)" title="Attachment(s)" /> <a href="./viewtopic.php?f=15&amp;t=59331&amp;hilit=portal+2" class="topictitle"><span style="color:#2541BC;">[</span><span style="color:#2541BC;font-size: 0.9em;">Standalone</span><span style="color:#2541BC;">]</span> Portal 2 - SE&amp;PSY - AutoUpdate - 100mbit Mirror</a>
+				
+					<p class="gensmall"> [ <img src="./styles/rinDark/imageset/icon_post_target.gif" width="12" height="9" alt="Go to page" title="Go to page" />Go to page: <a href="./viewtopic.php?f=15&amp;t=59331&amp;hilit=portal+2">1</a><span class="page-sep">, </span><a href="./viewtopic.php?f=15&amp;t=59331&amp;hilit=portal+2&amp;start=15">2</a><span class="page-sep">, </span><a href="./viewtopic.php?f=15&amp;t=59331&amp;hilit=portal+2&amp;start=30">3</a> ] </p>
+				
+					<p class="gensmall">in <a href="./viewforum.php?f=15">Archive</a></p>
+				
+			</td>
+			<td class="row2" width="100" align="center"><p class="topicauthor"><a href="./memberlist.php?mode=viewprofile&amp;u=400993" style="color: #00BFBF;" class="username-coloured">razor8</a></p></td>
+			<td class="row1" width="50" align="center"><p class="topicdetails">41</p></td>
+			<td class="row2" width="50" align="center"><p class="topicdetails">14240</p></td>
+			<td class="row1" width="120" align="center">
+				<p class="topicdetails">Wednesday, 28 Mar 2012, 03:26</p>
+				<p class="topicdetails"><a href="./memberlist.php?mode=viewprofile&amp;u=408561">ijam_j</a>
+					<a href="./viewtopic.php?f=15&amp;t=59331&amp;hilit=portal+2&amp;p=775584#p775584"><img src="./styles/rinDark/imageset/icon_topic_latest.gif" width="18" height="9" alt="View the latest post" title="View the latest post" /></a>
+				</p>
+			</td>
+		</tr>
+	
+		<tr valign="middle">
+			<td class="row1" width="25" align="center"><img src="./styles/rinDark/imageset/topic_read_hot.png" width="31" height="27" alt="There are no new unread posts for this topic." title="There are no new unread posts for this topic." /></td>
+			<td class="row1" width="25" align="center">
+			
+			</td>
+			<td class="row1">
+				
+				<img src="./styles/rinDark/imageset/icon_topic_attach.gif" width="10" height="13" alt="Attachment(s)" title="Attachment(s)" /> <a href="./viewtopic.php?f=31&amp;t=59284&amp;hilit=portal+2" class="topictitle"><span style="color:#BCBC25;">[</span><span style="color:#BCBC25;font-size: 0.9em;">Tutorial</span><span style="color:#BCBC25;">]</span> Portal 2 COOP WORKING + Skidrow Crash FIX + DIRECT DLL LINK!</a>
+				
+					<p class="gensmall"> [ <img src="./styles/rinDark/imageset/icon_post_target.gif" width="12" height="9" alt="Go to page" title="Go to page" />Go to page: <a href="./viewtopic.php?f=31&amp;t=59284&amp;hilit=portal+2">1</a><span class="page-dots"> ... </span><a href="./viewtopic.php?f=31&amp;t=59284&amp;hilit=portal+2&amp;start=120">9</a><span class="page-sep">, </span><a href="./viewtopic.php?f=31&amp;t=59284&amp;hilit=portal+2&amp;start=135">10</a><span class="page-sep">, </span><a href="./viewtopic.php?f=31&amp;t=59284&amp;hilit=portal+2&amp;start=150">11</a> ] </p>
+				
+					<p class="gensmall">in <a href="./viewforum.php?f=31">Ancient Threads</a></p>
+				
+			</td>
+			<td class="row2" width="100" align="center"><p class="topicauthor"><a href="./memberlist.php?mode=viewprofile&amp;u=418211">insane008</a></p></td>
+			<td class="row1" width="50" align="center"><p class="topicdetails">157</p></td>
+			<td class="row2" width="50" align="center"><p class="topicdetails">113547</p></td>
+			<td class="row1" width="120" align="center">
+				<p class="topicdetails">Tuesday, 20 Mar 2012, 10:53</p>
+				<p class="topicdetails"><a href="./memberlist.php?mode=viewprofile&amp;u=464500">Rope</a>
+					<a href="./viewtopic.php?f=31&amp;t=59284&amp;hilit=portal+2&amp;p=775017#p775017"><img src="./styles/rinDark/imageset/icon_topic_latest.gif" width="18" height="9" alt="View the latest post" title="View the latest post" /></a>
+				</p>
+			</td>
+		</tr>
+	
+		<tr valign="middle">
+			<td class="row1" width="25" align="center"><img src="./styles/rinDark/imageset/topic_read_locked.png" width="31" height="27" alt="This topic is locked, you cannot edit posts or make further replies." title="This topic is locked, you cannot edit posts or make further replies." /></td>
+			<td class="row1" width="25" align="center">
+			
+			</td>
+			<td class="row1">
+				
+				 <a href="./viewtopic.php?f=31&amp;t=60568&amp;hilit=portal+2" class="topictitle"> Portal 2 Problems and doubts</a>
+				
+					<p class="gensmall">in <a href="./viewforum.php?f=31">Ancient Threads</a></p>
+				
+			</td>
+			<td class="row2" width="100" align="center"><p class="topicauthor"><a href="./memberlist.php?mode=viewprofile&amp;u=479750">NetSphereEngineer</a></p></td>
+			<td class="row1" width="50" align="center"><p class="topicdetails">1</p></td>
+			<td class="row2" width="50" align="center"><p class="topicdetails">1754</p></td>
+			<td class="row1" width="120" align="center">
+				<p class="topicdetails">Wednesday, 26 Oct 2011, 08:41</p>
+				<p class="topicdetails"><a href="./memberlist.php?mode=viewprofile&amp;u=271992" style="color: #ACBFAC;" class="username-coloured">.Rar</a>
+					<a href="./viewtopic.php?f=31&amp;t=60568&amp;hilit=portal+2&amp;p=767771#p767771"><img src="./styles/rinDark/imageset/icon_topic_latest.gif" width="18" height="9" alt="View the latest post" title="View the latest post" /></a>
+				</p>
+			</td>
+		</tr>
+	
+		<tr valign="middle">
+			<td class="row1" width="25" align="center"><img src="./styles/rinDark/imageset/topic_read_locked.png" width="31" height="27" alt="This topic is locked, you cannot edit posts or make further replies." title="This topic is locked, you cannot edit posts or make further replies." /></td>
+			<td class="row1" width="25" align="center">
+			
+			</td>
+			<td class="row1">
+				
+				 <a href="./viewtopic.php?f=15&amp;t=58240&amp;hilit=portal+2" class="topictitle"> Portal [SERiALEXPERiENCE] - NonSteam - 470mb</a>
+				
+					<p class="gensmall">in <a href="./viewforum.php?f=15">Archive</a></p>
+				
+			</td>
+			<td class="row2" width="100" align="center"><p class="topicauthor"><a href="./memberlist.php?mode=viewprofile&amp;u=400993" style="color: #00BFBF;" class="username-coloured">razor8</a></p></td>
+			<td class="row1" width="50" align="center"><p class="topicdetails">4</p></td>
+			<td class="row2" width="50" align="center"><p class="topicdetails">4314</p></td>
+			<td class="row1" width="120" align="center">
+				<p class="topicdetails">Sunday, 23 Oct 2011, 07:24</p>
+				<p class="topicdetails"><a href="./memberlist.php?mode=viewprofile&amp;u=381583">Owyn</a>
+					<a href="./viewtopic.php?f=15&amp;t=58240&amp;hilit=portal+2&amp;p=767280#p767280"><img src="./styles/rinDark/imageset/icon_topic_latest.gif" width="18" height="9" alt="View the latest post" title="View the latest post" /></a>
+				</p>
+			</td>
+		</tr>
+	
+		<tr valign="middle">
+			<td class="row1" width="25" align="center"><img src="./styles/rinDark/imageset/topic_read_locked.png" width="31" height="27" alt="This topic is locked, you cannot edit posts or make further replies." title="This topic is locked, you cannot edit posts or make further replies." /></td>
+			<td class="row1" width="25" align="center">
+			
+			</td>
+			<td class="row1">
+				
+				 <a href="./viewtopic.php?f=31&amp;t=60463&amp;hilit=portal+2" class="topictitle"> Portal 2 DLC</a>
+				
+					<p class="gensmall">in <a href="./viewforum.php?f=31">Ancient Threads</a></p>
+				
+			</td>
+			<td class="row2" width="100" align="center"><p class="topicauthor"><a href="./memberlist.php?mode=viewprofile&amp;u=467472">juicebox92</a></p></td>
+			<td class="row1" width="50" align="center"><p class="topicdetails">5</p></td>
+			<td class="row2" width="50" align="center"><p class="topicdetails">2844</p></td>
+			<td class="row1" width="120" align="center">
+				<p class="topicdetails">Monday, 10 Oct 2011, 14:28</p>
+				<p class="topicdetails"><a href="./memberlist.php?mode=viewprofile&amp;u=342700" style="color: #ACBFAC;" class="username-coloured">b00t</a>
+					<a href="./viewtopic.php?f=31&amp;t=60463&amp;hilit=portal+2&amp;p=765556#p765556"><img src="./styles/rinDark/imageset/icon_topic_latest.gif" width="18" height="9" alt="View the latest post" title="View the latest post" /></a>
+				</p>
+			</td>
+		</tr>
+	
+		<tr valign="middle">
+			<td class="row1" width="25" align="center"><img src="./styles/rinDark/imageset/topic_read_locked.png" width="31" height="27" alt="This topic is locked, you cannot edit posts or make further replies." title="This topic is locked, you cannot edit posts or make further replies." /></td>
+			<td class="row1" width="25" align="center">
+			
+			</td>
+			<td class="row1">
+				
+				 <a href="./viewtopic.php?f=31&amp;t=60280&amp;hilit=portal+2" class="topictitle"> Help with Steam: Portal 2</a>
+				
+					<p class="gensmall">in <a href="./viewforum.php?f=31">Ancient Threads</a></p>
+				
+			</td>
+			<td class="row2" width="100" align="center"><p class="topicauthor"><a href="./memberlist.php?mode=viewprofile&amp;u=476740">chelo15</a></p></td>
+			<td class="row1" width="50" align="center"><p class="topicdetails">1</p></td>
+			<td class="row2" width="50" align="center"><p class="topicdetails">1250</p></td>
+			<td class="row1" width="120" align="center">
+				<p class="topicdetails">Sunday, 18 Sep 2011, 19:24</p>
+				<p class="topicdetails"><a href="./memberlist.php?mode=viewprofile&amp;u=271992" style="color: #ACBFAC;" class="username-coloured">.Rar</a>
+					<a href="./viewtopic.php?f=31&amp;t=60280&amp;hilit=portal+2&amp;p=762289#p762289"><img src="./styles/rinDark/imageset/icon_topic_latest.gif" width="18" height="9" alt="View the latest post" title="View the latest post" /></a>
+				</p>
+			</td>
+		</tr>
+	
+		<tr valign="middle">
+			<td class="row1" width="25" align="center"><img src="./styles/rinDark/imageset/topic_read.png" width="31" height="27" alt="There are no new unread posts for this topic." title="There are no new unread posts for this topic." /></td>
+			<td class="row1" width="25" align="center">
+			
+			</td>
+			<td class="row1">
+				
+				 <a href="./viewtopic.php?f=31&amp;t=60259&amp;hilit=portal+2" class="topictitle"><span style="color:#258CBC;">[</span><span style="color:#258CBC;font-size: 0.9em;">Info</span><span style="color:#258CBC;">]</span> Portal for Free</a>
+				
+					<p class="gensmall">in <a href="./viewforum.php?f=31">Ancient Threads</a></p>
+				
+			</td>
+			<td class="row2" width="100" align="center"><p class="topicauthor"><a href="./memberlist.php?mode=viewprofile&amp;u=460506">Squalz02</a></p></td>
+			<td class="row1" width="50" align="center"><p class="topicdetails">7</p></td>
+			<td class="row2" width="50" align="center"><p class="topicdetails">2862</p></td>
+			<td class="row1" width="120" align="center">
+				<p class="topicdetails">Friday, 16 Sep 2011, 13:40</p>
+				<p class="topicdetails"><a href="./memberlist.php?mode=viewprofile&amp;u=271992" style="color: #ACBFAC;" class="username-coloured">.Rar</a>
+					<a href="./viewtopic.php?f=31&amp;t=60259&amp;hilit=portal+2&amp;p=761948#p761948"><img src="./styles/rinDark/imageset/icon_topic_latest.gif" width="18" height="9" alt="View the latest post" title="View the latest post" /></a>
+				</p>
+			</td>
+		</tr>
+	
+		<tr valign="middle">
+			<td class="row1" width="25" align="center"><img src="./styles/rinDark/imageset/topic_read_locked.png" width="31" height="27" alt="This topic is locked, you cannot edit posts or make further replies." title="This topic is locked, you cannot edit posts or make further replies." /></td>
+			<td class="row1" width="25" align="center">
+			
+			</td>
+			<td class="row1">
+				
+				 <a href="./viewtopic.php?f=31&amp;t=60245&amp;hilit=portal+2" class="topictitle"> portal 2 client binaries.ncf v15</a>
+				
+					<p class="gensmall">in <a href="./viewforum.php?f=31">Ancient Threads</a></p>
+				
+			</td>
+			<td class="row2" width="100" align="center"><p class="topicauthor"><a href="./memberlist.php?mode=viewprofile&amp;u=476740">chelo15</a></p></td>
+			<td class="row1" width="50" align="center"><p class="topicdetails">1</p></td>
+			<td class="row2" width="50" align="center"><p class="topicdetails">1322</p></td>
+			<td class="row1" width="120" align="center">
+				<p class="topicdetails">Monday, 12 Sep 2011, 19:28</p>
+				<p class="topicdetails"><a href="./memberlist.php?mode=viewprofile&amp;u=271992" style="color: #ACBFAC;" class="username-coloured">.Rar</a>
+					<a href="./viewtopic.php?f=31&amp;t=60245&amp;hilit=portal+2&amp;p=761271#p761271"><img src="./styles/rinDark/imageset/icon_topic_latest.gif" width="18" height="9" alt="View the latest post" title="View the latest post" /></a>
+				</p>
+			</td>
+		</tr>
+	
+		<tr valign="middle">
+			<td class="row1" width="25" align="center"><img src="./styles/rinDark/imageset/topic_read_hot.png" width="31" height="27" alt="There are no new unread posts for this topic." title="There are no new unread posts for this topic." /></td>
+			<td class="row1" width="25" align="center">
+			
+			</td>
+			<td class="row1">
+				
+				 <a href="./viewtopic.php?f=31&amp;t=59325&amp;hilit=portal+2" class="topictitle"><span style="color:#258CBC;">[</span><span style="color:#258CBC;font-size: 0.9em;">Info</span><span style="color:#258CBC;">]</span> How To Play PORTAL 2 with SmartSteam</a>
+				
+					<p class="gensmall"> [ <img src="./styles/rinDark/imageset/icon_post_target.gif" width="12" height="9" alt="Go to page" title="Go to page" />Go to page: <a href="./viewtopic.php?f=31&amp;t=59325&amp;hilit=portal+2">1</a><span class="page-sep">, </span><a href="./viewtopic.php?f=31&amp;t=59325&amp;hilit=portal+2&amp;start=15">2</a><span class="page-sep">, </span><a href="./viewtopic.php?f=31&amp;t=59325&amp;hilit=portal+2&amp;start=30">3</a><span class="page-sep">, </span><a href="./viewtopic.php?f=31&amp;t=59325&amp;hilit=portal+2&amp;start=45">4</a><span class="page-sep">, </span><a href="./viewtopic.php?f=31&amp;t=59325&amp;hilit=portal+2&amp;start=60">5</a> ] </p>
+				
+					<p class="gensmall">in <a href="./viewforum.php?f=31">Ancient Threads</a></p>
+				
+			</td>
+			<td class="row2" width="100" align="center"><p class="topicauthor"><a href="./memberlist.php?mode=viewprofile&amp;u=371014">Goulbak</a></p></td>
+			<td class="row1" width="50" align="center"><p class="topicdetails">70</p></td>
+			<td class="row2" width="50" align="center"><p class="topicdetails">21560</p></td>
+			<td class="row1" width="120" align="center">
+				<p class="topicdetails">Sunday, 11 Sep 2011, 12:39</p>
+				<p class="topicdetails"><a href="./memberlist.php?mode=viewprofile&amp;u=471268">frankziken</a>
+					<a href="./viewtopic.php?f=31&amp;t=59325&amp;hilit=portal+2&amp;p=761103#p761103"><img src="./styles/rinDark/imageset/icon_topic_latest.gif" width="18" height="9" alt="View the latest post" title="View the latest post" /></a>
+				</p>
+			</td>
+		</tr>
+	
+		<tr valign="middle">
+			<td class="row1" width="25" align="center"><img src="./styles/rinDark/imageset/topic_read.png" width="31" height="27" alt="There are no new unread posts for this topic." title="There are no new unread posts for this topic." /></td>
+			<td class="row1" width="25" align="center">
+			
+			</td>
+			<td class="row1">
+				
+				 <a href="./viewtopic.php?f=31&amp;t=60050&amp;hilit=portal+2" class="topictitle"> Portal 2 Install from original disl</a>
+				
+					<p class="gensmall">in <a href="./viewforum.php?f=31">Ancient Threads</a></p>
+				
+			</td>
+			<td class="row2" width="100" align="center"><p class="topicauthor"><a href="./memberlist.php?mode=viewprofile&amp;u=474126">josifm</a></p></td>
+			<td class="row1" width="50" align="center"><p class="topicdetails">2</p></td>
+			<td class="row2" width="50" align="center"><p class="topicdetails">1567</p></td>
+			<td class="row1" width="120" align="center">
+				<p class="topicdetails">Saturday, 13 Aug 2011, 21:24</p>
+				<p class="topicdetails"><a href="./memberlist.php?mode=viewprofile&amp;u=470037">tomys188</a>
+					<a href="./viewtopic.php?f=31&amp;t=60050&amp;hilit=portal+2&amp;p=755694#p755694"><img src="./styles/rinDark/imageset/icon_topic_latest.gif" width="18" height="9" alt="View the latest post" title="View the latest post" /></a>
+				</p>
+			</td>
+		</tr>
+	
+		<tr valign="middle">
+			<td class="row1" width="25" align="center"><img src="./styles/rinDark/imageset/topic_read.png" width="31" height="27" alt="There are no new unread posts for this topic." title="There are no new unread posts for this topic." /></td>
+			<td class="row1" width="25" align="center">
+			
+			</td>
+			<td class="row1">
+				
+				 <a href="./viewtopic.php?f=31&amp;t=59521&amp;hilit=portal+2" class="topictitle"> Portal 2 Authoring Tools - Beta v2</a>
+				
+					<p class="gensmall">in <a href="./viewforum.php?f=31">Ancient Threads</a></p>
+				
+			</td>
+			<td class="row2" width="100" align="center"><p class="topicauthor"><a href="./memberlist.php?mode=viewprofile&amp;u=470037">tomys188</a></p></td>
+			<td class="row1" width="50" align="center"><p class="topicdetails">4</p></td>
+			<td class="row2" width="50" align="center"><p class="topicdetails">2826</p></td>
+			<td class="row1" width="120" align="center">
+				<p class="topicdetails">Monday, 27 Jun 2011, 15:01</p>
+				<p class="topicdetails"><a href="./memberlist.php?mode=viewprofile&amp;u=470037">tomys188</a>
+					<a href="./viewtopic.php?f=31&amp;t=59521&amp;hilit=portal+2&amp;p=750706#p750706"><img src="./styles/rinDark/imageset/icon_topic_latest.gif" width="18" height="9" alt="View the latest post" title="View the latest post" /></a>
+				</p>
+			</td>
+		</tr>
+	
+		<tr valign="middle">
+			<td class="row1" width="25" align="center"><img src="./styles/rinDark/imageset/topic_read.png" width="31" height="27" alt="There are no new unread posts for this topic." title="There are no new unread posts for this topic." /></td>
+			<td class="row1" width="25" align="center">
+			
+			</td>
+			<td class="row1">
+				
+				 <a href="./viewtopic.php?f=31&amp;t=59686&amp;hilit=portal+2" class="topictitle"><span style="color:#258CBC;">[</span><span style="color:#258CBC;font-size: 0.9em;">Info</span><span style="color:#258CBC;">]</span> Portal 2 DLC</a>
+				
+					<p class="gensmall">in <a href="./viewforum.php?f=31">Ancient Threads</a></p>
+				
+			</td>
+			<td class="row2" width="100" align="center"><p class="topicauthor"><a href="./memberlist.php?mode=viewprofile&amp;u=354505" style="color: #ACBFAC;" class="username-coloured">hegyak</a></p></td>
+			<td class="row1" width="50" align="center"><p class="topicdetails">8</p></td>
+			<td class="row2" width="50" align="center"><p class="topicdetails">3301</p></td>
+			<td class="row1" width="120" align="center">
+				<p class="topicdetails">Tuesday, 21 Jun 2011, 08:20</p>
+				<p class="topicdetails"><a href="./memberlist.php?mode=viewprofile&amp;u=428900">Zapeth</a>
+					<a href="./viewtopic.php?f=31&amp;t=59686&amp;hilit=portal+2&amp;p=749722#p749722"><img src="./styles/rinDark/imageset/icon_topic_latest.gif" width="18" height="9" alt="View the latest post" title="View the latest post" /></a>
+				</p>
+			</td>
+		</tr>
+	
+		<tr valign="middle">
+			<td class="row1" width="25" align="center"><img src="./styles/rinDark/imageset/topic_read_locked.png" width="31" height="27" alt="This topic is locked, you cannot edit posts or make further replies." title="This topic is locked, you cannot edit posts or make further replies." /></td>
+			<td class="row1" width="25" align="center">
+			
+			</td>
+			<td class="row1">
+				
+				 <a href="./viewtopic.php?f=31&amp;t=59574&amp;hilit=portal+2" class="topictitle"> portal 2 problem</a>
+				
+					<p class="gensmall">in <a href="./viewforum.php?f=31">Ancient Threads</a></p>
+				
+			</td>
+			<td class="row2" width="100" align="center"><p class="topicauthor"><a href="./memberlist.php?mode=viewprofile&amp;u=470381">yam12</a></p></td>
+			<td class="row1" width="50" align="center"><p class="topicdetails">1</p></td>
+			<td class="row2" width="50" align="center"><p class="topicdetails">893</p></td>
+			<td class="row1" width="120" align="center">
+				<p class="topicdetails">Thursday, 02 Jun 2011, 12:40</p>
+				<p class="topicdetails"><a href="./memberlist.php?mode=viewprofile&amp;u=271992" style="color: #ACBFAC;" class="username-coloured">.Rar</a>
+					<a href="./viewtopic.php?f=31&amp;t=59574&amp;hilit=portal+2&amp;p=746558#p746558"><img src="./styles/rinDark/imageset/icon_topic_latest.gif" width="18" height="9" alt="View the latest post" title="View the latest post" /></a>
+				</p>
+			</td>
+		</tr>
+	
+		<tr valign="middle">
+			<td class="row1" width="25" align="center"><img src="./styles/rinDark/imageset/topic_read.png" width="31" height="27" alt="There are no new unread posts for this topic." title="There are no new unread posts for this topic." /></td>
+			<td class="row1" width="25" align="center">
+			
+			</td>
+			<td class="row1">
+				
+				 <a href="./viewtopic.php?f=31&amp;t=59543&amp;hilit=portal+2" class="topictitle"> [REQ] Half-Life 2: Portal (MOD)</a>
+				
+					<p class="gensmall">in <a href="./viewforum.php?f=31">Ancient Threads</a></p>
+				
+			</td>
+			<td class="row2" width="100" align="center"><p class="topicauthor"><a href="./memberlist.php?mode=viewprofile&amp;u=441143">aszx</a></p></td>
+			<td class="row1" width="50" align="center"><p class="topicdetails">3</p></td>
+			<td class="row2" width="50" align="center"><p class="topicdetails">2303</p></td>
+			<td class="row1" width="120" align="center">
+				<p class="topicdetails">Monday, 30 May 2011, 06:05</p>
+				<p class="topicdetails"><a href="./memberlist.php?mode=viewprofile&amp;u=190678">illpillow</a>
+					<a href="./viewtopic.php?f=31&amp;t=59543&amp;hilit=portal+2&amp;p=746145#p746145"><img src="./styles/rinDark/imageset/icon_topic_latest.gif" width="18" height="9" alt="View the latest post" title="View the latest post" /></a>
+				</p>
+			</td>
+		</tr>
+	
+		<tr valign="middle">
+			<td class="row1" width="25" align="center"><img src="./styles/rinDark/imageset/topic_read.png" width="31" height="27" alt="There are no new unread posts for this topic." title="There are no new unread posts for this topic." /></td>
+			<td class="row1" width="25" align="center">
+			
+			</td>
+			<td class="row1">
+				
+				 <a href="./viewtopic.php?f=31&amp;t=59289&amp;hilit=portal+2" class="topictitle"><span style="color:#2541BC;">[</span><span style="color:#2541BC;font-size: 0.9em;">Standalone</span><span style="color:#2541BC;">]</span> [FR] PORTAL 2</a>
+				
+					<p class="gensmall">in <a href="./viewforum.php?f=31">Ancient Threads</a></p>
+				
+			</td>
+			<td class="row2" width="100" align="center"><p class="topicauthor"><a href="./memberlist.php?mode=viewprofile&amp;u=410614">fangh</a></p></td>
+			<td class="row1" width="50" align="center"><p class="topicdetails">4</p></td>
+			<td class="row2" width="50" align="center"><p class="topicdetails">2855</p></td>
+			<td class="row1" width="120" align="center">
+				<p class="topicdetails">Friday, 20 May 2011, 13:24</p>
+				<p class="topicdetails"><a href="./memberlist.php?mode=viewprofile&amp;u=373699">Yoloman</a>
+					<a href="./viewtopic.php?f=31&amp;t=59289&amp;hilit=portal+2&amp;p=745104#p745104"><img src="./styles/rinDark/imageset/icon_topic_latest.gif" width="18" height="9" alt="View the latest post" title="View the latest post" /></a>
+				</p>
+			</td>
+		</tr>
+	
+		<tr valign="middle">
+			<td class="row1" width="25" align="center"><img src="./styles/rinDark/imageset/topic_read.png" width="31" height="27" alt="There are no new unread posts for this topic." title="There are no new unread posts for this topic." /></td>
+			<td class="row1" width="25" align="center">
+			
+			</td>
+			<td class="row1">
+				
+				 <a href="./viewtopic.php?f=31&amp;t=59342&amp;hilit=portal+2" class="topictitle"><span style="color:#BC2525;">[</span><span style="color:#BC2525;font-size: 0.9em;">Problem</span><span style="color:#BC2525;">]</span> Fr - Portal 2 + Coop</a>
+				
+					<p class="gensmall">in <a href="./viewforum.php?f=31">Ancient Threads</a></p>
+				
+			</td>
+			<td class="row2" width="100" align="center"><p class="topicauthor"><a href="./memberlist.php?mode=viewprofile&amp;u=324404">dexter74</a></p></td>
+			<td class="row1" width="50" align="center"><p class="topicdetails">3</p></td>
+			<td class="row2" width="50" align="center"><p class="topicdetails">1856</p></td>
+			<td class="row1" width="120" align="center">
+				<p class="topicdetails">Wednesday, 18 May 2011, 17:39</p>
+				<p class="topicdetails"><a href="./memberlist.php?mode=viewprofile&amp;u=324404">dexter74</a>
+					<a href="./viewtopic.php?f=31&amp;t=59342&amp;hilit=portal+2&amp;p=744887#p744887"><img src="./styles/rinDark/imageset/icon_topic_latest.gif" width="18" height="9" alt="View the latest post" title="View the latest post" /></a>
+				</p>
+			</td>
+		</tr>
+	
+		<tr valign="middle">
+			<td class="row1" width="25" align="center"><img src="./styles/rinDark/imageset/topic_read.png" width="31" height="27" alt="There are no new unread posts for this topic." title="There are no new unread posts for this topic." /></td>
+			<td class="row1" width="25" align="center">
+			
+			</td>
+			<td class="row1">
+				
+				 <a href="./viewtopic.php?f=31&amp;t=59500&amp;hilit=portal+2" class="topictitle"> [Multi] Portal 2: The Final Hours (Interactive E-book)</a>
+				
+					<p class="gensmall">in <a href="./viewforum.php?f=31">Ancient Threads</a></p>
+				
+			</td>
+			<td class="row2" width="100" align="center"><p class="topicauthor"><a href="./memberlist.php?mode=viewprofile&amp;u=248282">BosmouZ</a></p></td>
+			<td class="row1" width="50" align="center"><p class="topicdetails">3</p></td>
+			<td class="row2" width="50" align="center"><p class="topicdetails">2357</p></td>
+			<td class="row1" width="120" align="center">
+				<p class="topicdetails">Wednesday, 18 May 2011, 13:12</p>
+				<p class="topicdetails"><a href="./memberlist.php?mode=viewprofile&amp;u=217703" style="color: #BF0000;" class="username-coloured">RessourectoR</a>
+					<a href="./viewtopic.php?f=31&amp;t=59500&amp;hilit=portal+2&amp;p=744852#p744852"><img src="./styles/rinDark/imageset/icon_topic_latest.gif" width="18" height="9" alt="View the latest post" title="View the latest post" /></a>
+				</p>
+			</td>
+		</tr>
+	
+		<tr valign="middle">
+			<td class="row1" width="25" align="center"><img src="./styles/rinDark/imageset/topic_read.png" width="31" height="27" alt="There are no new unread posts for this topic." title="There are no new unread posts for this topic." /></td>
+			<td class="row1" width="25" align="center">
+			
+			</td>
+			<td class="row1">
+				
+				 <a href="./viewtopic.php?f=31&amp;t=59475&amp;hilit=portal+2" class="topictitle"> [Fake] Portal 2 BETA Map Pack from 10th Apr 2011 Leak</a>
+				
+					<p class="gensmall">in <a href="./viewforum.php?f=31">Ancient Threads</a></p>
+				
+			</td>
+			<td class="row2" width="100" align="center"><p class="topicauthor"><a href="./memberlist.php?mode=viewprofile&amp;u=469648">gl4dux</a></p></td>
+			<td class="row1" width="50" align="center"><p class="topicdetails">4</p></td>
+			<td class="row2" width="50" align="center"><p class="topicdetails">2567</p></td>
+			<td class="row1" width="120" align="center">
+				<p class="topicdetails">Tuesday, 17 May 2011, 12:18</p>
+				<p class="topicdetails"><a href="./memberlist.php?mode=viewprofile&amp;u=271992" style="color: #ACBFAC;" class="username-coloured">.Rar</a>
+					<a href="./viewtopic.php?f=31&amp;t=59475&amp;hilit=portal+2&amp;p=744694#p744694"><img src="./styles/rinDark/imageset/icon_topic_latest.gif" width="18" height="9" alt="View the latest post" title="View the latest post" /></a>
+				</p>
+			</td>
+		</tr>
+	
+		<tr valign="middle">
+			<td class="row1" width="25" align="center"><img src="./styles/rinDark/imageset/topic_read.png" width="31" height="27" alt="There are no new unread posts for this topic." title="There are no new unread posts for this topic." /></td>
+			<td class="row1" width="25" align="center">
+			
+			</td>
+			<td class="row1">
+				
+				 <a href="./viewtopic.php?f=31&amp;t=59382&amp;hilit=portal+2" class="topictitle"><span style="color:#25BCBC;">[</span><span style="color:#25BCBC;font-size: 0.9em;">Release</span><span style="color:#25BCBC;">]</span> Portal 2 Launcher - Now with maxplayers bypass!</a>
+				
+					<p class="gensmall">in <a href="./viewforum.php?f=31">Ancient Threads</a></p>
+				
+			</td>
+			<td class="row2" width="100" align="center"><p class="topicauthor"><a href="./memberlist.php?mode=viewprofile&amp;u=410181">AirMax95s</a></p></td>
+			<td class="row1" width="50" align="center"><p class="topicdetails">4</p></td>
+			<td class="row2" width="50" align="center"><p class="topicdetails">2639</p></td>
+			<td class="row1" width="120" align="center">
+				<p class="topicdetails">Sunday, 15 May 2011, 08:21</p>
+				<p class="topicdetails"><a href="./memberlist.php?mode=viewprofile&amp;u=469515">toxicious</a>
+					<a href="./viewtopic.php?f=31&amp;t=59382&amp;hilit=portal+2&amp;p=744415#p744415"><img src="./styles/rinDark/imageset/icon_topic_latest.gif" width="18" height="9" alt="View the latest post" title="View the latest post" /></a>
+				</p>
+			</td>
+		</tr>
+	
+		<tr valign="middle">
+			<td class="row1" width="25" align="center"><img src="./styles/rinDark/imageset/topic_read.png" width="31" height="27" alt="There are no new unread posts for this topic." title="There are no new unread posts for this topic." /></td>
+			<td class="row1" width="25" align="center">
+			
+			</td>
+			<td class="row1">
+				
+				 <a href="./viewtopic.php?f=31&amp;t=59447&amp;hilit=portal+2" class="topictitle"> Some noobish Portal 2 questions.</a>
+				
+					<p class="gensmall">in <a href="./viewforum.php?f=31">Ancient Threads</a></p>
+				
+			</td>
+			<td class="row2" width="100" align="center"><p class="topicauthor"><a href="./memberlist.php?mode=viewprofile&amp;u=468102">eram</a></p></td>
+			<td class="row1" width="50" align="center"><p class="topicdetails">1</p></td>
+			<td class="row2" width="50" align="center"><p class="topicdetails">869</p></td>
+			<td class="row1" width="120" align="center">
+				<p class="topicdetails">Friday, 13 May 2011, 12:07</p>
+				<p class="topicdetails"><a href="./memberlist.php?mode=viewprofile&amp;u=271992" style="color: #ACBFAC;" class="username-coloured">.Rar</a>
+					<a href="./viewtopic.php?f=31&amp;t=59447&amp;hilit=portal+2&amp;p=744103#p744103"><img src="./styles/rinDark/imageset/icon_topic_latest.gif" width="18" height="9" alt="View the latest post" title="View the latest post" /></a>
+				</p>
+			</td>
+		</tr>
+	
+		<tr valign="middle">
+			<td class="row1" width="25" align="center"><img src="./styles/rinDark/imageset/topic_read_locked.png" width="31" height="27" alt="This topic is locked, you cannot edit posts or make further replies." title="This topic is locked, you cannot edit posts or make further replies." /></td>
+			<td class="row1" width="25" align="center">
+			
+			</td>
+			<td class="row1">
+				
+				 <a href="./viewtopic.php?f=31&amp;t=59441&amp;hilit=portal+2" class="topictitle"> portal 2 authoring tools beta!!!</a>
+				
+					<p class="gensmall">in <a href="./viewforum.php?f=31">Ancient Threads</a></p>
+				
+			</td>
+			<td class="row2" width="100" align="center"><p class="topicauthor"><a href="./memberlist.php?mode=viewprofile&amp;u=469244">Matteo13091985</a></p></td>
+			<td class="row1" width="50" align="center"><p class="topicdetails">1</p></td>
+			<td class="row2" width="50" align="center"><p class="topicdetails">1135</p></td>
+			<td class="row1" width="120" align="center">
+				<p class="topicdetails">Wednesday, 11 May 2011, 15:54</p>
+				<p class="topicdetails"><a href="./memberlist.php?mode=viewprofile&amp;u=354505" style="color: #ACBFAC;" class="username-coloured">hegyak</a>
+					<a href="./viewtopic.php?f=31&amp;t=59441&amp;hilit=portal+2&amp;p=743892#p743892"><img src="./styles/rinDark/imageset/icon_topic_latest.gif" width="18" height="9" alt="View the latest post" title="View the latest post" /></a>
+				</p>
+			</td>
+		</tr>
+	
+		<tr valign="middle">
+			<td class="row1" width="25" align="center"><img src="./styles/rinDark/imageset/topic_read.png" width="31" height="27" alt="There are no new unread posts for this topic." title="There are no new unread posts for this topic." /></td>
+			<td class="row1" width="25" align="center">
+			
+			</td>
+			<td class="row1">
+				
+				 <a href="./viewtopic.php?f=31&amp;t=59426&amp;hilit=portal+2" class="topictitle"> Portal 2 SSTV</a>
+				
+					<p class="gensmall">in <a href="./viewforum.php?f=31">Ancient Threads</a></p>
+				
+			</td>
+			<td class="row2" width="100" align="center"><p class="topicauthor"><a href="./memberlist.php?mode=viewprofile&amp;u=357007">ChemicalX</a></p></td>
+			<td class="row1" width="50" align="center"><p class="topicdetails">4</p></td>
+			<td class="row2" width="50" align="center"><p class="topicdetails">1789</p></td>
+			<td class="row1" width="120" align="center">
+				<p class="topicdetails">Saturday, 07 May 2011, 17:58</p>
+				<p class="topicdetails"><a href="./memberlist.php?mode=viewprofile&amp;u=357007">ChemicalX</a>
+					<a href="./viewtopic.php?f=31&amp;t=59426&amp;hilit=portal+2&amp;p=743562#p743562"><img src="./styles/rinDark/imageset/icon_topic_latest.gif" width="18" height="9" alt="View the latest post" title="View the latest post" /></a>
+				</p>
+			</td>
+		</tr>
+	
+		<tr valign="middle">
+			<td class="row1" width="25" align="center"><img src="./styles/rinDark/imageset/topic_read.png" width="31" height="27" alt="There are no new unread posts for this topic." title="There are no new unread posts for this topic." /></td>
+			<td class="row1" width="25" align="center">
+			
+			</td>
+			<td class="row1">
+				
+				 <a href="./viewtopic.php?f=14&amp;t=59286&amp;hilit=portal+2" class="topictitle"> Portal 2 Easter Eggs? Add any you find here!</a>
+				
+					<p class="gensmall"> [ <img src="./styles/rinDark/imageset/icon_post_target.gif" width="12" height="9" alt="Go to page" title="Go to page" />Go to page: <a href="./viewtopic.php?f=14&amp;t=59286&amp;hilit=portal+2">1</a><span class="page-sep">, </span><a href="./viewtopic.php?f=14&amp;t=59286&amp;hilit=portal+2&amp;start=15">2</a> ] </p>
+				
+					<p class="gensmall">in <a href="./viewforum.php?f=14">Off Topic</a></p>
+				
+			</td>
+			<td class="row2" width="100" align="center"><p class="topicauthor"><a href="./memberlist.php?mode=viewprofile&amp;u=467076">darkygreen</a></p></td>
+			<td class="row1" width="50" align="center"><p class="topicdetails">28</p></td>
+			<td class="row2" width="50" align="center"><p class="topicdetails">5546</p></td>
+			<td class="row1" width="120" align="center">
+				<p class="topicdetails">Sunday, 01 May 2011, 05:22</p>
+				<p class="topicdetails"><a href="./memberlist.php?mode=viewprofile&amp;u=395314" style="color: #00BFBF;" class="username-coloured">shmelle</a>
+					<a href="./viewtopic.php?f=14&amp;t=59286&amp;hilit=portal+2&amp;p=742874#p742874"><img src="./styles/rinDark/imageset/icon_topic_latest.gif" width="18" height="9" alt="View the latest post" title="View the latest post" /></a>
+				</p>
+			</td>
+		</tr>
+	
+		<tr valign="middle">
+			<td class="row1" width="25" align="center"><img src="./styles/rinDark/imageset/topic_read.png" width="31" height="27" alt="There are no new unread posts for this topic." title="There are no new unread posts for this topic." /></td>
+			<td class="row1" width="25" align="center">
+			
+			</td>
+			<td class="row1">
+				
+				 <a href="./viewtopic.php?f=31&amp;t=59357&amp;hilit=portal+2" class="topictitle"><span style="color:#BCBC25;">[</span><span style="color:#BCBC25;font-size: 0.9em;">Tutorial</span><span style="color:#BCBC25;">]</span> PORTAL 2 GRAPHICS MOD !!</a>
+				
+					<p class="gensmall">in <a href="./viewforum.php?f=31">Ancient Threads</a></p>
+				
+			</td>
+			<td class="row2" width="100" align="center"><p class="topicauthor"><a href="./memberlist.php?mode=viewprofile&amp;u=466741">JOYGR11</a></p></td>
+			<td class="row1" width="50" align="center"><p class="topicdetails">3</p></td>
+			<td class="row2" width="50" align="center"><p class="topicdetails">3339</p></td>
+			<td class="row1" width="120" align="center">
+				<p class="topicdetails">Friday, 29 Apr 2011, 21:52</p>
+				<p class="topicdetails"><a href="./memberlist.php?mode=viewprofile&amp;u=102320">[-aRcTiC-]</a>
+					<a href="./viewtopic.php?f=31&amp;t=59357&amp;hilit=portal+2&amp;p=742722#p742722"><img src="./styles/rinDark/imageset/icon_topic_latest.gif" width="18" height="9" alt="View the latest post" title="View the latest post" /></a>
+				</p>
+			</td>
+		</tr>
+	
+		<tr valign="middle">
+			<td class="row1" width="25" align="center"><img src="./styles/rinDark/imageset/topic_read_locked.png" width="31" height="27" alt="This topic is locked, you cannot edit posts or make further replies." title="This topic is locked, you cannot edit posts or make further replies." /></td>
+			<td class="row1" width="25" align="center">
+			
+			</td>
+			<td class="row1">
+				
+				 <a href="./viewtopic.php?f=31&amp;t=59326&amp;hilit=portal+2" class="topictitle"><span style="color:#BFBFBF;">[</span><span style="color:#BFBFBF;font-size: 0.9em;">Request</span><span style="color:#BFBFBF;">]</span> Need Portal 2 Executable, PLEASE !</a>
+				
+					<p class="gensmall">in <a href="./viewforum.php?f=31">Ancient Threads</a></p>
+				
+			</td>
+			<td class="row2" width="100" align="center"><p class="topicauthor"><a href="./memberlist.php?mode=viewprofile&amp;u=457310">boozeguy</a></p></td>
+			<td class="row1" width="50" align="center"><p class="topicdetails">1</p></td>
+			<td class="row2" width="50" align="center"><p class="topicdetails">1012</p></td>
+			<td class="row1" width="120" align="center">
+				<p class="topicdetails">Friday, 22 Apr 2011, 15:31</p>
+				<p class="topicdetails"><a href="./memberlist.php?mode=viewprofile&amp;u=354505" style="color: #ACBFAC;" class="username-coloured">hegyak</a>
+					<a href="./viewtopic.php?f=31&amp;t=59326&amp;hilit=portal+2&amp;p=741655#p741655"><img src="./styles/rinDark/imageset/icon_topic_latest.gif" width="18" height="9" alt="View the latest post" title="View the latest post" /></a>
+				</p>
+			</td>
+		</tr>
+	
+		<tr valign="middle">
+			<td class="row1" width="25" align="center"><img src="./styles/rinDark/imageset/topic_read_locked.png" width="31" height="27" alt="This topic is locked, you cannot edit posts or make further replies." title="This topic is locked, you cannot edit posts or make further replies." /></td>
+			<td class="row1" width="25" align="center">
+			
+			</td>
+			<td class="row1">
+				
+				 <a href="./viewtopic.php?f=31&amp;t=59319&amp;hilit=portal+2" class="topictitle"> portal 2 Failed to load the launcher DLL</a>
+				
+					<p class="gensmall">in <a href="./viewforum.php?f=31">Ancient Threads</a></p>
+				
+			</td>
+			<td class="row2" width="100" align="center"><p class="topicauthor"><a href="./memberlist.php?mode=viewprofile&amp;u=467903">combine101elite</a></p></td>
+			<td class="row1" width="50" align="center"><p class="topicdetails">1</p></td>
+			<td class="row2" width="50" align="center"><p class="topicdetails">2694</p></td>
+			<td class="row1" width="120" align="center">
+				<p class="topicdetails">Friday, 22 Apr 2011, 08:30</p>
+				<p class="topicdetails"><a href="./memberlist.php?mode=viewprofile&amp;u=354505" style="color: #ACBFAC;" class="username-coloured">hegyak</a>
+					<a href="./viewtopic.php?f=31&amp;t=59319&amp;hilit=portal+2&amp;p=741575#p741575"><img src="./styles/rinDark/imageset/icon_topic_latest.gif" width="18" height="9" alt="View the latest post" title="View the latest post" /></a>
+				</p>
+			</td>
+		</tr>
+	
+	<tr>
+		<td class="cat" colspan="7" valign="middle" align="center"><span class="gensmall">Display posts from previous:</span> <select name="st" id="st"><option value="0" selected="selected">All results</option><option value="1">1 day</option><option value="7">7 days</option><option value="14">2 weeks</option><option value="30">1 month</option><option value="90">3 months</option><option value="180">6 months</option><option value="365">1 year</option></select>&nbsp;<span class="gensmall">Sort by:</span> <select name="sk" id="sk"><option value="a">Author</option><option value="t" selected="selected">Post time</option><option value="f">Forum</option><option value="i">Topic title</option><option value="s">Post subject</option></select> <select name="sd" id="sd"><option value="a">Ascending</option><option value="d" selected="selected">Descending</option></select>&nbsp;<input class="btnlite" type="submit" value="Go" name="sort" /></td>
+	</tr>
+	</table>
+
+
+
+</form>
+
+<div class="gensmall" style="float: left;"><span class="nav">Page <strong>1</strong> of <strong>2</strong></span> [ Search found 171 matches ]</div>
+<div class="nav" style="float: right;"><b><a href="#" onclick="jumpto(); return false;" title="Click to jump to page…">Go to page</a> <strong>1</strong><span class="page-sep">, </span><a href="./search.php?st=0&amp;sk=t&amp;sd=d&amp;sr=topics&amp;keywords=portal+2&amp;sf=titleonly&amp;start=100">2</a> &nbsp;<a href="./search.php?st=0&amp;sk=t&amp;sd=d&amp;sr=topics&amp;keywords=portal+2&amp;sf=titleonly&amp;start=100">Next</a></b></div>
+
+<br clear="all" /><br />
+
+<table class="tablebg" width="100%" cellspacing="1" cellpadding="0" style="margin-top: 5px;">
+	<tr>
+		<td class="row5">
+			<p class="breadcrumbs"><a class="breadcrumbs" href="./index.php">Board index</a></p>
+			
+		<div id="search-box">
+			<form method="post" id="search" action="./search.php?st=0&amp;sk=t&amp;sd=d&amp;sr=topics&amp;keywords=portal+2&amp;sf=titleonly">
+				<input class="inputbox search tiny" type="text" name="add_keywords" id="search_keywords" value="Search these results" size="23" onclick="if(this.value=='Search these results')this.value='';" onblur="if(this.value=='')this.value='Search these results';"/> 
+				<input class="button1" type="submit" name="submit" value="Search" />
+			</form>
+		</div>
+
+
+		</td>
+	</tr>
+	</table>
+
+<br clear="all" />
+
+<div align="right">
+	<form method="post" name="jumpbox" action="./viewforum.php" onsubmit="if(document.jumpbox.f.value == -1){return false;}">
+
+	<table cellspacing="0" cellpadding="0" border="0">
+	<tr>
+		<td nowrap="nowrap"><span class="gensmall">Jump to:</span>&nbsp;<select name="f" onchange="if(this.options[this.selectedIndex].value != -1){ document.forms['jumpbox'].submit() }">
+
+		
+			<option value="-1">Select a forum</option>
+		<option value="-1">------------------</option>
+			<option value="26">Russian Forums (Форумы)</option>
+		
+			<option value="5">&nbsp; &nbsp;Новости</option>
+		
+			<option value="1">&nbsp; &nbsp;Общий форум</option>
+		
+			<option value="2">&nbsp; &nbsp;Counter Strike</option>
+		
+			<option value="3">&nbsp; &nbsp;Сервер cs.rin.ru</option>
+		
+			<option value="4">&nbsp; &nbsp;Книга жалоб</option>
+		
+			<option value="9">&nbsp; &nbsp;Читы и Читеры</option>
+		
+			<option value="6">&nbsp; &nbsp;Оффтопик</option>
+		
+			<option value="8">&nbsp; &nbsp;Чемпионат</option>
+		
+			<option value="11">&nbsp; &nbsp;Опросы</option>
+		
+			<option value="27">English Forums</option>
+		
+			<option value="10">&nbsp; &nbsp;Main Forum</option>
+		
+			<option value="29">&nbsp; &nbsp;&nbsp; &nbsp;Releases</option>
+		
+			<option value="32">&nbsp; &nbsp;&nbsp; &nbsp;Standalones</option>
+		
+			<option value="38">&nbsp; &nbsp;&nbsp; &nbsp;Other Gaming Platforms</option>
+		
+			<option value="41">&nbsp; &nbsp;&nbsp; &nbsp;Temporarily Restricted Topics</option>
+		
+			<option value="14">&nbsp; &nbsp;Off Topic</option>
+		
+			<option value="20">&nbsp; &nbsp;Developer Forum</option>
+		
+			<option value="22">&nbsp; &nbsp;Steam Content Sharing</option>
+		
+			<option value="19">&nbsp; &nbsp;Foreign Languages Forum</option>
+		
+			<option value="15">&nbsp; &nbsp;Archive</option>
+		
+			<option value="31">&nbsp; &nbsp;&nbsp; &nbsp;Ancient Threads</option>
+		
+			<option value="24">&nbsp; &nbsp;Junk</option>
+		
+
+		</select>&nbsp;<input class="btnlite" type="submit" value="Go" /></td>
+	</tr>
+	</table>
+
+	</form>
+</div>
+
+
+</div>
+
+<div id="wrapfooter">
+    <br><br><br>
+	
+	<span class="copyright">Powered by <a href="https://www.phpbb.com/">phpBB</a>&reg; Forum Software &copy; phpBB Group
+	</span>
+	<br><br>
+</div>
+	
+		</td>
+	</tr>
+	<br>
+</table>
+	<br>
+</body>
+</html>

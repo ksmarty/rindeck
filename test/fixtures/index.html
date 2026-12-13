@@ -1,0 +1,943 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" dir="ltr" lang="en-gb" xml:lang="en-gb">
+<head>
+
+<meta http-equiv="content-type" content="text/html; charset=UTF-8" />
+<meta http-equiv="content-language" content="en-gb" />
+<meta http-equiv="content-style-type" content="text/css" />
+<meta http-equiv="imagetoolbar" content="no" />
+<meta name="resource-type" content="document" />
+<meta name="distribution" content="global" />
+<meta name="keywords" content="" />
+<meta name="description" content="Cracking Steam and coding Steam related tools and emulators since 2003. Get all Steam games you want and play them the way you want to - for free!" />
+<meta name="robots" content="noindex,nofollow" />
+
+<title>CS RIN - Steam Underground &bull; Index page</title>
+
+<link rel="alternate" type="application/atom+xml" title="Feed - CS RIN - Steam Underground" href="https://cs.rin.ru/forum/feed.php" /><link rel="alternate" type="application/atom+xml" title="Feed - All forums" href="https://cs.rin.ru/forum/feed.php?mode=forums" /><link rel="alternate" type="application/atom+xml" title="Feed - New Topics" href="https://cs.rin.ru/forum/feed.php?mode=topics" /><link rel="alternate" type="application/atom+xml" title="Feed - Active Topics" href="https://cs.rin.ru/forum/feed.php?mode=topics_active" />
+
+<link rel="stylesheet" href="./styles/rinDark/theme/stylesheet.css" type="text/css" />
+<!-- <script type="text/javascript" src="./mobiquo/tapatalkdetect.js"></script> -->
+<script type="text/javascript" src="./styles/subsilver2/template/forum_fn.js"></script>
+<!-- <script type="text/javascript" src="//yandex.st/share/share.js" charset="utf-8"></script>-->
+<script type="text/javascript">
+// <![CDATA[
+
+
+function popup(url, width, height, name)
+{
+	if (!name)
+	{
+		name = '_popup';
+	}
+
+	window.open(url.replace(/&amp;/g, '&'), name, 'height=' + height + ',resizable=yes,scrollbars=yes,width=' + width);
+	return false;
+}
+
+function jumpto()
+{
+	var page = prompt('Enter the page number you wish to go to:', '');
+	var per_page = '';
+	var base_url = '';
+
+	if (page !== null && !isNaN(page) && page == Math.floor(page) && page > 0)
+	{
+		if (base_url.indexOf('?') == -1)
+		{
+			document.location.href = base_url + '?start=' + ((page - 1) * per_page);
+		}
+		else
+		{
+			document.location.href = base_url.replace(/&amp;/g, '&') + '&start=' + ((page - 1) * per_page);
+		}
+	}
+}
+
+/**
+* Find a member
+*/
+function find_username(url)
+{
+	popup(url, 760, 570, '_usersearch');
+	return false;
+}
+
+/**
+* Mark/unmark checklist
+* id = ID of parent container, name = name prefix, state = state [true/false]
+*/
+function marklist(id, name, state)
+{
+	var parent = document.getElementById(id);
+	if (!parent)
+	{
+		eval('parent = document.' + id);
+	}
+
+	if (!parent)
+	{
+		return;
+	}
+
+	var rb = parent.getElementsByTagName('input');
+	
+	for (var r = 0; r < rb.length; r++)
+	{
+		if (rb[r].name.substr(0, name.length) == name)
+		{
+			rb[r].checked = state;
+		}
+	}
+}
+
+
+
+// ]]>
+
+// RIN donation overlay
+//subsilver2
+window.onload = onloadFunction;
+//proSilver
+if (!(typeof onload_functions === 'undefined')) {
+	onload_functions.push('onloadFunction();');
+} 
+
+function overlayconfirm() {
+  document.getElementById("overlay").style.display = "none";
+  document.cookie = "csrin_overlay=0; path=/forum; max-age=31536000";
+}
+
+function onloadFunction()
+{
+    // RIN donation overlay
+    // if cookie NOT set, display
+    var decodedCookie = decodeURIComponent(document.cookie);
+    if (decodedCookie.search("csrin_overlay=0") === -1)
+    {
+        //document.getElementById("overlay").style.display = "block";
+    }
+}
+
+// RIN: load page in the background
+function loadAsync(page, returnTarget, returnText, returnClass) {
+    var xhttp = new XMLHttpRequest();
+    xhttp.onload = () => {
+        if (xhttp.readyState === XMLHttpRequest.DONE) {
+            if (xhttp.status === 200) {
+                console.log("yay");
+                var successText = document.createElement("span");
+                successText.innerHTML = returnText;
+                successText.className = returnClass;
+                returnTarget.replaceWith(successText);
+            } else {
+                console.error(xhttp.statusText);
+            }
+        }
+    };
+    xhttp.open("GET", page, true);
+    xhttp.send();
+}
+
+// RIN image resizer
+function resizeimg(img)
+{
+    if (img.style.maxHeight == 'none')
+        img.style.maxHeight = '250px';
+    else
+        img.style.maxHeight = 'none';
+}
+</script>
+
+<!-- Malicious filehosts -->
+<script type="text/javascript">
+function reveal_unsafe(e) {
+  e.style.display = "none";
+  e.parentElement.getElementsByClassName('link_unsafe')[0].style.display = "inline";
+}
+</script>
+<style></style>
+<style>
+.link_unsafe_overlay {
+  --warning-color: red;
+  border-style:dashed;
+  border-color: var(--warning-color);
+  border-width: thin;
+  width: fit-content;
+  display: inline-block;
+  color: var(--warning-color);
+}
+
+.link_unsafe_overlay2 {
+  --warning-color: orange;
+  border-style:dashed;
+  border-color: var(--warning-color);
+  border-width: thin;
+  width: fit-content;
+  display: inline-block;
+  color: var(--warning-color);
+}
+
+.link_unsafe_reveal {
+  cursor: pointer;
+  color: #AAAAAA;
+}
+
+.link_unsafe {
+  display: none;
+}
+
+.link_unsafe_note {
+  font-size: 0.8em;
+  vertical-align: super;
+  position: relative;
+}
+
+.tooltip {
+  border-bottom: 1px dotted green;
+  color: green;
+  cursor: pointer;
+}
+
+.tooltiptext {
+  visibility: hidden;
+  font-size: 1.3em;
+  width: 22em;
+  color: var(--warning-color);
+  background-color: black;
+  text-align: center;
+  padding: 0.5em 0.5em;
+  border-radius: 6px;
+  position: absolute;
+  cursor: default;
+  z-index: 1;
+  top: 100%;
+  left: -13em;
+}
+
+.tooltip:hover .tooltiptext {
+  visibility: visible;
+}
+</style>
+
+<!-- Donation overlay --><!-- duplicated here because of caching issues -->
+<style>
+#overlay {
+  position: fixed;
+  width: 40%;
+  height: 40%;
+  top: 50%;
+  left: 50%;
+  margin-right: -50%; 
+  right: 0;
+  bottom: 0;
+  min-width: 300px;
+  min-height: 300px;
+  background-color: rgba(0,0,0,0.9);
+  z-index: 2;
+  transform: translate(-50%, -50%);
+  border: 1px solid #777777;
+  display: none;
+}
+
+#overlaytext {
+  position: absolute;
+  top: 10%;
+  left: 10%;
+  font-size: 1.2em;
+  color: white;
+  transform: translate(-5%,-5%);
+  -ms-transform: translate(-5%,-5%);
+}
+
+#overlayconfirmbtn {
+  position: absolute;
+  left: 50%;
+  transform: translate(-50%, -50%); 
+  bottom: 0px;
+  font-size: 1.2em;
+  padding: 1px 5px;
+}
+</style>
+<!-- RIN: image resize and page stretch fix -->
+<style>
+.postbody img,
+.postbody ~ table img {
+  max-width: 95%;
+  max-height: 250px;
+}
+</style>
+
+</head>
+<body class="ltr">
+
+<!-- Donation overlay -->
+<div id="overlay">
+  <div id="overlaytext">
+  <p align="center">We need your help!</p>
+  <br /><br />
+  <p>For 17 years, this forum has served us as a platform for sharing games with each other, graciously hosted by the owner of RIN for all this time. Sadly, he can no longer afford our server.</p>
+  <br /><br />
+  <p>To keep this forum alive, we need your help with covering the hosting expenses.</p>
+  <br /><br />
+  <p>For more information, click <a href="../donate" target="_blank" onclick="overlayconfirm()">here</a>.</p>
+  
+  </div>
+  <a id="overlayconfirmbtn" onclick="overlayconfirm()" href="javascript:overlayconfirm();">Close</a>
+</div>
+
+<table align="center" width="100%" class="bodyline">
+	<tr>
+		<td>
+<a name="top"></a>		
+<div id="wrapheader">
+
+	<div id="logodesc">
+		<table width="100%" cellspacing="0">
+		<tr>
+			<td><a href="./index.php"><img src="./styles/rinDark/imageset/site_logo-2.png" alt="Logo" title="Logo" /></a></td>
+			<td width="100%" align="center"><h1>CS RIN - Steam Underground</h1><span class="gen">cs.rin.ru | csrin.org | The password is usually one of these.</span></td>
+		</tr>
+		</table>
+	</div>
+
+	<div id="menubar">
+		<table width="100%" cellspacing="0">
+		<tr>
+			<td class="genmed">
+				<a href="../rules"><img src="./styles/rinDark/theme/images/icon_mini_rules.gif" width="14" height="14" alt="*" /> Forum rules</a>
+                &nbsp;:: &nbsp;<a href="../donate"><img src="./styles/rinDark/theme/images/icon_donate.gif" width="14" height="14" alt="*" /> Donate</a>
+			</td>
+			<td class="genmed" align="right">
+                <a href="chat.php"><img src="./styles/rinDark/theme/images/icon_mini_irc.gif" width="14" height="14" alt="*" /> Chat</a>
+				&nbsp;:: &nbsp;<a href="./viewtopic.php?f=43&amp;t=98158"><img src="./styles/rinDark/theme/images/icon_mini_faq.gif" width="12" height="13" alt="*" /> FAQ</a><!--<sup style="color:#FF0000;"> new!</sup>-->
+				
+			</td>
+		</tr>
+		</table>
+		<br>
+		<table width="100%" cellspacing="0">
+		<tr>
+			<td class="genmed">
+				 &nbsp;<a href="./ucp.php?mode=register"><img src="./styles/rinDark/theme/images/icon_mini_register.gif" width="12" height="13" alt="*" /> Register</a>
+					
+			</td>
+			<td class="genmed" align="right">
+				<a href="./search.php"><img src="./styles/rinDark/theme/images/icon_mini_search.gif" width="12" height="13" alt="*" /> Search</a>
+                        &nbsp;:: &nbsp;<a href="./ucp.php?mode=login"><img src="./styles/rinDark/theme/images/icon_mini_login.gif" width="12" height="13" alt="*" /> Login</a>
+				
+			</td>
+		</tr>
+		</table>
+		
+		<table width="100%" cellspacing="0">
+		<tr>
+			<td class="genmed">
+				
+			</td>
+		</tr>
+		</table>
+	</div>
+
+	<div id="datebar">
+		<table width="100%" cellspacing="0">
+			<td class="gensmall"></td>
+            
+			<td class="gensmall" align="right">It is currently Sunday, 13 Dec 2026, 06:31<br /></td>
+		</tr>
+		</table>
+	</div>
+
+	<div>
+		<table width="100%" cellspacing="0">
+		<br>
+		<tr>
+			<td class="genmed" align="right"><a href="index.php?lang=en"><img src="./styles/rinDark/theme/images/uk.png" width="16" height="11" alt="English" /></a> | <a href="index.php?lang=ru"><img src="./styles/rinDark/theme/images/ru.png" width="16" height="11" alt="Русский" /></a></td>
+		</tr>
+		</table>
+</div>
+</div>
+
+<div id="wrapcentre">
+
+	
+	<p class="searchbar">
+		<span style="float: left;"><a href="./search.php?search_id=unanswered">View unanswered posts</a> | <a href="./search.php?search_id=active_topics">View active topics</a></span>
+		
+	</p>
+	
+
+	<br style="clear: both;" />
+
+	<table class="tablebg" width="100%" cellspacing="1" cellpadding="0" style="margin-top: 5px;">
+	<tr>
+		<td class="row5">
+			<p class="breadcrumbs"><a class="breadcrumbs" href="./index.php">Board index</a></p>
+			
+        <div id="search-box">
+            <form action="./search.php" method="post" id="search">
+                <input name="keywords" id="keywords" type="text" maxlength="128" title="Search for keywords" class="inputbox search" value="Search…" onclick="if(this.value=='Search…')this.value='';" onblur="if(this.value=='')this.value='Search…';" />
+                <input class="button1" value="Search" type="submit" /><br />
+				<input type="hidden" name="sr" value="topics" />
+				<input type="hidden" value="titleonly" name="sf" />
+            </form>
+        </div>
+
+
+		</td>
+	</tr>
+	</table>
+
+	<br /><style>
+.ccopen{
+	background: #FFFFFF url("./styles/rinDark/theme/images/cc_down.gif") no-repeat center center;
+	width: 12px;
+	height:12px; 
+}
+.ccclose{
+	background: #FFFFFF url("./styles/rinDark/theme/images/cc_up.gif") no-repeat center center;
+	width: 12px;
+	height:12px;
+}
+</style> 
+<script type="text/javascript">
+// <![CDATA[
+function flipf(btn, thiscat)
+{
+	rnd = Math.random().toString().substring(2);
+    myurl = "./ajax_update_collapse.php?dummy=1" + "&rnd=" + rnd;
+	if (btn.className=="ccclose")
+	{
+		btn.className="ccopen";
+		document.getElementById('flist'+thiscat).style.display="none";
+		myurl = myurl + "&cset=" + thiscat;
+	}
+	else
+	{
+		btn.className="ccclose";
+		document.getElementById('flist'+thiscat).style.display="";
+		myurl = myurl + "&cunset=" + thiscat;
+	}
+	// alert (myurl);
+	var myajax=ajaxobject();
+	myajax.open('GET',myurl,true);
+	myajax.onreadystatechange = function()
+		{
+			if (myajax.readyState == 4)
+			{
+				if (myoutput = myajax.responseXML)
+					{
+						// Discard
+						return;
+					}
+			}		
+		}
+	myajax.send(null);
+}
+function ajaxobject()
+{
+	try
+	{
+		var http_request = false;
+		if (window.XMLHttpRequest)
+		{ // Mozilla, Safari,...
+			http_request = new XMLHttpRequest();
+			if (http_request.overrideMimeType)
+			{
+				http_request.overrideMimeType('text/xml');
+			}
+		}
+		else if (window.ActiveXObject)
+		{ // IE
+			try
+			{
+				http_request = new ActiveXObject('Msxml2.XMLHTTP');
+			}
+			catch (e)
+			{
+				try
+				{
+					http_request = new ActiveXObject('Microsoft.XMLHTTP');
+				}
+				catch (e)
+				{
+				}
+			}
+		}
+
+		if (!http_request)
+		{
+			 return false;
+		}
+		else
+		{
+			return http_request;
+	}	
+	}
+	catch (e)
+	{
+		handle(e);
+		return false;
+	}
+}
+
+//]]>
+</script>
+<table class="tablebg" cellspacing="1" width="100%">
+<tbody>
+
+<tr>
+	<td class="cat" colspan="5" align="right">&nbsp;</td>
+</tr>
+<tr>
+	<th colspan="2">&nbsp;Forum&nbsp;</th>
+	<th width="50">&nbsp;Topics&nbsp;</th>
+	<th width="50">&nbsp;Posts&nbsp;</th>
+	<th>&nbsp;Last post&nbsp;</th>
+</tr>
+
+    </tbody>
+		<tr>
+			<td class="cat" colspan="2"><h4><a href="./viewforum.php?f=26">Russian Forums (Форумы)</a></h4></td>
+			<td class="catdiv" colspan="3" align="right"><input type="button" class="ccopen" value=" " onclick="flipf(this,'26');">&nbsp;</td>
+		</tr>
+		<tbody id="flist26" style="display:none">
+	
+		<tr>
+			<td class="row1" width="50" align="center"><img src="./styles/rinDark/imageset/forum_read.png" width="46" height="40" alt="No unread posts" title="No unread posts" /></td>
+			<td class="row1" width="100%">
+				
+				<a class="forumlink" href="./viewforum.php?f=5">Новости</a>
+				<p class="forumdesc"></p>
+				
+			</td>
+			<td class="row2" align="center"><p class="topicdetails">96</p></td>
+			<td class="row2" align="center"><p class="topicdetails">1550</p></td>
+			<td class="row2" align="center" nowrap="nowrap">
+				
+					<p class="topicdetails">Wednesday, 20 May 2026, 20:19</p>
+					<p class="topicdetails"><a href="./memberlist.php?mode=viewprofile&amp;u=1628426">ChikaTTiLLO</a>
+						<a href="./viewtopic.php?f=5&amp;p=3514204#p3514204"><img src="./styles/rinDark/imageset/icon_topic_latest.gif" width="18" height="9" alt="View the latest post" title="View the latest post" /></a>
+					</p>
+				
+			</td>
+		</tr>
+	
+		<tr>
+			<td class="row1" width="50" align="center"><img src="./styles/rinDark/imageset/forum_read.png" width="46" height="40" alt="No unread posts" title="No unread posts" /></td>
+			<td class="row1" width="100%">
+				
+				<a class="forumlink" href="./viewforum.php?f=1">Общий форум</a>
+				<p class="forumdesc">Форум обо всем :)</p>
+				
+			</td>
+			<td class="row2" align="center"><p class="topicdetails">941</p></td>
+			<td class="row2" align="center"><p class="topicdetails">14844</p></td>
+			<td class="row2" align="center" nowrap="nowrap">
+				
+					<p class="topicdetails">Saturday, 28 Nov 2026, 19:29</p>
+					<p class="topicdetails"><a href="./memberlist.php?mode=viewprofile&amp;u=3585373">russel5</a>
+						<a href="./viewtopic.php?f=1&amp;p=3634927#p3634927"><img src="./styles/rinDark/imageset/icon_topic_latest.gif" width="18" height="9" alt="View the latest post" title="View the latest post" /></a>
+					</p>
+				
+			</td>
+		</tr>
+	
+		<tr>
+			<td class="row1" width="50" align="center"><img src="./styles/rinDark/imageset/forum_read.png" width="46" height="40" alt="No unread posts" title="No unread posts" /></td>
+			<td class="row1" width="100%">
+				
+				<a class="forumlink" href="./viewforum.php?f=2">Counter Strike</a>
+				<p class="forumdesc">Разговоры об игре и обо всем что с этим связано.</p>
+				
+			</td>
+			<td class="row2" align="center"><p class="topicdetails">2047</p></td>
+			<td class="row2" align="center"><p class="topicdetails">16055</p></td>
+			<td class="row2" align="center" nowrap="nowrap">
+				
+					<p class="topicdetails">Wednesday, 04 Nov 2026, 23:03</p>
+					<p class="topicdetails"><a href="./memberlist.php?mode=viewprofile&amp;u=3926193">wolf.</a>
+						<a href="./viewtopic.php?f=2&amp;p=3621024#p3621024"><img src="./styles/rinDark/imageset/icon_topic_latest.gif" width="18" height="9" alt="View the latest post" title="View the latest post" /></a>
+					</p>
+				
+			</td>
+		</tr>
+	
+		<tr>
+			<td class="row1" width="50" align="center"><img src="./styles/rinDark/imageset/forum_read.png" width="46" height="40" alt="No unread posts" title="No unread posts" /></td>
+			<td class="row1" width="100%">
+				
+				<a class="forumlink" href="./viewforum.php?f=3">Сервер cs.rin.ru</a>
+				<p class="forumdesc">Форум по работе игрового сервера cs.rin.ru</p>
+				
+			</td>
+			<td class="row2" align="center"><p class="topicdetails">600</p></td>
+			<td class="row2" align="center"><p class="topicdetails">9889</p></td>
+			<td class="row2" align="center" nowrap="nowrap">
+				
+					<p class="topicdetails">Friday, 09 May 2025, 18:54</p>
+					<p class="topicdetails"><a href="./memberlist.php?mode=viewprofile&amp;u=1487505">daratmpcseru</a>
+						<a href="./viewtopic.php?f=3&amp;p=3276819#p3276819"><img src="./styles/rinDark/imageset/icon_topic_latest.gif" width="18" height="9" alt="View the latest post" title="View the latest post" /></a>
+					</p>
+				
+			</td>
+		</tr>
+	
+		<tr>
+			<td class="row1" width="50" align="center"><img src="./styles/rinDark/imageset/forum_read.png" width="46" height="40" alt="No unread posts" title="No unread posts" /></td>
+			<td class="row1" width="100%">
+				
+				<a class="forumlink" href="./viewforum.php?f=4">Книга жалоб</a>
+				<p class="forumdesc">Жалобы составленные в оскарбительной форме будут удалены, их автор наказан.</p>
+				
+			</td>
+			<td class="row2" align="center"><p class="topicdetails">640</p></td>
+			<td class="row2" align="center"><p class="topicdetails">15000</p></td>
+			<td class="row2" align="center" nowrap="nowrap">
+				
+					<p class="topicdetails">Wednesday, 10 Sep 2025, 21:20</p>
+					<p class="topicdetails"><a href="./memberlist.php?mode=viewprofile&amp;u=353242">-cola</a>
+						<a href="./viewtopic.php?f=4&amp;p=3354733#p3354733"><img src="./styles/rinDark/imageset/icon_topic_latest.gif" width="18" height="9" alt="View the latest post" title="View the latest post" /></a>
+					</p>
+				
+			</td>
+		</tr>
+	
+		<tr>
+			<td class="row1" width="50" align="center"><img src="./styles/rinDark/imageset/forum_read.png" width="46" height="40" alt="No unread posts" title="No unread posts" /></td>
+			<td class="row1" width="100%">
+				
+				<a class="forumlink" href="./viewforum.php?f=9">Читы и Читеры</a>
+				<p class="forumdesc">Сюда пишем все ваши подозрения на читеров, или же попытки доказать, что вы не читер!</p>
+				
+			</td>
+			<td class="row2" align="center"><p class="topicdetails">615</p></td>
+			<td class="row2" align="center"><p class="topicdetails">10227</p></td>
+			<td class="row2" align="center" nowrap="nowrap">
+				
+					<p class="topicdetails">Tuesday, 03 Aug 2021, 15:18</p>
+					<p class="topicdetails"><a href="./memberlist.php?mode=viewprofile&amp;u=355308">rin*~VoV~</a>
+						<a href="./viewtopic.php?f=9&amp;p=2420850#p2420850"><img src="./styles/rinDark/imageset/icon_topic_latest.gif" width="18" height="9" alt="View the latest post" title="View the latest post" /></a>
+					</p>
+				
+			</td>
+		</tr>
+	
+		<tr>
+			<td class="row1" width="50" align="center"><img src="./styles/rinDark/imageset/forum_read.png" width="46" height="40" alt="No unread posts" title="No unread posts" /></td>
+			<td class="row1" width="100%">
+				
+				<a class="forumlink" href="./viewforum.php?f=6">Оффтопик</a>
+				<p class="forumdesc">Общение на любые темы. Минимум правил и ограничений. Можно немного пофлудить.</p>
+				
+			</td>
+			<td class="row2" align="center"><p class="topicdetails">834</p></td>
+			<td class="row2" align="center"><p class="topicdetails">28348</p></td>
+			<td class="row2" align="center" nowrap="nowrap">
+				
+					<p class="topicdetails">Friday, 20 Feb 2026, 15:18</p>
+					<p class="topicdetails"><a href="./memberlist.php?mode=viewprofile&amp;u=355308">rin*~VoV~</a>
+						<a href="./viewtopic.php?f=6&amp;p=3456172#p3456172"><img src="./styles/rinDark/imageset/icon_topic_latest.gif" width="18" height="9" alt="View the latest post" title="View the latest post" /></a>
+					</p>
+				
+			</td>
+		</tr>
+	
+		<tr>
+			<td class="row1" width="50" align="center"><img src="./styles/rinDark/imageset/forum_read.png" width="46" height="40" alt="No unread posts" title="No unread posts" /></td>
+			<td class="row1" width="100%">
+				
+				<a class="forumlink" href="./viewforum.php?f=8">Чемпионат</a>
+				<p class="forumdesc"></p>
+				
+			</td>
+			<td class="row2" align="center"><p class="topicdetails">71</p></td>
+			<td class="row2" align="center"><p class="topicdetails">2216</p></td>
+			<td class="row2" align="center" nowrap="nowrap">
+				
+					<p class="topicdetails">Tuesday, 07 Mar 2023, 16:25</p>
+					<p class="topicdetails"><a href="./memberlist.php?mode=viewprofile&amp;u=425555">Starter</a>
+						<a href="./viewtopic.php?f=8&amp;p=2785788#p2785788"><img src="./styles/rinDark/imageset/icon_topic_latest.gif" width="18" height="9" alt="View the latest post" title="View the latest post" /></a>
+					</p>
+				
+			</td>
+		</tr>
+	
+		<tr>
+			<td class="row1" width="50" align="center"><img src="./styles/rinDark/imageset/forum_read.png" width="46" height="40" alt="No unread posts" title="No unread posts" /></td>
+			<td class="row1" width="100%">
+				
+				<a class="forumlink" href="./viewforum.php?f=11">Опросы</a>
+				<p class="forumdesc"></p>
+				
+			</td>
+			<td class="row2" align="center"><p class="topicdetails">6</p></td>
+			<td class="row2" align="center"><p class="topicdetails">369</p></td>
+			<td class="row2" align="center" nowrap="nowrap">
+				
+					<p class="topicdetails">Wednesday, 15 Apr 2009, 17:03</p>
+					<p class="topicdetails"><a href="./memberlist.php?mode=viewprofile&amp;u=11311" style="color: #ACBFAC;" class="username-coloured">VORTEX</a>
+						<a href="./viewtopic.php?f=11&amp;p=594287#p594287"><img src="./styles/rinDark/imageset/icon_topic_latest.gif" width="18" height="9" alt="View the latest post" title="View the latest post" /></a>
+					</p>
+				
+			</td>
+		</tr>
+	
+    </tbody>
+		<tr>
+			<td class="cat" colspan="2"><h4><a href="./viewforum.php?f=27">English Forums</a></h4></td>
+			<td class="catdiv" colspan="3" align="right"><input type="button" class="ccclose" value=" " onclick="flipf(this,'27');">&nbsp;</td>
+		</tr>
+		<tbody id="flist27" >
+	
+		<tr>
+			<td class="row1" width="50" align="center"><img src="./styles/rinDark/imageset/forum_read.png" width="46" height="40" alt="No unread posts" title="No unread posts" /></td>
+			<td class="row1" width="100%">
+				
+				<a class="forumlink" href="./viewforum.php?f=10">Main Forum</a>
+				<p class="forumdesc">Discussions and support.</p>
+				
+					<p class="forumdesc"><strong>Subforums: </strong> <a href="./viewforum.php?f=29" class="subforum read" title="No unread posts">Releases</a>, <a href="./viewforum.php?f=32" class="subforum read" title="No unread posts">Standalones</a>, <a href="./viewforum.php?f=38" class="subforum read" title="No unread posts">Other Gaming Platforms</a></p>
+				
+			</td>
+			<td class="row2" align="center"><p class="topicdetails">64676</p></td>
+			<td class="row2" align="center"><p class="topicdetails">2403624</p></td>
+			<td class="row2" align="center" nowrap="nowrap">
+				
+					<p class="topicdetails">4 minutes ago</p>
+					<p class="topicdetails"><a href="./memberlist.php?mode=viewprofile&amp;u=436632">demde</a>
+						<a href="./viewtopic.php?f=29&amp;p=3643167#p3643167"><img src="./styles/rinDark/imageset/icon_topic_latest.gif" width="18" height="9" alt="View the latest post" title="View the latest post" /></a>
+					</p>
+				
+			</td>
+		</tr>
+	
+		<tr>
+			<td class="row1" width="50" align="center"><img src="./styles/rinDark/imageset/forum_read.png" width="46" height="40" alt="No unread posts" title="No unread posts" /></td>
+			<td class="row1" width="100%">
+				
+				<a class="forumlink" href="./viewforum.php?f=14">Off Topic</a>
+				<p class="forumdesc">Discussions and chatter that do not fit into other subforums.</p>
+				
+			</td>
+			<td class="row2" align="center"><p class="topicdetails">10922</p></td>
+			<td class="row2" align="center"><p class="topicdetails">176083</p></td>
+			<td class="row2" align="center" nowrap="nowrap">
+				
+					<p class="topicdetails">Today, 03:41</p>
+					<p class="topicdetails"><a href="./memberlist.php?mode=viewprofile&amp;u=3831320">z12345666</a>
+						<a href="./viewtopic.php?f=14&amp;p=3643144#p3643144"><img src="./styles/rinDark/imageset/icon_topic_latest.gif" width="18" height="9" alt="View the latest post" title="View the latest post" /></a>
+					</p>
+				
+			</td>
+		</tr>
+	
+		<tr>
+			<td class="row1" width="50" align="center"><img src="./styles/rinDark/imageset/forum_read.png" width="46" height="40" alt="No unread posts" title="No unread posts" /></td>
+			<td class="row1" width="100%">
+				
+				<a class="forumlink" href="./viewforum.php?f=20">Developer Forum</a>
+				<p class="forumdesc">Coders and crackers only - work in progress!</p>
+				
+			</td>
+			<td class="row2" align="center"><p class="topicdetails">1356</p></td>
+			<td class="row2" align="center"><p class="topicdetails">15184</p></td>
+			<td class="row2" align="center" nowrap="nowrap">
+				
+					<p class="topicdetails">Yesterday, 08:03</p>
+					<p class="topicdetails"><a href="./memberlist.php?mode=viewprofile&amp;u=1600421">kamil9650</a>
+						<a href="./viewtopic.php?f=20&amp;p=3642641#p3642641"><img src="./styles/rinDark/imageset/icon_topic_latest.gif" width="18" height="9" alt="View the latest post" title="View the latest post" /></a>
+					</p>
+				
+			</td>
+		</tr>
+	
+		<tr>
+			<td class="row1" width="50" align="center"><img src="./styles/rinDark/imageset/forum_read.png" width="46" height="40" alt="No unread posts" title="No unread posts" /></td>
+			<td class="row1" width="100%">
+				
+				<a class="forumlink" href="./viewforum.php?f=22">Steam Content Sharing</a>
+				<p class="forumdesc">Unmodified and verified game files, directly from Steam.</p>
+				
+			</td>
+			<td class="row2" align="center"><p class="topicdetails">13871</p></td>
+			<td class="row2" align="center"><p class="topicdetails">35089</p></td>
+			<td class="row2" align="center" nowrap="nowrap">
+				
+					<p class="topicdetails">Yesterday, 10:37</p>
+					<p class="topicdetails"><a href="./memberlist.php?mode=viewprofile&amp;u=328528" style="color: #5A4BBC;" class="username-coloured">SCS God</a>
+						<a href="./viewtopic.php?f=22&amp;p=3642686#p3642686"><img src="./styles/rinDark/imageset/icon_topic_latest.gif" width="18" height="9" alt="View the latest post" title="View the latest post" /></a>
+					</p>
+				
+			</td>
+		</tr>
+	
+		<tr>
+			<td class="row1" width="50" align="center"><img src="./styles/rinDark/imageset/forum_read.png" width="46" height="40" alt="No unread posts" title="No unread posts" /></td>
+			<td class="row1" width="100%">
+				
+				<a class="forumlink" href="./viewforum.php?f=19">Foreign Languages Forum</a>
+				<p class="forumdesc">Discussions and support in foreign languages.</p>
+				
+			</td>
+			<td class="row2" align="center"><p class="topicdetails">51</p></td>
+			<td class="row2" align="center"><p class="topicdetails">7436</p></td>
+			<td class="row2" align="center" nowrap="nowrap">
+				
+					<p class="topicdetails">Yesterday, 14:04</p>
+					<p class="topicdetails"><a href="./memberlist.php?mode=viewprofile&amp;u=500027">_minibouc</a>
+						<a href="./viewtopic.php?f=19&amp;p=3642789#p3642789"><img src="./styles/rinDark/imageset/icon_topic_latest.gif" width="18" height="9" alt="View the latest post" title="View the latest post" /></a>
+					</p>
+				
+			</td>
+		</tr>
+	
+		<tr>
+			<td class="row1" width="50" align="center"><img src="./styles/rinDark/imageset/forum_read_locked.png" width="46" height="40" alt="Forum locked" title="Forum locked" /></td>
+			<td class="row1" width="100%">
+				
+				<a class="forumlink" href="./viewforum.php?f=15">Archive</a>
+				<p class="forumdesc">Old topics which are not needed anymore.</p>
+				
+					<p class="forumdesc"><strong>Subforum: </strong> <a href="./viewforum.php?f=31" class="subforum read" title="No unread posts">Ancient Threads</a></p>
+				
+			</td>
+			<td class="row2" align="center"><p class="topicdetails">17289</p></td>
+			<td class="row2" align="center"><p class="topicdetails">397793</p></td>
+			<td class="row2" align="center" nowrap="nowrap">
+				
+					<p class="topicdetails">Friday, 24 Jul 2026, 17:16</p>
+					<p class="topicdetails"><a href="./memberlist.php?mode=viewprofile&amp;u=916835" style="color: #00BF00;" class="username-coloured">Valentine</a>
+						<a href="./viewtopic.php?f=15&amp;p=3556384#p3556384"><img src="./styles/rinDark/imageset/icon_topic_latest.gif" width="18" height="9" alt="View the latest post" title="View the latest post" /></a>
+					</p>
+				
+			</td>
+		</tr>
+	
+		<tr>
+			<td class="row1" width="50" align="center"><img src="./styles/rinDark/imageset/forum_read_locked.png" width="46" height="40" alt="Forum locked" title="Forum locked" /></td>
+			<td class="row1" width="100%">
+				
+				<a class="forumlink" href="./viewforum.php?f=24">Junk</a>
+				<p class="forumdesc">Useless and obsolete threads.</p>
+				
+			</td>
+			<td class="row2" align="center"><p class="topicdetails">105</p></td>
+			<td class="row2" align="center"><p class="topicdetails">391</p></td>
+			<td class="row2" align="center" nowrap="nowrap">
+				
+					<p class="topicdetails">Friday, 11 Dec 2026, 09:58</p>
+					<p class="topicdetails"><a href="./memberlist.php?mode=viewprofile&amp;u=3910727">RAWexe</a>
+						<a href="./viewtopic.php?f=24&amp;p=3642067#p3642067"><img src="./styles/rinDark/imageset/icon_topic_latest.gif" width="18" height="9" alt="View the latest post" title="View the latest post" /></a>
+					</p>
+				
+			</td>
+		</tr>
+	
+</tbody>
+</table>
+
+<span class="gensmall"><a href="./ucp.php?mode=delete_cookies">Delete all board cookies</a> | <a href="./memberlist.php?mode=leaders">The team</a></span><br />
+
+<br clear="all" />
+
+<table class="tablebg" width="100%" cellspacing="1" cellpadding="0" style="margin-top: 5px;">
+	<tr>
+		<td class="row5">
+			<p class="breadcrumbs"><a class="breadcrumbs" href="./index.php">Board index</a></p>
+			
+        <div id="search-box">
+            <form action="./search.php" method="post" id="search">
+                <input name="keywords" id="keywords" type="text" maxlength="128" title="Search for keywords" class="inputbox search" value="Search…" onclick="if(this.value=='Search…')this.value='';" onblur="if(this.value=='')this.value='Search…';" />
+                <input class="button1" value="Search" type="submit" /><br />
+				<input type="hidden" name="sr" value="topics" />
+				<input type="hidden" value="titleonly" name="sf" />
+            </form>
+        </div>
+
+
+		</td>
+	</tr>
+	</table>
+<br clear="all" />
+
+
+	<br clear="all" />
+
+	<table class="tablebg" width="100%" cellspacing="1">
+	<tr>
+		<td class="cat" colspan="2"><h4>Who is online</h4></td>
+	</tr>
+	<tr>
+	
+		<td class="row1" rowspan="6" align="center" valign="middle"><img src="./styles/rinDark/theme/images/whosonline.gif" alt="Who is online" /></td>
+	
+		<td class="row1" width="100%"><span class="genmed notranslate">In total there are <strong>380</strong> users online :: 193 registered, 18 hidden and 169 guests (based on users active over the past 5 minutes)<br />Most users ever online was <strong>5180</strong> on Thursday, 10 Dec 2020, 01:31<br /><br />Registered users: <a href="./memberlist.php?mode=viewprofile&amp;u=3941656">123asdq56ty</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=2426225">actor.ltx</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=2663171">alvahn</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=2984043">andreandrede</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=3646405">Andrew Alexander khairel</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=426633">anon159aei</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=3230273">anon909</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=943768">Appnetica</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=719436">arusu123</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=2434879">ashywashy</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=1849779">askahjksdlfgh</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=3728647">attemptn</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=1269624">az02564</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=995707">b.rizzle</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=2219637">b4b3prince</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=3425684">BBABC257</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=3797880">Beardedwarrior</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=2204481">beepman3</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=910241">Ben17</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=3038818">bgleaks</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=2008636">BigKlaus</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=3625237">Bizmarkie76</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=1036918">BloodyFace</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=1673785">blue77100</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=3551719">boris19781</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=1261682">briganto</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=3948102">bumbo213214</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=3834965">C0SMiCRaYSz</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=626430">Cabara</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=3091257">caiocahh00</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=3626974">cernobroke86</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=1861631">chris95th</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=2437943">coro54</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=485531">cp49100</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=580929">crosenbauer2112</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=3326895">DarKnight_594</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=3504442">DasayLeFreak</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=1775990">dashw</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=1031857">dbdevin</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=2473618">Dean dangerous</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=436632">demde</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=562664">dennisberg</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=2158013">dexter98s</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=3410413">dibrosbk</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=975682">dornqhdlrnddp2006974697469746</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=516480">dos1881</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=660087">Dreamer1971</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=2650321">dreamscave</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=3458199">DЯ8D</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=635006">eagle79</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=3047640">eer3345</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=1578329">ElpamaZ21</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=3326506">EqRus</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=1596294">eyedea</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=2108484">FallenXiN</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=1107370">Fatlip</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=1178367">FilthyRaccoon69</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=3319736">FLYFRG1</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=2176463">Forenzi</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=3283418">g4r7pxy</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=717315">gohome1237</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=2296801">Grass_Prophet</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=3951760">greenlit</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=1865273">Guaiguai</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=2972397">hatsunemiku2007</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=3949914">Have</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=3732837">helmerofyo</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=3939087">henryjacobson</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=1678596">hitman1230987</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=3049266">I3lacky</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=1489294">ibfrhn</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=3243932">Ibn Adel</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=2657638">ichigothewolf</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=3935580">Influxedd</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=3407142">irateg</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=3743424">ItzRellz</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=553797">ivailogeimara</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=3440233">jasp110</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=3912177">Jeff1234567</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=1289739">jelly time</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=3890805">Joacoik</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=803398">jonaaa</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=3228119">jonastheman</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=1510631">jordanchew98</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=3677362">katomine</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=2010314">kbgo</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=3806795">Ket</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=3691123">kitahara.xnshnws</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=1276388">Kiyonce</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=1026824">Kopasus</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=2846717">kou0128kk</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=639051">lanternjoe</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=2229080">lecheflan01</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=3958585">LeMaxime</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=1380001">lksnn</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=3064703">loliwibu</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=1939952">Loocheena</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=3961961">Lotorvela</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=3500942">Lyserjik</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=1636206">Lyulyu</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=1830909">majirotarou</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=1613836">MezixMC</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=787348">Mezooooo</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=3962943">mezz0ker</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=897600">mirko8054</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=1145133">Mishasama</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=2010558">mrnight78</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=3418257">Mythpat2024</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=3093396">N0nam21</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=2370193">natael_v</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=2008130">NathairSnake</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=3942103">Natsue</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=2401378">Nerosvart</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=3341611">nigav35393</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=1293662">NightSheep15</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=909543">Nomam</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=2283773">nonosn</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=2616142">Nyadragone</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=627858">ogro227</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=1564130">ohmy12300</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=3639902">OmarX551</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=1305255">onidalas_7</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=2583621">panicrew</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=2053812">paradoxpuppet</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=3475122">PaulRockzz123</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=741862">phosphor</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=3856257">Pokhanpat</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=3782472">Poopinm</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=1695707">PPGX</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=1099566">Project39</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=698005">pukile70</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=942399">punzme</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=3962945">qazwsxwedcrfv</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=809806">qelp</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=3254628">qwertisxe</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=990182">R54KcAuzMKUe</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=3421913">ram u</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=3888336">Rana Huzaefa Ishtiaq</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=2075265">RAWAgent1</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=3962941">redfox21090</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=890604">reesaissa</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=1958278">Resist_Rise</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=847769">RidgeLuis</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=1096672">rintemp</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=3413582">Rkrck</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=1542768">RodWarrior</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=2134261">RollingSkull</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=3171651">ruri233</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=710995">Saccaroze</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=1189394">SaKage</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=581534">Shepard666</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=1144815">Shirow</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=1756445">slander</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=2233720">soapp</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=2672777">someoneidontknow1</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=3954998">Spike26000</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=3962928">Spookifieddd</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=1929422">SSaad</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=3591751">SSW1418</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=2610408">staravia</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=3261087">StirFryWonton</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=3941769">surprised_cat</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=1498956">swara_1st</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=1105879">tahzib1451</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=721217">tatuya</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=3551064">Teto0401</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=3193464">thatsso22o</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=909968">the-one-above-all</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=1463455">thekinght</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=2579295">TheWanderingNPC</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=3957403">thunderchaser</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=2015309">Tinywakk</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=3704218">tmpablo1</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=1066590">tsk000</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=3123374">tuna1999z</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=659712">Umag</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=2486096">Upsldes</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=3889383">vaultkeeper_54</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=1331164">vi7ual</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=768514">VKDH</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=586435">Volcanus</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=3626758">vrxtnsh</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=3766854">whitefox104</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=1049731">Xaaci</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=683503">xkaz</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=1707792">xNoah</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=1101981">Ydh652</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=2985136">Youdknseuik</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=2035047">Zage</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=2055115">zealbean</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=3962761">Zeferrr</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=1523961">Zeroth88</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=1978018">|l|l|l|l|l|l|</a></span></td>
+
+	</tr>
+	
+		<tr>
+			<td class="row1"><b class="gensmall">Legend :: <a style="color:#BF0000" href="./memberlist.php?mode=group&amp;g=344338">Administrators</a>, <a style="color:#00BFBF" href="./memberlist.php?mode=group&amp;g=344340">Developers</a>, <a style="color:#00BF00" href="./memberlist.php?mode=group&amp;g=344337">Global moderators</a>, <a style="color:#5FBF5F" href="./memberlist.php?mode=group&amp;g=344345">Junior moderators</a>, <a style="color:#ACBFAC" href="./memberlist.php?mode=group&amp;g=344348">Retired staff</a>, <a style="color:#5A4BBC" href="./memberlist.php?mode=group&amp;g=340998">Upload Crew</a></b></td>
+		</tr>
+	
+	<tr>
+			<td class="row1" height="30px"><p class="gensmall"><b>Statistics :: </b>Total posts <strong>3151597</strong> | Total topics <strong>114902</strong> | Total members <strong>2741168</strong> | Our newest member <strong><a href="./memberlist.php?mode=viewprofile&amp;u=3962948">m0nda1str123</a></strong></p></td>
+	</tr>
+	
+	<tr>
+			<td class="row1" height="30px"><p class="gensmall"><b>Activity over the last 24 hours :: </b>New Posts <strong>606</strong> | New Topics <strong>23</strong> | New users <strong>997</strong></p></td>
+	</tr>
+	
+</table>
+
+	<br clear="all" />
+
+	<form method="post" action="./ucp.php?mode=login">
+	
+	<table class="tablebg" width="100%" cellspacing="1">
+	<tr>
+		<td class="cat"><h4><a href="./ucp.php?mode=login">Login</a></h4></td>
+	</tr>
+	<tr>
+		<td class="row1" align="center"><span class="genmed">Username:</span> <input class="post" type="text" name="username" size="10" />&nbsp; <span class="genmed">Password:</span> <input class="post" type="password" name="password" size="10" />&nbsp;  <span class="gensmall">Log me on automatically each visit</span> <input type="checkbox" class="radio" name="autologin" />&nbsp; <input type="submit" class="btnmain" name="login" value="Login" /></td>
+	</tr>
+	</table>
+	<input type="hidden" name="redirect" value="./index.php?" />
+
+	
+	</form>
+
+
+<br clear="all" />
+
+<table class="legend">
+<tr>
+	<td width="20" align="center"><img src="./styles/rinDark/imageset/forum_unread.png" width="46" height="40" alt="Unread posts" title="Unread posts" /></td>
+	<td><span class="gensmall">Unread posts</span></td>
+	<td>&nbsp;&nbsp;</td>
+	<td width="20" align="center"><img src="./styles/rinDark/imageset/forum_read.png" width="46" height="40" alt="No unread posts" title="No unread posts" /></td>
+	<td><span class="gensmall">No unread posts</span></td>
+	<td>&nbsp;&nbsp;</td>
+	<td width="20" align="center"><img src="./styles/rinDark/imageset/forum_read_locked.png" width="46" height="40" alt="No unread posts [ Locked ]" title="No unread posts [ Locked ]" /></td>
+	<td><span class="gensmall">Forum locked</span></td>
+</tr>
+</table>
+
+
+</div>
+
+<div id="wrapfooter">
+    <br><br><br>
+	
+	<span class="copyright">Powered by <a href="https://www.phpbb.com/">phpBB</a>&reg; Forum Software &copy; phpBB Group
+	</span>
+	<br><br>
+</div>
+	
+		</td>
+	</tr>
+	<br>
+</table>
+	<br>
+</body>
+</html>

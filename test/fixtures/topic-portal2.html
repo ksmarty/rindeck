@@ -1,0 +1,1695 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" dir="ltr" lang="en-gb" xml:lang="en-gb">
+<head>
+
+<meta http-equiv="content-type" content="text/html; charset=UTF-8" />
+<meta http-equiv="content-language" content="en-gb" />
+<meta http-equiv="content-style-type" content="text/css" />
+<meta http-equiv="imagetoolbar" content="no" />
+<meta name="resource-type" content="document" />
+<meta name="distribution" content="global" />
+<meta name="keywords" content="" />
+<meta name="description" content="Cracking Steam and coding Steam related tools and emulators since 2003. Get all Steam games you want and play them the way you want to - for free!" />
+<meta name="robots" content="noindex,nofollow" />
+
+<title>CS RIN - Steam Underground &bull; View topic - Portal 2</title>
+
+<link rel="alternate" type="application/atom+xml" title="Feed - CS RIN - Steam Underground" href="https://cs.rin.ru/forum/feed.php" /><link rel="alternate" type="application/atom+xml" title="Feed - All forums" href="https://cs.rin.ru/forum/feed.php?mode=forums" /><link rel="alternate" type="application/atom+xml" title="Feed - New Topics" href="https://cs.rin.ru/forum/feed.php?mode=topics" /><link rel="alternate" type="application/atom+xml" title="Feed - Active Topics" href="https://cs.rin.ru/forum/feed.php?mode=topics_active" /><link rel="alternate" type="application/atom+xml" title="Feed - Forum - Main Forum" href="https://cs.rin.ru/forum/feed.php?f=10" /><link rel="alternate" type="application/atom+xml" title="Feed - Topic - Portal 2" href="https://cs.rin.ru/forum/feed.php?f=10&amp;t=59237" />
+
+<link rel="stylesheet" href="./styles/rinDark/theme/stylesheet.css" type="text/css" />
+<!-- <script type="text/javascript" src="./mobiquo/tapatalkdetect.js"></script> -->
+<script type="text/javascript" src="./styles/subsilver2/template/forum_fn.js"></script>
+<!-- <script type="text/javascript" src="//yandex.st/share/share.js" charset="utf-8"></script>-->
+<script type="text/javascript">
+// <![CDATA[
+
+
+function popup(url, width, height, name)
+{
+	if (!name)
+	{
+		name = '_popup';
+	}
+
+	window.open(url.replace(/&amp;/g, '&'), name, 'height=' + height + ',resizable=yes,scrollbars=yes,width=' + width);
+	return false;
+}
+
+function jumpto()
+{
+	var page = prompt('Enter the page number you wish to go to:', '1');
+	var per_page = '15';
+	var base_url = './viewtopic.php?f=10&amp;t=59237';
+
+	if (page !== null && !isNaN(page) && page == Math.floor(page) && page > 0)
+	{
+		if (base_url.indexOf('?') == -1)
+		{
+			document.location.href = base_url + '?start=' + ((page - 1) * per_page);
+		}
+		else
+		{
+			document.location.href = base_url.replace(/&amp;/g, '&') + '&start=' + ((page - 1) * per_page);
+		}
+	}
+}
+
+/**
+* Find a member
+*/
+function find_username(url)
+{
+	popup(url, 760, 570, '_usersearch');
+	return false;
+}
+
+/**
+* Mark/unmark checklist
+* id = ID of parent container, name = name prefix, state = state [true/false]
+*/
+function marklist(id, name, state)
+{
+	var parent = document.getElementById(id);
+	if (!parent)
+	{
+		eval('parent = document.' + id);
+	}
+
+	if (!parent)
+	{
+		return;
+	}
+
+	var rb = parent.getElementsByTagName('input');
+	
+	for (var r = 0; r < rb.length; r++)
+	{
+		if (rb[r].name.substr(0, name.length) == name)
+		{
+			rb[r].checked = state;
+		}
+	}
+}
+
+
+
+// ]]>
+
+// RIN donation overlay
+//subsilver2
+window.onload = onloadFunction;
+//proSilver
+if (!(typeof onload_functions === 'undefined')) {
+	onload_functions.push('onloadFunction();');
+} 
+
+function overlayconfirm() {
+  document.getElementById("overlay").style.display = "none";
+  document.cookie = "csrin_overlay=0; path=/forum; max-age=31536000";
+}
+
+function onloadFunction()
+{
+    // RIN donation overlay
+    // if cookie NOT set, display
+    var decodedCookie = decodeURIComponent(document.cookie);
+    if (decodedCookie.search("csrin_overlay=0") === -1)
+    {
+        //document.getElementById("overlay").style.display = "block";
+    }
+}
+
+// RIN: load page in the background
+function loadAsync(page, returnTarget, returnText, returnClass) {
+    var xhttp = new XMLHttpRequest();
+    xhttp.onload = () => {
+        if (xhttp.readyState === XMLHttpRequest.DONE) {
+            if (xhttp.status === 200) {
+                console.log("yay");
+                var successText = document.createElement("span");
+                successText.innerHTML = returnText;
+                successText.className = returnClass;
+                returnTarget.replaceWith(successText);
+            } else {
+                console.error(xhttp.statusText);
+            }
+        }
+    };
+    xhttp.open("GET", page, true);
+    xhttp.send();
+}
+
+// RIN image resizer
+function resizeimg(img)
+{
+    if (img.style.maxHeight == 'none')
+        img.style.maxHeight = '250px';
+    else
+        img.style.maxHeight = 'none';
+}
+</script>
+
+<!-- Malicious filehosts -->
+<script type="text/javascript">
+function reveal_unsafe(e) {
+  e.style.display = "none";
+  e.parentElement.getElementsByClassName('link_unsafe')[0].style.display = "inline";
+}
+</script>
+<style></style>
+<style>
+.link_unsafe_overlay {
+  --warning-color: red;
+  border-style:dashed;
+  border-color: var(--warning-color);
+  border-width: thin;
+  width: fit-content;
+  display: inline-block;
+  color: var(--warning-color);
+}
+
+.link_unsafe_overlay2 {
+  --warning-color: orange;
+  border-style:dashed;
+  border-color: var(--warning-color);
+  border-width: thin;
+  width: fit-content;
+  display: inline-block;
+  color: var(--warning-color);
+}
+
+.link_unsafe_reveal {
+  cursor: pointer;
+  color: #AAAAAA;
+}
+
+.link_unsafe {
+  display: none;
+}
+
+.link_unsafe_note {
+  font-size: 0.8em;
+  vertical-align: super;
+  position: relative;
+}
+
+.tooltip {
+  border-bottom: 1px dotted green;
+  color: green;
+  cursor: pointer;
+}
+
+.tooltiptext {
+  visibility: hidden;
+  font-size: 1.3em;
+  width: 22em;
+  color: var(--warning-color);
+  background-color: black;
+  text-align: center;
+  padding: 0.5em 0.5em;
+  border-radius: 6px;
+  position: absolute;
+  cursor: default;
+  z-index: 1;
+  top: 100%;
+  left: -13em;
+}
+
+.tooltip:hover .tooltiptext {
+  visibility: visible;
+}
+</style>
+
+<!-- Donation overlay --><!-- duplicated here because of caching issues -->
+<style>
+#overlay {
+  position: fixed;
+  width: 40%;
+  height: 40%;
+  top: 50%;
+  left: 50%;
+  margin-right: -50%; 
+  right: 0;
+  bottom: 0;
+  min-width: 300px;
+  min-height: 300px;
+  background-color: rgba(0,0,0,0.9);
+  z-index: 2;
+  transform: translate(-50%, -50%);
+  border: 1px solid #777777;
+  display: none;
+}
+
+#overlaytext {
+  position: absolute;
+  top: 10%;
+  left: 10%;
+  font-size: 1.2em;
+  color: white;
+  transform: translate(-5%,-5%);
+  -ms-transform: translate(-5%,-5%);
+}
+
+#overlayconfirmbtn {
+  position: absolute;
+  left: 50%;
+  transform: translate(-50%, -50%); 
+  bottom: 0px;
+  font-size: 1.2em;
+  padding: 1px 5px;
+}
+</style>
+<!-- RIN: image resize and page stretch fix -->
+<style>
+.postbody img,
+.postbody ~ table img {
+  max-width: 95%;
+  max-height: 250px;
+}
+</style>
+
+</head>
+<body class="ltr">
+
+<!-- Donation overlay -->
+<div id="overlay">
+  <div id="overlaytext">
+  <p align="center">We need your help!</p>
+  <br /><br />
+  <p>For 17 years, this forum has served us as a platform for sharing games with each other, graciously hosted by the owner of RIN for all this time. Sadly, he can no longer afford our server.</p>
+  <br /><br />
+  <p>To keep this forum alive, we need your help with covering the hosting expenses.</p>
+  <br /><br />
+  <p>For more information, click <a href="../donate" target="_blank" onclick="overlayconfirm()">here</a>.</p>
+  
+  </div>
+  <a id="overlayconfirmbtn" onclick="overlayconfirm()" href="javascript:overlayconfirm();">Close</a>
+</div>
+
+<table align="center" width="100%" class="bodyline">
+	<tr>
+		<td>
+<a name="top"></a>		
+<div id="wrapheader">
+
+	<div id="logodesc">
+		<table width="100%" cellspacing="0">
+		<tr>
+			<td><a href="./index.php"><img src="./styles/rinDark/imageset/site_logo-2.png" alt="Logo" title="Logo" /></a></td>
+			<td width="100%" align="center"><h1>CS RIN - Steam Underground</h1><span class="gen">cs.rin.ru | csrin.org | The password is usually one of these.</span></td>
+		</tr>
+		</table>
+	</div>
+
+	<div id="menubar">
+		<table width="100%" cellspacing="0">
+		<tr>
+			<td class="genmed">
+				<a href="../rules"><img src="./styles/rinDark/theme/images/icon_mini_rules.gif" width="14" height="14" alt="*" /> Forum rules</a>
+                &nbsp;:: &nbsp;<a href="../donate"><img src="./styles/rinDark/theme/images/icon_donate.gif" width="14" height="14" alt="*" /> Donate</a>
+			</td>
+			<td class="genmed" align="right">
+                <a href="chat.php"><img src="./styles/rinDark/theme/images/icon_mini_irc.gif" width="14" height="14" alt="*" /> Chat</a>
+				&nbsp;:: &nbsp;<a href="./viewtopic.php?f=43&amp;t=98158"><img src="./styles/rinDark/theme/images/icon_mini_faq.gif" width="12" height="13" alt="*" /> FAQ</a><!--<sup style="color:#FF0000;"> new!</sup>-->
+				&nbsp;:: &nbsp;<a href="./memberlist.php"><img src="./styles/rinDark/theme/images/icon_mini_members.gif" width="12" height="13" alt="*" /> Members</a>
+			</td>
+		</tr>
+		</table>
+		<br>
+		<table width="100%" cellspacing="0">
+		<tr>
+			<td class="genmed">
+				 <a href="./ucp.php"><img src="./styles/rinDark/theme/images/icon_mini_profile.gif" width="12" height="13" alt="*" /> User Control Panel</a> &nbsp;:: &nbsp;<a href="./ucp.php?i=pm&amp;folder=inbox"><img src="./styles/rinDark/theme/images/icon_mini_message.gif" width="12" height="13" alt="*" /> <strong>0</strong> new messages</a>
+			</td>
+			<td class="genmed" align="right">
+				<a href="./search.php"><img src="./styles/rinDark/theme/images/icon_mini_search.gif" width="12" height="13" alt="*" /> Search</a>
+                        &nbsp;:: &nbsp;<a href="./ucp.php?mode=logout&amp;sid=9ca4b7ca13538c3e827a92731317cd69"><img src="./styles/rinDark/theme/images/icon_mini_login.gif" width="12" height="13" alt="*" /> Logout [ ksmarty ]</a>
+				
+			</td>
+		</tr>
+		</table>
+		
+		<table width="100%" cellspacing="0">
+		<tr>
+			<td class="genmed">
+				
+			</td>
+		</tr>
+		</table>
+	</div>
+
+	<div id="datebar">
+		<table width="100%" cellspacing="0">
+			<td class="gensmall">Last visit was: Tuesday, 20 Oct 2026, 21:10</td>
+            
+			<td class="gensmall" align="right">It is currently Sunday, 13 Dec 2026, 00:32<br /></td>
+		</tr>
+		</table>
+	</div>
+
+	<div>
+		<table width="100%" cellspacing="0">
+		<br>
+		<tr>
+			<td class="genmed" align="right"></td>
+		</tr>
+		</table>
+</div>
+</div>
+
+<div id="wrapcentre">
+
+	
+	<p class="searchbar">
+		<span style="float: left;"><a href="./search.php?search_id=unanswered">View unanswered posts</a> | <a href="./search.php?search_id=active_topics">View active topics</a></span>
+		
+		<span style="float: right;"><a href="./search.php?search_id=unreadposts">View unread posts</a> | <a href="./search.php?search_id=newposts">View new posts</a> | <a href="./search.php?search_id=egosearch">View your posts</a></span>
+		
+	</p>
+	
+
+	<br style="clear: both;" />
+
+	<table class="tablebg" width="100%" cellspacing="1" cellpadding="0" style="margin-top: 5px;">
+	<tr>
+		<td class="row5">
+			<p class="breadcrumbs"><a class="breadcrumbs" href="./index.php">Board index</a> &#187; <a class="breadcrumbs" href="./viewforum.php?f=27">English Forums</a> &#187; <a class="breadcrumbs" href="./viewforum.php?f=10">Main Forum</a></p>
+			
+		<div id="search-box">
+			<form method="post" id="topic-search" action="./search.php">
+				<input class="inputbox search tiny"  type="text" name="keywords" id="search_keywords" size="22" value="Search this topic…" onclick="if(this.value=='Search this topic…')this.value='';" onblur="if(this.value=='')this.value='Search this topic…';" />
+				<input class="button1" type="submit" value="Search" />
+				<input type="hidden" value="59237" name="t" />
+				<input type="hidden" value="msgonly" name="sf" />
+				<input type="hidden" name="terms" value="any" />
+			</form>
+		</div>
+
+
+		</td>
+	</tr>
+	</table>
+
+	<br />
+
+<div id="pageheader">
+	<h2><a class="titles" href="./viewtopic.php?f=10&amp;t=59237"><span style="color:#258CBC;">[</span><span style="color:#258CBC;font-size: 0.9em;">Info</span><span style="color:#258CBC;">]</span> Portal 2</a></h2>
+	<br>
+
+	<p class="gensmall"><b><a href="#" onclick="jumpto(); return false;" title="Click to jump to page…">Go to page</a> <strong>1</strong><span class="page-sep">, </span><a href="./viewtopic.php?f=10&amp;t=59237&amp;start=15">2</a><span class="page-sep">, </span><a href="./viewtopic.php?f=10&amp;t=59237&amp;start=30">3</a><span class="page-sep">, </span><a href="./viewtopic.php?f=10&amp;t=59237&amp;start=45">4</a><span class="page-sep">, </span><a href="./viewtopic.php?f=10&amp;t=59237&amp;start=60">5</a><span class="page-dots"> ... </span><a href="./viewtopic.php?f=10&amp;t=59237&amp;start=2400">161</a> &nbsp;<a href="./viewtopic.php?f=10&amp;t=59237&amp;start=15">Next</a></b></p>
+
+</div>
+
+<br clear="all" /><br />
+
+<div id="pagecontent">
+
+	<table width="100%" cellspacing="1">
+	<tr>
+		<td align="left" valign="middle" nowrap="nowrap">
+		<!--<a href="./posting.php?mode=post&amp;f=10"><img src="./styles/rinDark/imageset/en/button_topic_new.gif" alt="Post new topic" title="Post new topic" /></a>&nbsp;--><a href="./posting.php?mode=reply&amp;f=10&amp;t=59237"><img src="./styles/rinDark/imageset/en/button_topic_reply.gif" alt="Reply to topic" title="Reply to topic" /></a>
+		</td>
+		
+			<td class="nav" valign="middle" nowrap="nowrap">&nbsp;Page <strong>1</strong> of <strong>161</strong><br /></td>
+			<td class="gensmall" nowrap="nowrap">&nbsp;[ 2410 posts ]&nbsp;</td>
+			<td class="gensmall" width="100%" align="right" nowrap="nowrap"></td>
+		
+	</tr>
+	</table>
+
+	<table class="tablebg" width="100%" cellspacing="1">
+	<tr>
+		<td class="cat">
+			<table width="100%" cellspacing="0">
+			<tr>
+				<td class="nav" nowrap="nowrap">&nbsp;
+				<a href="./viewtopic.php?uid=956283&amp;f=10&amp;t=59237&amp;watch=topic&amp;start=0&amp;hash=fb387240" title="Subscribe topic">Subscribe topic</a> | <a href="./viewtopic.php?f=10&amp;t=59237&amp;bookmark=1&amp;hash=fb387240" title="Bookmark topic">Bookmark topic</a> | <a href="./viewtopic.php?f=10&amp;t=59237&amp;view=print" title="Print view">Print view</a> | <a href="./memberlist.php?mode=email&amp;t=59237" title="E-mail friend">E-mail friend</a>
+				</td>
+				<td class="nav" align="right" nowrap="nowrap"><a href="./viewtopic.php?f=10&amp;t=59237&amp;view=previous">Previous topic</a> | <a href="./viewtopic.php?f=10&amp;t=59237&amp;view=unread#unread">First unread post</a> | <a href="./viewtopic.php?f=10&amp;t=59237&amp;view=next">Next topic</a>&nbsp;</td>
+			</tr>
+			</table>
+		</td>
+	</tr>
+
+	</table>
+
+
+	<table class="tablebg" width="100%" cellspacing="1">
+	
+		<tr>
+			<th>Author</th>
+			<th>Message</th>
+		</tr>
+	<tr class="row1">
+
+			<td align="center" valign="middle">
+				<a name="p738935"></a>
+				<b class="postauthor">Whatever.</b>
+			</td>
+			<td width="100%" height="25">
+				<table width="100%" cellspacing="0">
+				<tr>
+				
+					<td class="gensmall" width="100%"><div style="float: left;"><br><a href="./viewtopic.php?p=738935#p738935"><img src="./styles/rinDark/imageset/icon_post_target.gif" width="12" height="9" alt="Post" title="Post" /></a>&nbsp;<b>Post subject:</b> Portal 2&nbsp;&nbsp;&nbsp;</div><div style="float: right;"><b>Posted:</b> Wednesday, 13 Apr 2011, 19:52&nbsp;&nbsp;&nbsp;<a href="./posting.php?mode=quote&amp;f=10&amp;p=738935"><img src="./styles/rinDark/imageset/en/icon_post_quote.gif" alt="Reply with quote" title="Reply with quote" /></a> </div></td>
+				</tr>
+				</table>
+			</td>
+		</tr>
+		
+		<tr class="row1">
+
+			<td valign="top" class="profile">
+				<table cellspacing="4" align="center" width="150">
+			
+				<tr>
+					<td class="postdetails">I live here Три раза сломал клаву :)</td>
+				</tr>
+			
+				<tr>
+					<td><img src="./download/file.php?avatar=439862_1544086059.jpg" width="120" height="120" alt="User avatar" /></td>
+				</tr>
+			
+				</table>
+
+				<span class="postdetails">
+				
+					<b>Joined:</b> Saturday, 24 Apr 2010, 17:29<br /><b>Posts:</b> 5672<br /><b>Location:</b> Wherever.
+				</span>
+
+			</td>
+			<td valign="top">
+				<table width="100%" cellspacing="5">
+				<tr>
+					<td>
+					
+
+						<div class="postbody"><img src="https://cdn.akamai.steamstatic.com/steam/apps/620/header.jpg?t=1610490805" alt="Image" onclick="resizeimg(this)" title="Click to resize" /><br /><br /><span style="color: #1eacde"><span style="font-size: 150%; line-height: normal"><span style="font-weight: bold">Portal 2</span></span></span><br /><br /><span style="color: #1eacde"><span style="font-weight: bold">Details</span></span><br /><span style="font-weight: bold">Store Page:</span> <a href="http://store.steampowered.com/app/620" class="postlink" rel="nofollow">http://store.steampowered.com/app/620</a><br /><span style="font-weight: bold">Genre(s):</span> Action, Adventure<br /><span style="font-weight: bold">Developer:</span> Valve<br /><span style="font-weight: bold">Publisher:</span> Valve<br /><span style="font-weight: bold">Release Date:</span> 18 Apr, 2011<br /><span style="font-weight: bold">Language(s):</span> English<span style="font-weight: bold">*</span>, French<span style="font-weight: bold">*</span>, German<span style="font-weight: bold">*</span>, Spanish - Spain<span style="font-weight: bold">*</span>, Czech, Danish, Dutch, Finnish, Hungarian, Italian, Japanese, Korean, Norwegian, Polish, Portuguese, Romanian, Russian<span style="font-weight: bold">*</span>, Simplified Chinese, Swedish, Thai, Traditional Chinese, Turkish<br /><span style="font-weight: bold">*</span>languages with full audio support<br /><span style="font-weight: bold">Operating system(s):</span> <img width=26px height=16px src="https://cdn.akamai.steamstatic.com/store/icons/icon_platform_win.svg" alt="Image" onclick="resizeimg(this)" title="Click to resize" /> <img width=26px height=16px src="https://cdn.akamai.steamstatic.com/store/icons/icon_platform_mac.svg" alt="Image" onclick="resizeimg(this)" title="Click to resize" /> <img width=26px height=16px src="https://cdn.akamai.steamstatic.com/store/icons/icon_platform_steamos.svg?v=2" alt="Image" onclick="resizeimg(this)" title="Click to resize" /> <br /><br /><span style="color: #1eacde"><span style="font-weight: bold">Features</span></span><br /><ul><li><img width=26px height=16px src="https://store.akamai.steamstatic.com/public/images/v6/ico/ico_singlePlayer.png" alt="Image" onclick="resizeimg(this)" title="Click to resize" /> Single-player</li><li><img width=26px height=16px src="https://store.akamai.steamstatic.com/public/images/v6/ico/ico_multiPlayer.png" alt="Image" onclick="resizeimg(this)" title="Click to resize" /> Multi-player</li><li><img width=26px height=16px src="https://store.akamai.steamstatic.com/public/images/v6/ico/ico_coop.png" alt="Image" onclick="resizeimg(this)" title="Click to resize" /> Co-op</li><li><img width=26px height=16px src="https://store.akamai.steamstatic.com/public/images/v6/ico/ico_coop.png" alt="Image" onclick="resizeimg(this)" title="Click to resize" /> Online Co-op</li><li><img width=26px height=16px src="https://cs.rin.ru/forum/images/spacer.gif" alt="Image" onclick="resizeimg(this)" title="Click to resize" /> Shared/Split Screen Co-op</li><li><img width=26px height=16px src="https://store.akamai.steamstatic.com/public/images/v6/ico/ico_coop.png" alt="Image" onclick="resizeimg(this)" title="Click to resize" /> Shared/Split Screen</li><li><img width=26px height=16px src="https://store.akamai.steamstatic.com/public/images/v6/ico/ico_achievements.png" alt="Image" onclick="resizeimg(this)" title="Click to resize" /> Steam Achievements</li><li><img width=26px height=16px src="https://cs.rin.ru/forum/images/spacer.gif" alt="Image" onclick="resizeimg(this)" title="Click to resize" /> Full controller support</li><li><img width=26px height=16px src="https://store.akamai.steamstatic.com/public/images/v6/ico/ico_cards.png" alt="Image" onclick="resizeimg(this)" title="Click to resize" /> Steam Trading Cards</li><li><img width=26px height=16px src="https://store.akamai.steamstatic.com/public/images/v6/ico/ico_cc.png" alt="Image" onclick="resizeimg(this)" title="Click to resize" /> Captions available</li><li><img width=26px height=16px src="https://store.akamai.steamstatic.com/public/images/v6/ico/ico_workshop.png" alt="Image" onclick="resizeimg(this)" title="Click to resize" /> Steam Workshop</li><li><img width=26px height=16px src="https://store.akamai.steamstatic.com/public/images/v6/ico/ico_workshop.png" alt="Image" onclick="resizeimg(this)" title="Click to resize" /> Steam Workshop</li><li><img width=26px height=16px src="https://store.akamai.steamstatic.com/public/images/v6/ico/ico_cloud.png" alt="Image" onclick="resizeimg(this)" title="Click to resize" /> Steam Cloud</li><li><img width=26px height=16px src="https://cs.rin.ru/forum/images/spacer.gif" alt="Image" onclick="resizeimg(this)" title="Click to resize" /> Stats</li><li><img width=26px height=16px src="https://store.akamai.steamstatic.com/public/images/v6/ico/ico_editor.png" alt="Image" onclick="resizeimg(this)" title="Click to resize" /> Includes level editor</li><li><img width=26px height=16px src="https://store.akamai.steamstatic.com/public/images/v6/ico/ico_commentary.png" alt="Image" onclick="resizeimg(this)" title="Click to resize" /> Commentary available</li><li><img width=26px height=16px src="https://cs.rin.ru/forum/images/spacer.gif" alt="Image" onclick="resizeimg(this)" title="Click to resize" /> Remote Play on Phone</li><li><img width=26px height=16px src="https://cs.rin.ru/forum/images/spacer.gif" alt="Image" onclick="resizeimg(this)" title="Click to resize" /> Remote Play on Tablet</li><li><img width=26px height=16px src="https://cs.rin.ru/forum/images/spacer.gif" alt="Image" onclick="resizeimg(this)" title="Click to resize" /> Remote Play on TV</li><li><img width=26px height=16px src="https://cs.rin.ru/forum/images/spacer.gif" alt="Image" onclick="resizeimg(this)" title="Click to resize" /> Remote Play Together</li></ul><br /><span style="color: #1eacde"><span style="font-weight: bold">About The Game</span></span><br />Portal 2 draws from the award-winning formula of innovative gameplay, story, and music that earned the original Portal over 70 industry accolades and created a cult following.<br /><br />The single-player portion of Portal 2 introduces a cast of dynamic new characters, a host of fresh puzzle elements, and a much larger set of devious test chambers. Players will explore never-before-seen areas of the Aperture Science Labs and be reunited with GLaDOS, the occasionally murderous computer companion who guided them through the original game.<br /><br />The game’s two-player cooperative mode features its own entirely separate campaign with a unique story, test chambers, and two new player characters. This new mode forces players to reconsider everything they thought they knew about portals. Success will require them to not just act cooperatively, but to think cooperatively.<br /><br /><span style="font-weight: bold">Product Features</span><br /><ul><li><span style="font-weight: bold">Extensive single player:</span> Featuring next generation gameplay and a wildly-engrossing story.<br /></li><li><span style="font-weight: bold">Complete two-person co-op:</span> Multiplayer game featuring its own dedicated story, characters, and gameplay.<br /></li><li><span style="font-weight: bold">Advanced physics:</span> Allows for the creation of a whole new range of interesting challenges, producing a much larger but not harder game.<br /></li><li><span style="font-weight: bold">Original music.</span><br /></li><li><span style="font-weight: bold">Massive sequel:</span> The original Portal was named 2007's Game of the Year by over 30 publications worldwide. <br /></li><li><span style="font-weight: bold">Editing Tools:</span> Portal 2 editing tools will be included.</li></ul><br /><span style="color: #1eacde"><span style="font-weight: bold">System Requirements</span></span><br /><span style="font-weight: bold">Minimum:</span><br /><ul><li><span style="font-weight: bold">OS:</span> Windows 7 / Vista / XP<br /></li><li><span style="font-weight: bold">Processor:</span> 3.0 GHz P4, Dual Core 2.0 (or higher) or AMD64X2 (or higher)<br /></li><li><span style="font-weight: bold">Memory:</span> 2 GB RAM<br /></li><li><span style="font-weight: bold">Graphics:</span> Video card must be 128 MB or more and with support for Pixel Shader 2.0b (ATI Radeon X800 or higher / NVIDIA GeForce 7600 or higher / Intel HD Graphics 2000 or higher).<br /></li><li><span style="font-weight: bold">DirectX:</span> Version 9.0c<br /></li><li><span style="font-weight: bold">Storage:</span> 8 GB available space<br /></li><li><span style="font-weight: bold">Sound Card:</span> DirectX 9.0c compatible</li></ul><br /><div class="youtube_H50wW4eAFKo"><noscript><a class="postlink" href="https://www.youtube.com/watch?v=H50wW4eAFKo" rel="nofollow"></a></noscript></div>
+<script type="text/javascript">
+for (var i = 0; i < document.getElementsByClassName('youtube_H50wW4eAFKo').length; i++)
+{
+if (true == true)
+{ 
+document.getElementsByClassName('youtube_H50wW4eAFKo')[i].innerHTML = "<iframe width=\"560\" height=\"315\" src=\"https://www.youtube-nocookie.com/embed/H50wW4eAFKo\" title=\"YouTube video player\" frameborder=\"0\" referrerpolicy=\"strict-origin-when-cross-origin\" allowfullscreen></iframe>";
+}
+else
+{
+document.getElementsByClassName('youtube_H50wW4eAFKo')[i].innerHTML = "<a class=\"postlink\" href=\"https://www.youtube.com/watch?v=H50wW4eAFKo\" rel=\"nofollow\">https://www.youtube.com/watch?v=H50wW4eAFKo</a>";
+}
+}
+</script><br /><br /><span style="text-decoration: underline"><span style="font-weight: bold"><span style="color: #FFFFBF">Scene Releases:</span></span></span><br /><span style="font-weight: bold"><span style="color: #00FF00">Portal.2-SKIDROW<br />Portal.2.Crack.Fix-SKIDROW<br />Portal.2.Update.1-SKIDROW<br />Portal.2.Update.2-SKIDROW<br />Portal_2_Plus_3_Trainer-RazorDOX<br />Portal_2_Update_1_Plus_3_Trainer-RazorDOX<br />Portal_2_Update_2_Plus_3_Trainer-RazorDOX<br />Portal.2.DVDRIP-Unleashed<br />Portal.2.Update.3-SKIDROW<br />Portal_2_Update_3_Plus_3_Trainer-RazorDOX<br />Portal.2.Update.4.and.5-SKIDROW<br />Portal_2_Update_5_Plus_3_Trainer-RazorDOX<br />Portal.2.MacOSX-ACTiVATED<br />Portal.2.Linux-ACTiVATED</span></span><br /><br /><span style="text-decoration: underline"><span style="font-weight: bold"><span style="color: #FFFFBF">Downloads:</span></span></span><br /><span style="font-weight: bold"><span style="color: #00FFFF">Steam files</span> at <span style="color: #8080FF">Steam Content Sharing</span></span>: <span style="font-size: 85%; line-height: normal">(<a href="https://cs.rin.ru/forum/viewtopic.php?f=22&amp;t=59238" class="postlink" rel="nofollow"><span style="color: #FFFFBF">CLICK HERE</span></a>)</span><br /><br /><span style="font-weight: bold"><span style="text-decoration: underline"><span style="color: #FFFFBF">Miscellaneous:</span></span></span><br /><span style="font-weight: bold"><span style="color: #00FF00">Portal 2 ALI Emu</span></span>: <span style="font-size: 85%; line-height: normal">(<a href="https://cs.rin.ru/forum/viewtopic.php?p=1771235#p1771235" class="postlink" rel="nofollow"><span style="color: #FFFFBF">CLICK HERE</span></a>)</span><br /><span style="font-weight: bold"><span style="color: #00FF00">Generic Steamworks Fix for Portal 2</span></span>: <span style="font-size: 85%; line-height: normal">(<a href="https://cs.rin.ru/forum/viewtopic.php?p=1786815#p1786815" class="postlink" rel="nofollow"><span style="color: #FFFFBF">CLICK HERE</span></a>)</span><br /><span style="font-weight: bold"><span style="color: #00FF00">SSE Crack</span></span>: <span style="font-size: 85%; line-height: normal">(<a href="https://cs.rin.ru/forum/viewtopic.php?p=1810723#p1810723" class="postlink" rel="nofollow"><span style="color: #FFFFBF">CLICK HERE</span></a>)</span><br /><span style="font-weight: bold"><span style="color: #00FF00">How to play Co-op with Goldberg Emu</span></span>: <span style="font-size: 85%; line-height: normal">(<a href="https://cs.rin.ru/forum/viewtopic.php?p=1821174#p1821174" class="postlink" rel="nofollow"><span style="color: #FFFFBF">CLICK HERE</span></a>)</span></div>
+
+					
+							<br /><br />
+							<span class="gensmall">Last edited by <a href="./memberlist.php?mode=viewprofile&amp;u=439862">Whatever.</a> on Sunday, 16 Jun 2019, 00:01, edited 3 times in total.</span>
+						<br clear="all" /><br />
+
+						<table width="100%" cellspacing="0">
+						<tr valign="middle">
+							<td class="gensmall" align="right">
+							
+							</td>
+						</tr>
+						</table>
+					</td>
+				</tr>
+				</table>
+			</td>
+		</tr>
+
+		<tr class="row1">
+
+			<td class="profile"><strong><a href="#wrapheader">Top</a></strong></td>
+			<td><div class="gensmall" style="float: left;">&nbsp;<a href="./memberlist.php?mode=viewprofile&amp;u=439862"><img src="./styles/rinDark/imageset/en/icon_user_profile.gif" alt="Profile" title="Profile" /></a> <a href="./ucp.php?i=pm&amp;mode=compose&amp;action=quotepost&amp;p=738935"><img src="./styles/rinDark/imageset/en/icon_contact_pm.gif" alt="Send private message" title="Send private message" /></a> &nbsp;</div> <div class="gensmall" style="float: right;">  <span style="vertical-align: 4px;"></span> <a href="./report.php?f=10&amp;p=738935"><img src="./styles/rinDark/imageset/en/icon_post_report.gif" alt="Report this post" title="Report this post" /></a>  </div></td>
+	
+		</tr>
+
+	<tr>
+		<td class="spacer" colspan="2" height="1"><img src="images/spacer.gif" alt="" width="1" height="1" /></td>
+	</tr>
+	</table>
+
+	<table class="tablebg" width="100%" cellspacing="1">
+	<tr class="row2">
+
+			<td align="center" valign="middle">
+				<a name="p739181"></a>
+				<b class="postauthor">horophus</b>
+			</td>
+			<td width="100%" height="25">
+				<table width="100%" cellspacing="0">
+				<tr>
+				
+					<td class="gensmall" width="100%"><div style="float: left;"><br><a href="./viewtopic.php?p=739181#p739181"><img src="./styles/rinDark/imageset/icon_post_target.gif" width="12" height="9" alt="Post" title="Post" /></a>&nbsp;<b>Post subject:</b> Re: Portal 2 | Discussion - Cracks - Download&nbsp;&nbsp;&nbsp;</div><div style="float: right;"><b>Posted:</b> Friday, 15 Apr 2011, 11:07&nbsp;&nbsp;&nbsp;<a href="./posting.php?mode=quote&amp;f=10&amp;p=739181"><img src="./styles/rinDark/imageset/en/icon_post_quote.gif" alt="Reply with quote" title="Reply with quote" /></a> </div></td>
+				</tr>
+				</table>
+			</td>
+		</tr>
+		
+		<tr class="row2">
+
+			<td valign="top" class="profile">
+				<table cellspacing="4" align="center" width="150">
+			
+				<tr>
+					<td class="postdetails">Beginner   Без звания</td>
+				</tr>
+			
+				</table>
+
+				<span class="postdetails">
+				
+					<b>Joined:</b> Wednesday, 18 Feb 2009, 06:52<br /><b>Posts:</b> 7
+				</span>
+
+			</td>
+			<td valign="top">
+				<table width="100%" cellspacing="5">
+				<tr>
+					<td>
+					
+
+						<div class="postbody">Yeahh go play</div>
+
+					<br clear="all" /><br />
+
+						<table width="100%" cellspacing="0">
+						<tr valign="middle">
+							<td class="gensmall" align="right">
+							
+							</td>
+						</tr>
+						</table>
+					</td>
+				</tr>
+				</table>
+			</td>
+		</tr>
+
+		<tr class="row2">
+
+			<td class="profile"><strong><a href="#wrapheader">Top</a></strong></td>
+			<td><div class="gensmall" style="float: left;">&nbsp;<a href="./memberlist.php?mode=viewprofile&amp;u=381399"><img src="./styles/rinDark/imageset/en/icon_user_profile.gif" alt="Profile" title="Profile" /></a> <a href="./ucp.php?i=pm&amp;mode=compose&amp;action=quotepost&amp;p=739181"><img src="./styles/rinDark/imageset/en/icon_contact_pm.gif" alt="Send private message" title="Send private message" /></a> &nbsp;</div> <div class="gensmall" style="float: right;">  <span style="vertical-align: 4px;"></span> <a href="./report.php?f=10&amp;p=739181"><img src="./styles/rinDark/imageset/en/icon_post_report.gif" alt="Report this post" title="Report this post" /></a>  </div></td>
+	
+		</tr>
+
+	<tr>
+		<td class="spacer" colspan="2" height="1"><img src="images/spacer.gif" alt="" width="1" height="1" /></td>
+	</tr>
+	</table>
+
+	<table class="tablebg" width="100%" cellspacing="1">
+	<tr class="row1">
+
+			<td align="center" valign="middle">
+				<a name="p739183"></a>
+				<b class="postauthor" style="color: #ACBFAC">hegyak</b>
+			</td>
+			<td width="100%" height="25">
+				<table width="100%" cellspacing="0">
+				<tr>
+				
+					<td class="gensmall" width="100%"><div style="float: left;"><br><a href="./viewtopic.php?p=739183#p739183"><img src="./styles/rinDark/imageset/icon_post_target.gif" width="12" height="9" alt="Post" title="Post" /></a>&nbsp;<b>Post subject:</b> Re: Portal 2 | Discussion - Cracks - Download&nbsp;&nbsp;&nbsp;</div><div style="float: right;"><b>Posted:</b> Friday, 15 Apr 2011, 11:17&nbsp;&nbsp;&nbsp;<a href="./posting.php?mode=quote&amp;f=10&amp;p=739183"><img src="./styles/rinDark/imageset/en/icon_post_quote.gif" alt="Reply with quote" title="Reply with quote" /></a> </div></td>
+				</tr>
+				</table>
+			</td>
+		</tr>
+		
+		<tr class="row1">
+
+			<td valign="top" class="profile">
+				<table cellspacing="4" align="center" width="150">
+			
+				<tr>
+					<td class="postdetails">Retired</td>
+				</tr>
+			
+				<tr>
+					<td><img src="./download/file.php?avatar=354505_1329444228.jpg" width="120" height="120" alt="User avatar" /></td>
+				</tr>
+			
+				</table>
+
+				<span class="postdetails">
+				
+					<b>Joined:</b> Monday, 31 Mar 2008, 11:17<br /><b>Posts:</b> 5827<br /><b>Location:</b> Being smug somewhere fun
+				</span>
+
+			</td>
+			<td valign="top">
+				<table width="100%" cellspacing="5">
+				<tr>
+					<td>
+					
+
+						<div class="postbody">IT'S THE APOCALYPSE!  Valve releasing a game, AHEAD of schedule?!  All of reality is shattered in one beautiful moment.</div>
+
+					
+						<div class="postbody"><br />_________________<br />The phrase &quot;Login to <!-- m --><a class="postlink" href="http://www.clue.org" rel="nofollow">http://www.clue.org</a><!-- m --> and issue the GET command&quot; springs to mind...<br />I moderated this forum.</div>
+					<br clear="all" /><br />
+
+						<table width="100%" cellspacing="0">
+						<tr valign="middle">
+							<td class="gensmall" align="right">
+							
+							</td>
+						</tr>
+						</table>
+					</td>
+				</tr>
+				</table>
+			</td>
+		</tr>
+
+		<tr class="row1">
+
+			<td class="profile"><strong><a href="#wrapheader">Top</a></strong></td>
+			<td><div class="gensmall" style="float: left;">&nbsp;<a href="./memberlist.php?mode=viewprofile&amp;u=354505"><img src="./styles/rinDark/imageset/en/icon_user_profile.gif" alt="Profile" title="Profile" /></a> <a href="./ucp.php?i=pm&amp;mode=compose&amp;action=quotepost&amp;p=739183"><img src="./styles/rinDark/imageset/en/icon_contact_pm.gif" alt="Send private message" title="Send private message" /></a> &nbsp;</div> <div class="gensmall" style="float: right;">  <span style="vertical-align: 4px;"></span> <a href="./report.php?f=10&amp;p=739183"><img src="./styles/rinDark/imageset/en/icon_post_report.gif" alt="Report this post" title="Report this post" /></a>  </div></td>
+	
+		</tr>
+
+	<tr>
+		<td class="spacer" colspan="2" height="1"><img src="images/spacer.gif" alt="" width="1" height="1" /></td>
+	</tr>
+	</table>
+
+	<table class="tablebg" width="100%" cellspacing="1">
+	<tr class="row2">
+
+			<td align="center" valign="middle">
+				<a name="p739186"></a>
+				<b class="postauthor">sarariu</b>
+			</td>
+			<td width="100%" height="25">
+				<table width="100%" cellspacing="0">
+				<tr>
+				
+					<td class="gensmall" width="100%"><div style="float: left;"><br><a href="./viewtopic.php?p=739186#p739186"><img src="./styles/rinDark/imageset/icon_post_target.gif" width="12" height="9" alt="Post" title="Post" /></a>&nbsp;<b>Post subject:</b> Re: Portal 2 | Discussion - Cracks - Download&nbsp;&nbsp;&nbsp;</div><div style="float: right;"><b>Posted:</b> Friday, 15 Apr 2011, 11:22&nbsp;&nbsp;&nbsp;<a href="./posting.php?mode=quote&amp;f=10&amp;p=739186"><img src="./styles/rinDark/imageset/en/icon_post_quote.gif" alt="Reply with quote" title="Reply with quote" /></a> </div></td>
+				</tr>
+				</table>
+			</td>
+		</tr>
+		
+		<tr class="row2">
+
+			<td valign="top" class="profile">
+				<table cellspacing="4" align="center" width="150">
+			
+				<tr>
+					<td class="postdetails">Advanced forumer Завсегдатай</td>
+				</tr>
+			
+				<tr>
+					<td><img src="./download/file.php?avatar=362632_1302550268.jpg" width="120" height="120" alt="User avatar" /></td>
+				</tr>
+			
+				</table>
+
+				<span class="postdetails">
+				
+					<b>Joined:</b> Wednesday, 30 Jul 2008, 00:21<br /><b>Posts:</b> 52
+				</span>
+
+			</td>
+			<td valign="top">
+				<table width="100%" cellspacing="5">
+				<tr>
+					<td>
+					
+
+						<div class="postbody">we are not sure that will happen. maybe they made it uber hard to do it =)</div>
+
+					<br clear="all" /><br />
+
+						<table width="100%" cellspacing="0">
+						<tr valign="middle">
+							<td class="gensmall" align="right">
+							
+							</td>
+						</tr>
+						</table>
+					</td>
+				</tr>
+				</table>
+			</td>
+		</tr>
+
+		<tr class="row2">
+
+			<td class="profile"><strong><a href="#wrapheader">Top</a></strong></td>
+			<td><div class="gensmall" style="float: left;">&nbsp;<a href="./memberlist.php?mode=viewprofile&amp;u=362632"><img src="./styles/rinDark/imageset/en/icon_user_profile.gif" alt="Profile" title="Profile" /></a> <a href="./ucp.php?i=pm&amp;mode=compose&amp;action=quotepost&amp;p=739186"><img src="./styles/rinDark/imageset/en/icon_contact_pm.gif" alt="Send private message" title="Send private message" /></a> &nbsp;</div> <div class="gensmall" style="float: right;">  <span style="vertical-align: 4px;"></span> <a href="./report.php?f=10&amp;p=739186"><img src="./styles/rinDark/imageset/en/icon_post_report.gif" alt="Report this post" title="Report this post" /></a>  </div></td>
+	
+		</tr>
+
+	<tr>
+		<td class="spacer" colspan="2" height="1"><img src="images/spacer.gif" alt="" width="1" height="1" /></td>
+	</tr>
+	</table>
+
+	<table class="tablebg" width="100%" cellspacing="1">
+	<tr class="row1">
+
+			<td align="center" valign="middle">
+				<a name="p739191"></a>
+				<b class="postauthor">fonix232</b>
+			</td>
+			<td width="100%" height="25">
+				<table width="100%" cellspacing="0">
+				<tr>
+				
+					<td class="gensmall" width="100%"><div style="float: left;"><br><a href="./viewtopic.php?p=739191#p739191"><img src="./styles/rinDark/imageset/icon_post_target.gif" width="12" height="9" alt="Post" title="Post" /></a>&nbsp;<b>Post subject:</b> Re: Portal 2 | Discussion - Cracks - Download&nbsp;&nbsp;&nbsp;</div><div style="float: right;"><b>Posted:</b> Friday, 15 Apr 2011, 11:34&nbsp;&nbsp;&nbsp;<a href="./posting.php?mode=quote&amp;f=10&amp;p=739191"><img src="./styles/rinDark/imageset/en/icon_post_quote.gif" alt="Reply with quote" title="Reply with quote" /></a> </div></td>
+				</tr>
+				</table>
+			</td>
+		</tr>
+		
+		<tr class="row1">
+
+			<td valign="top" class="profile">
+				<table cellspacing="4" align="center" width="150">
+			
+				<tr>
+					<td class="postdetails">Advanced forumer Завсегдатай</td>
+				</tr>
+			
+				<tr>
+					<td><img src="./download/file.php?avatar=364342_1302873563.png" width="120" height="120" alt="User avatar" /></td>
+				</tr>
+			
+				</table>
+
+				<span class="postdetails">
+				
+					<b>Joined:</b> Friday, 22 Aug 2008, 10:47<br /><b>Posts:</b> 81
+				</span>
+
+			</td>
+			<td valign="top">
+				<table width="100%" cellspacing="5">
+				<tr>
+					<td>
+					
+
+						<div class="postbody">If someone would be so kind to upload these games to a fast FTP server, people could DL them and play!<br />Or it does not count the cracked games? :S</div>
+
+					<br clear="all" /><br />
+
+						<table width="100%" cellspacing="0">
+						<tr valign="middle">
+							<td class="gensmall" align="right">
+							
+							</td>
+						</tr>
+						</table>
+					</td>
+				</tr>
+				</table>
+			</td>
+		</tr>
+
+		<tr class="row1">
+
+			<td class="profile"><strong><a href="#wrapheader">Top</a></strong></td>
+			<td><div class="gensmall" style="float: left;">&nbsp;<a href="./memberlist.php?mode=viewprofile&amp;u=364342"><img src="./styles/rinDark/imageset/en/icon_user_profile.gif" alt="Profile" title="Profile" /></a> <a href="./ucp.php?i=pm&amp;mode=compose&amp;action=quotepost&amp;p=739191"><img src="./styles/rinDark/imageset/en/icon_contact_pm.gif" alt="Send private message" title="Send private message" /></a> &nbsp;</div> <div class="gensmall" style="float: right;">  <span style="vertical-align: 4px;"></span> <a href="./report.php?f=10&amp;p=739191"><img src="./styles/rinDark/imageset/en/icon_post_report.gif" alt="Report this post" title="Report this post" /></a>  </div></td>
+	
+		</tr>
+
+	<tr>
+		<td class="spacer" colspan="2" height="1"><img src="images/spacer.gif" alt="" width="1" height="1" /></td>
+	</tr>
+	</table>
+
+	<table class="tablebg" width="100%" cellspacing="1">
+	<tr class="row2">
+
+			<td align="center" valign="middle">
+				<a name="p739193"></a>
+				<b class="postauthor">jakeslogan</b>
+			</td>
+			<td width="100%" height="25">
+				<table width="100%" cellspacing="0">
+				<tr>
+				
+					<td class="gensmall" width="100%"><div style="float: left;"><br><a href="./viewtopic.php?p=739193#p739193"><img src="./styles/rinDark/imageset/icon_post_target.gif" width="12" height="9" alt="Post" title="Post" /></a>&nbsp;<b>Post subject:</b> Re: Portal 2 | Discussion - Cracks - Download&nbsp;&nbsp;&nbsp;</div><div style="float: right;"><b>Posted:</b> Friday, 15 Apr 2011, 11:44&nbsp;&nbsp;&nbsp;<a href="./posting.php?mode=quote&amp;f=10&amp;p=739193"><img src="./styles/rinDark/imageset/en/icon_post_quote.gif" alt="Reply with quote" title="Reply with quote" /></a> </div></td>
+				</tr>
+				</table>
+			</td>
+		</tr>
+		
+		<tr class="row2">
+
+			<td valign="top" class="profile">
+				<table cellspacing="4" align="center" width="150">
+			
+				<tr>
+					<td class="postdetails">User Редкий гость</td>
+				</tr>
+			
+				</table>
+
+				<span class="postdetails">
+				
+					<b>Joined:</b> Saturday, 27 Feb 2010, 13:46<br /><b>Posts:</b> 32
+				</span>
+
+			</td>
+			<td valign="top">
+				<table width="100%" cellspacing="5">
+				<tr>
+					<td>
+					
+
+						<div class="postbody">maybe due to the leaked of PS3 and Xbox version of Portal 2, Valve is going to change its plan.</div>
+
+					<br clear="all" /><br />
+
+						<table width="100%" cellspacing="0">
+						<tr valign="middle">
+							<td class="gensmall" align="right">
+							
+							</td>
+						</tr>
+						</table>
+					</td>
+				</tr>
+				</table>
+			</td>
+		</tr>
+
+		<tr class="row2">
+
+			<td class="profile"><strong><a href="#wrapheader">Top</a></strong></td>
+			<td><div class="gensmall" style="float: left;">&nbsp;<a href="./memberlist.php?mode=viewprofile&amp;u=433427"><img src="./styles/rinDark/imageset/en/icon_user_profile.gif" alt="Profile" title="Profile" /></a> <a href="./ucp.php?i=pm&amp;mode=compose&amp;action=quotepost&amp;p=739193"><img src="./styles/rinDark/imageset/en/icon_contact_pm.gif" alt="Send private message" title="Send private message" /></a> &nbsp;</div> <div class="gensmall" style="float: right;">  <span style="vertical-align: 4px;"></span> <a href="./report.php?f=10&amp;p=739193"><img src="./styles/rinDark/imageset/en/icon_post_report.gif" alt="Report this post" title="Report this post" /></a>  </div></td>
+	
+		</tr>
+
+	<tr>
+		<td class="spacer" colspan="2" height="1"><img src="images/spacer.gif" alt="" width="1" height="1" /></td>
+	</tr>
+	</table>
+
+	<table class="tablebg" width="100%" cellspacing="1">
+	<tr class="row1">
+
+			<td align="center" valign="middle">
+				<a name="p739194"></a>
+				<b class="postauthor">sarariu</b>
+			</td>
+			<td width="100%" height="25">
+				<table width="100%" cellspacing="0">
+				<tr>
+				
+					<td class="gensmall" width="100%"><div style="float: left;"><br><a href="./viewtopic.php?p=739194#p739194"><img src="./styles/rinDark/imageset/icon_post_target.gif" width="12" height="9" alt="Post" title="Post" /></a>&nbsp;<b>Post subject:</b> Re: Portal 2 | Discussion - Cracks - Download&nbsp;&nbsp;&nbsp;</div><div style="float: right;"><b>Posted:</b> Friday, 15 Apr 2011, 11:55&nbsp;&nbsp;&nbsp;<a href="./posting.php?mode=quote&amp;f=10&amp;p=739194"><img src="./styles/rinDark/imageset/en/icon_post_quote.gif" alt="Reply with quote" title="Reply with quote" /></a> </div></td>
+				</tr>
+				</table>
+			</td>
+		</tr>
+		
+		<tr class="row1">
+
+			<td valign="top" class="profile">
+				<table cellspacing="4" align="center" width="150">
+			
+				<tr>
+					<td class="postdetails">Advanced forumer Завсегдатай</td>
+				</tr>
+			
+				<tr>
+					<td><img src="./download/file.php?avatar=362632_1302550268.jpg" width="120" height="120" alt="User avatar" /></td>
+				</tr>
+			
+				</table>
+
+				<span class="postdetails">
+				
+					<b>Joined:</b> Wednesday, 30 Jul 2008, 00:21<br /><b>Posts:</b> 52
+				</span>
+
+			</td>
+			<td valign="top">
+				<table width="100%" cellspacing="5">
+				<tr>
+					<td>
+					
+
+						<div class="postbody">wait , WHAT?! PS3 and XBOX versions got already leaked? damn it. and i thought pc was gonna get it earlier. it is right that if its gonna release sooner, its gonna be only on pc and digital version?</div>
+
+					<br clear="all" /><br />
+
+						<table width="100%" cellspacing="0">
+						<tr valign="middle">
+							<td class="gensmall" align="right">
+							
+							</td>
+						</tr>
+						</table>
+					</td>
+				</tr>
+				</table>
+			</td>
+		</tr>
+
+		<tr class="row1">
+
+			<td class="profile"><strong><a href="#wrapheader">Top</a></strong></td>
+			<td><div class="gensmall" style="float: left;">&nbsp;<a href="./memberlist.php?mode=viewprofile&amp;u=362632"><img src="./styles/rinDark/imageset/en/icon_user_profile.gif" alt="Profile" title="Profile" /></a> <a href="./ucp.php?i=pm&amp;mode=compose&amp;action=quotepost&amp;p=739194"><img src="./styles/rinDark/imageset/en/icon_contact_pm.gif" alt="Send private message" title="Send private message" /></a> &nbsp;</div> <div class="gensmall" style="float: right;">  <span style="vertical-align: 4px;"></span> <a href="./report.php?f=10&amp;p=739194"><img src="./styles/rinDark/imageset/en/icon_post_report.gif" alt="Report this post" title="Report this post" /></a>  </div></td>
+	
+		</tr>
+
+	<tr>
+		<td class="spacer" colspan="2" height="1"><img src="images/spacer.gif" alt="" width="1" height="1" /></td>
+	</tr>
+	</table>
+
+	<table class="tablebg" width="100%" cellspacing="1">
+	<tr class="row2">
+
+			<td align="center" valign="middle">
+				<a name="p739195"></a>
+				<b class="postauthor">fonix232</b>
+			</td>
+			<td width="100%" height="25">
+				<table width="100%" cellspacing="0">
+				<tr>
+				
+					<td class="gensmall" width="100%"><div style="float: left;"><br><a href="./viewtopic.php?p=739195#p739195"><img src="./styles/rinDark/imageset/icon_post_target.gif" width="12" height="9" alt="Post" title="Post" /></a>&nbsp;<b>Post subject:</b> Re: Portal 2 | Discussion - Cracks - Download&nbsp;&nbsp;&nbsp;</div><div style="float: right;"><b>Posted:</b> Friday, 15 Apr 2011, 12:01&nbsp;&nbsp;&nbsp;<a href="./posting.php?mode=quote&amp;f=10&amp;p=739195"><img src="./styles/rinDark/imageset/en/icon_post_quote.gif" alt="Reply with quote" title="Reply with quote" /></a> </div></td>
+				</tr>
+				</table>
+			</td>
+		</tr>
+		
+		<tr class="row2">
+
+			<td valign="top" class="profile">
+				<table cellspacing="4" align="center" width="150">
+			
+				<tr>
+					<td class="postdetails">Advanced forumer Завсегдатай</td>
+				</tr>
+			
+				<tr>
+					<td><img src="./download/file.php?avatar=364342_1302873563.png" width="120" height="120" alt="User avatar" /></td>
+				</tr>
+			
+				</table>
+
+				<span class="postdetails">
+				
+					<b>Joined:</b> Friday, 22 Aug 2008, 10:47<br /><b>Posts:</b> 81
+				</span>
+
+			</td>
+			<td valign="top">
+				<table width="100%" cellspacing="5">
+				<tr>
+					<td>
+					
+
+						<div class="postbody">Well, based on those two we could easily decrypt the whole stuff... the core files (graphics, movies, maps, models) should be the same as the PC version, and from that, we can calculate the decryption key...</div>
+
+					<br clear="all" /><br />
+
+						<table width="100%" cellspacing="0">
+						<tr valign="middle">
+							<td class="gensmall" align="right">
+							
+							</td>
+						</tr>
+						</table>
+					</td>
+				</tr>
+				</table>
+			</td>
+		</tr>
+
+		<tr class="row2">
+
+			<td class="profile"><strong><a href="#wrapheader">Top</a></strong></td>
+			<td><div class="gensmall" style="float: left;">&nbsp;<a href="./memberlist.php?mode=viewprofile&amp;u=364342"><img src="./styles/rinDark/imageset/en/icon_user_profile.gif" alt="Profile" title="Profile" /></a> <a href="./ucp.php?i=pm&amp;mode=compose&amp;action=quotepost&amp;p=739195"><img src="./styles/rinDark/imageset/en/icon_contact_pm.gif" alt="Send private message" title="Send private message" /></a> &nbsp;</div> <div class="gensmall" style="float: right;">  <span style="vertical-align: 4px;"></span> <a href="./report.php?f=10&amp;p=739195"><img src="./styles/rinDark/imageset/en/icon_post_report.gif" alt="Report this post" title="Report this post" /></a>  </div></td>
+	
+		</tr>
+
+	<tr>
+		<td class="spacer" colspan="2" height="1"><img src="images/spacer.gif" alt="" width="1" height="1" /></td>
+	</tr>
+	</table>
+
+	<table class="tablebg" width="100%" cellspacing="1">
+	<tr class="row1">
+
+			<td align="center" valign="middle">
+				<a name="p739199"></a>
+				<b class="postauthor">sarariu</b>
+			</td>
+			<td width="100%" height="25">
+				<table width="100%" cellspacing="0">
+				<tr>
+				
+					<td class="gensmall" width="100%"><div style="float: left;"><br><a href="./viewtopic.php?p=739199#p739199"><img src="./styles/rinDark/imageset/icon_post_target.gif" width="12" height="9" alt="Post" title="Post" /></a>&nbsp;<b>Post subject:</b> Re: Portal 2 | Discussion - Cracks - Download&nbsp;&nbsp;&nbsp;</div><div style="float: right;"><b>Posted:</b> Friday, 15 Apr 2011, 12:15&nbsp;&nbsp;&nbsp;<a href="./posting.php?mode=quote&amp;f=10&amp;p=739199"><img src="./styles/rinDark/imageset/en/icon_post_quote.gif" alt="Reply with quote" title="Reply with quote" /></a> </div></td>
+				</tr>
+				</table>
+			</td>
+		</tr>
+		
+		<tr class="row1">
+
+			<td valign="top" class="profile">
+				<table cellspacing="4" align="center" width="150">
+			
+				<tr>
+					<td class="postdetails">Advanced forumer Завсегдатай</td>
+				</tr>
+			
+				<tr>
+					<td><img src="./download/file.php?avatar=362632_1302550268.jpg" width="120" height="120" alt="User avatar" /></td>
+				</tr>
+			
+				</table>
+
+				<span class="postdetails">
+				
+					<b>Joined:</b> Wednesday, 30 Jul 2008, 00:21<br /><b>Posts:</b> 52
+				</span>
+
+			</td>
+			<td valign="top">
+				<table width="100%" cellspacing="5">
+				<tr>
+					<td>
+					
+
+						<div class="postbody">i dont think its that &quot;easily&quot;. but i mean the two versions were really leaked? rls-log, thepiratebay, all sharing sites are blocked so it must be it.</div>
+
+					<br clear="all" /><br />
+
+						<table width="100%" cellspacing="0">
+						<tr valign="middle">
+							<td class="gensmall" align="right">
+							
+							</td>
+						</tr>
+						</table>
+					</td>
+				</tr>
+				</table>
+			</td>
+		</tr>
+
+		<tr class="row1">
+
+			<td class="profile"><strong><a href="#wrapheader">Top</a></strong></td>
+			<td><div class="gensmall" style="float: left;">&nbsp;<a href="./memberlist.php?mode=viewprofile&amp;u=362632"><img src="./styles/rinDark/imageset/en/icon_user_profile.gif" alt="Profile" title="Profile" /></a> <a href="./ucp.php?i=pm&amp;mode=compose&amp;action=quotepost&amp;p=739199"><img src="./styles/rinDark/imageset/en/icon_contact_pm.gif" alt="Send private message" title="Send private message" /></a> &nbsp;</div> <div class="gensmall" style="float: right;">  <span style="vertical-align: 4px;"></span> <a href="./report.php?f=10&amp;p=739199"><img src="./styles/rinDark/imageset/en/icon_post_report.gif" alt="Report this post" title="Report this post" /></a>  </div></td>
+	
+		</tr>
+
+	<tr>
+		<td class="spacer" colspan="2" height="1"><img src="images/spacer.gif" alt="" width="1" height="1" /></td>
+	</tr>
+	</table>
+
+	<table class="tablebg" width="100%" cellspacing="1">
+	<tr class="row2">
+
+			<td align="center" valign="middle">
+				<a name="p739205"></a>
+				<b class="postauthor">shiny</b>
+			</td>
+			<td width="100%" height="25">
+				<table width="100%" cellspacing="0">
+				<tr>
+				
+					<td class="gensmall" width="100%"><div style="float: left;"><br><a href="./viewtopic.php?p=739205#p739205"><img src="./styles/rinDark/imageset/icon_post_target.gif" width="12" height="9" alt="Post" title="Post" /></a>&nbsp;<b>Post subject:</b> Re: Portal 2 | Discussion - Cracks - Download&nbsp;&nbsp;&nbsp;</div><div style="float: right;"><b>Posted:</b> Friday, 15 Apr 2011, 12:31&nbsp;&nbsp;&nbsp;<a href="./posting.php?mode=quote&amp;f=10&amp;p=739205"><img src="./styles/rinDark/imageset/en/icon_post_quote.gif" alt="Reply with quote" title="Reply with quote" /></a> </div></td>
+				</tr>
+				</table>
+			</td>
+		</tr>
+		
+		<tr class="row2">
+
+			<td valign="top" class="profile">
+				<table cellspacing="4" align="center" width="150">
+			
+				<tr>
+					<td class="postdetails">User Редкий гость</td>
+				</tr>
+			
+				</table>
+
+				<span class="postdetails">
+				
+					<b>Joined:</b> Tuesday, 21 Apr 2009, 17:59<br /><b>Posts:</b> 30
+				</span>
+
+			</td>
+			<td valign="top">
+				<table width="100%" cellspacing="5">
+				<tr>
+					<td>
+					
+
+						<div class="postbody">Links to ps3 version of Portal 2 are scattered around ps3iso. Just sayin'.</div>
+
+					<br clear="all" /><br />
+
+						<table width="100%" cellspacing="0">
+						<tr valign="middle">
+							<td class="gensmall" align="right">
+							
+							</td>
+						</tr>
+						</table>
+					</td>
+				</tr>
+				</table>
+			</td>
+		</tr>
+
+		<tr class="row2">
+
+			<td class="profile"><strong><a href="#wrapheader">Top</a></strong></td>
+			<td><div class="gensmall" style="float: left;">&nbsp;<a href="./memberlist.php?mode=viewprofile&amp;u=402337"><img src="./styles/rinDark/imageset/en/icon_user_profile.gif" alt="Profile" title="Profile" /></a> <a href="./ucp.php?i=pm&amp;mode=compose&amp;action=quotepost&amp;p=739205"><img src="./styles/rinDark/imageset/en/icon_contact_pm.gif" alt="Send private message" title="Send private message" /></a> &nbsp;</div> <div class="gensmall" style="float: right;">  <span style="vertical-align: 4px;"></span> <a href="./report.php?f=10&amp;p=739205"><img src="./styles/rinDark/imageset/en/icon_post_report.gif" alt="Report this post" title="Report this post" /></a>  </div></td>
+	
+		</tr>
+
+	<tr>
+		<td class="spacer" colspan="2" height="1"><img src="images/spacer.gif" alt="" width="1" height="1" /></td>
+	</tr>
+	</table>
+
+	<table class="tablebg" width="100%" cellspacing="1">
+	<tr class="row1">
+
+			<td align="center" valign="middle">
+				<a name="p739207"></a>
+				<b class="postauthor">fonix232</b>
+			</td>
+			<td width="100%" height="25">
+				<table width="100%" cellspacing="0">
+				<tr>
+				
+					<td class="gensmall" width="100%"><div style="float: left;"><br><a href="./viewtopic.php?p=739207#p739207"><img src="./styles/rinDark/imageset/icon_post_target.gif" width="12" height="9" alt="Post" title="Post" /></a>&nbsp;<b>Post subject:</b> Re: Portal 2 | Discussion - Cracks - Download&nbsp;&nbsp;&nbsp;</div><div style="float: right;"><b>Posted:</b> Friday, 15 Apr 2011, 12:35&nbsp;&nbsp;&nbsp;<a href="./posting.php?mode=quote&amp;f=10&amp;p=739207"><img src="./styles/rinDark/imageset/en/icon_post_quote.gif" alt="Reply with quote" title="Reply with quote" /></a> </div></td>
+				</tr>
+				</table>
+			</td>
+		</tr>
+		
+		<tr class="row1">
+
+			<td valign="top" class="profile">
+				<table cellspacing="4" align="center" width="150">
+			
+				<tr>
+					<td class="postdetails">Advanced forumer Завсегдатай</td>
+				</tr>
+			
+				<tr>
+					<td><img src="./download/file.php?avatar=364342_1302873563.png" width="120" height="120" alt="User avatar" /></td>
+				</tr>
+			
+				</table>
+
+				<span class="postdetails">
+				
+					<b>Joined:</b> Friday, 22 Aug 2008, 10:47<br /><b>Posts:</b> 81
+				</span>
+
+			</td>
+			<td valign="top">
+				<table width="100%" cellspacing="5">
+				<tr>
+					<td>
+					
+
+						<div class="postbody">Here is the 360 version:<br /><!-- m --><a class="postlink" href="http://isohunt.com/torrent_details/287965241/?tab=summary" rel="nofollow">http://isohunt.com/torrent_details/2879 ... ab=summary</a><!-- m --><br /><br />Also some &quot;SKIDROW&quot; and &quot;RAZOR&quot; &quot;releases&quot; were uploaded, just checking out them...<br /><br />-- Edit --<br /><br /><div class="quotetitle">sarariu wrote:</div><div class="quotecontent">i dont think its that &quot;easily&quot;. but i mean the two versions were really leaked? rls-log, thepiratebay, all sharing sites are blocked so it must be it.</div><br /><br />Well, it is <img src="./images/smilies/icon_e_wink.gif" alt=";)" title="Wink" /> At least a lot easier than without any information. If we can put a good network together, sharing processes and tasks, and a code breaking center, we can get the code in no time!</div>
+
+					<br clear="all" /><br />
+
+						<table width="100%" cellspacing="0">
+						<tr valign="middle">
+							<td class="gensmall" align="right">
+							
+							</td>
+						</tr>
+						</table>
+					</td>
+				</tr>
+				</table>
+			</td>
+		</tr>
+
+		<tr class="row1">
+
+			<td class="profile"><strong><a href="#wrapheader">Top</a></strong></td>
+			<td><div class="gensmall" style="float: left;">&nbsp;<a href="./memberlist.php?mode=viewprofile&amp;u=364342"><img src="./styles/rinDark/imageset/en/icon_user_profile.gif" alt="Profile" title="Profile" /></a> <a href="./ucp.php?i=pm&amp;mode=compose&amp;action=quotepost&amp;p=739207"><img src="./styles/rinDark/imageset/en/icon_contact_pm.gif" alt="Send private message" title="Send private message" /></a> &nbsp;</div> <div class="gensmall" style="float: right;">  <span style="vertical-align: 4px;"></span> <a href="./report.php?f=10&amp;p=739207"><img src="./styles/rinDark/imageset/en/icon_post_report.gif" alt="Report this post" title="Report this post" /></a>  </div></td>
+	
+		</tr>
+
+	<tr>
+		<td class="spacer" colspan="2" height="1"><img src="images/spacer.gif" alt="" width="1" height="1" /></td>
+	</tr>
+	</table>
+
+	<table class="tablebg" width="100%" cellspacing="1">
+	<tr class="row2">
+
+			<td align="center" valign="middle">
+				<a name="p739209"></a>
+				<b class="postauthor">jakeslogan</b>
+			</td>
+			<td width="100%" height="25">
+				<table width="100%" cellspacing="0">
+				<tr>
+				
+					<td class="gensmall" width="100%"><div style="float: left;"><br><a href="./viewtopic.php?p=739209#p739209"><img src="./styles/rinDark/imageset/icon_post_target.gif" width="12" height="9" alt="Post" title="Post" /></a>&nbsp;<b>Post subject:</b> Re: Portal 2 | Discussion - Cracks - Download&nbsp;&nbsp;&nbsp;</div><div style="float: right;"><b>Posted:</b> Friday, 15 Apr 2011, 12:45&nbsp;&nbsp;&nbsp;<a href="./posting.php?mode=quote&amp;f=10&amp;p=739209"><img src="./styles/rinDark/imageset/en/icon_post_quote.gif" alt="Reply with quote" title="Reply with quote" /></a> </div></td>
+				</tr>
+				</table>
+			</td>
+		</tr>
+		
+		<tr class="row2">
+
+			<td valign="top" class="profile">
+				<table cellspacing="4" align="center" width="150">
+			
+				<tr>
+					<td class="postdetails">User Редкий гость</td>
+				</tr>
+			
+				</table>
+
+				<span class="postdetails">
+				
+					<b>Joined:</b> Saturday, 27 Feb 2010, 13:46<br /><b>Posts:</b> 32
+				</span>
+
+			</td>
+			<td valign="top">
+				<table width="100%" cellspacing="5">
+				<tr>
+					<td>
+					
+
+						<div class="postbody">Well, I went to steam forum yesterday and some guys told everyone to stay out of Youtube for a while, since the leaked there were people who posted Portal 2 ending. It is said that Valve has put its hand in to delete those movies.</div>
+
+					<br clear="all" /><br />
+
+						<table width="100%" cellspacing="0">
+						<tr valign="middle">
+							<td class="gensmall" align="right">
+							
+							</td>
+						</tr>
+						</table>
+					</td>
+				</tr>
+				</table>
+			</td>
+		</tr>
+
+		<tr class="row2">
+
+			<td class="profile"><strong><a href="#wrapheader">Top</a></strong></td>
+			<td><div class="gensmall" style="float: left;">&nbsp;<a href="./memberlist.php?mode=viewprofile&amp;u=433427"><img src="./styles/rinDark/imageset/en/icon_user_profile.gif" alt="Profile" title="Profile" /></a> <a href="./ucp.php?i=pm&amp;mode=compose&amp;action=quotepost&amp;p=739209"><img src="./styles/rinDark/imageset/en/icon_contact_pm.gif" alt="Send private message" title="Send private message" /></a> &nbsp;</div> <div class="gensmall" style="float: right;">  <span style="vertical-align: 4px;"></span> <a href="./report.php?f=10&amp;p=739209"><img src="./styles/rinDark/imageset/en/icon_post_report.gif" alt="Report this post" title="Report this post" /></a>  </div></td>
+	
+		</tr>
+
+	<tr>
+		<td class="spacer" colspan="2" height="1"><img src="images/spacer.gif" alt="" width="1" height="1" /></td>
+	</tr>
+	</table>
+
+	<table class="tablebg" width="100%" cellspacing="1">
+	<tr class="row1">
+
+			<td align="center" valign="middle">
+				<a name="p739210"></a>
+				<b class="postauthor">oblaz</b>
+			</td>
+			<td width="100%" height="25">
+				<table width="100%" cellspacing="0">
+				<tr>
+				
+					<td class="gensmall" width="100%"><div style="float: left;"><br><a href="./viewtopic.php?p=739210#p739210"><img src="./styles/rinDark/imageset/icon_post_target.gif" width="12" height="9" alt="Post" title="Post" /></a>&nbsp;<b>Post subject:</b> Re: Portal 2 | Discussion - Cracks - Download&nbsp;&nbsp;&nbsp;</div><div style="float: right;"><b>Posted:</b> Friday, 15 Apr 2011, 12:47&nbsp;&nbsp;&nbsp;<a href="./posting.php?mode=quote&amp;f=10&amp;p=739210"><img src="./styles/rinDark/imageset/en/icon_post_quote.gif" alt="Reply with quote" title="Reply with quote" /></a> </div></td>
+				</tr>
+				</table>
+			</td>
+		</tr>
+		
+		<tr class="row1">
+
+			<td valign="top" class="profile">
+				<table cellspacing="4" align="center" width="150">
+			
+				<tr>
+					<td class="postdetails">Advanced forumer Завсегдатай</td>
+				</tr>
+			
+				</table>
+
+				<span class="postdetails">
+				
+					<b>Joined:</b> Wednesday, 11 Mar 2009, 09:24<br /><b>Posts:</b> 61
+				</span>
+
+			</td>
+			<td valign="top">
+				<table width="100%" cellspacing="5">
+				<tr>
+					<td>
+					
+
+						<div class="postbody"><!-- m --><a class="postlink" href="http://www.orlydb.com/s/xbox360" rel="nofollow">http://www.orlydb.com/s/xbox360</a><!-- m --><br />PORTAL.2.XBOX360-CHARGED 2969.6MB | 66F<br /><br /><!-- m --><a class="postlink" href="http://www.orlydb.com/s/ps3" rel="nofollow">http://www.orlydb.com/s/ps3</a><!-- m --><br />Portal.2.PS3-MARVEL 4682.4MB | 50F</div>
+
+					<br clear="all" /><br />
+
+						<table width="100%" cellspacing="0">
+						<tr valign="middle">
+							<td class="gensmall" align="right">
+							
+							</td>
+						</tr>
+						</table>
+					</td>
+				</tr>
+				</table>
+			</td>
+		</tr>
+
+		<tr class="row1">
+
+			<td class="profile"><strong><a href="#wrapheader">Top</a></strong></td>
+			<td><div class="gensmall" style="float: left;">&nbsp;<a href="./memberlist.php?mode=viewprofile&amp;u=389759"><img src="./styles/rinDark/imageset/en/icon_user_profile.gif" alt="Profile" title="Profile" /></a> <a href="./ucp.php?i=pm&amp;mode=compose&amp;action=quotepost&amp;p=739210"><img src="./styles/rinDark/imageset/en/icon_contact_pm.gif" alt="Send private message" title="Send private message" /></a> &nbsp;</div> <div class="gensmall" style="float: right;">  <span style="vertical-align: 4px;"></span> <a href="./report.php?f=10&amp;p=739210"><img src="./styles/rinDark/imageset/en/icon_post_report.gif" alt="Report this post" title="Report this post" /></a>  </div></td>
+	
+		</tr>
+
+	<tr>
+		<td class="spacer" colspan="2" height="1"><img src="images/spacer.gif" alt="" width="1" height="1" /></td>
+	</tr>
+	</table>
+
+	<table class="tablebg" width="100%" cellspacing="1">
+	<tr class="row2">
+
+			<td align="center" valign="middle">
+				<a name="p739211"></a>
+				<b class="postauthor" style="color: #BF0000">RessourectoR</b>
+			</td>
+			<td width="100%" height="25">
+				<table width="100%" cellspacing="0">
+				<tr>
+				
+					<td class="gensmall" width="100%"><div style="float: left;"><br><a href="./viewtopic.php?p=739211#p739211"><img src="./styles/rinDark/imageset/icon_post_target.gif" width="12" height="9" alt="Post" title="Post" /></a>&nbsp;<b>Post subject:</b> Re: Portal 2 | Discussion - Cracks - Download&nbsp;&nbsp;&nbsp;</div><div style="float: right;"><b>Posted:</b> Friday, 15 Apr 2011, 12:50&nbsp;&nbsp;&nbsp;<a href="./posting.php?mode=quote&amp;f=10&amp;p=739211"><img src="./styles/rinDark/imageset/en/icon_post_quote.gif" alt="Reply with quote" title="Reply with quote" /></a> </div></td>
+				</tr>
+				</table>
+			</td>
+		</tr>
+		
+		<tr class="row2">
+
+			<td valign="top" class="profile">
+				<table cellspacing="4" align="center" width="150">
+			
+				<tr>
+					<td class="postdetails">Administrator</td>
+				</tr>
+			
+				<tr>
+					<td><img src="./download/file.php?avatar=217703_1735776562.png" width="120" height="120" alt="User avatar" /></td>
+				</tr>
+			
+				</table>
+
+				<span class="postdetails">
+				
+					<b>Joined:</b> Tuesday, 15 Nov 2005, 11:09<br /><b>Posts:</b> 12686
+				</span>
+
+			</td>
+			<td valign="top">
+				<table width="100%" cellspacing="5">
+				<tr>
+					<td>
+					
+
+						<div class="postbody">With those filesizes, the leak seems incomplete to me. The preload is almost 10GB in size and a little under 7GB compressed.<br />Or maybe it's because sound, polygon count and textures are crappy on consoles? .....</div>
+
+					
+						<div class="postbody"><br />_________________<br /><span style="font-size: 130%; line-height: normal"><span style="font-style: italic">ℝ</span></span><br /><br /><span style="font-size: 85%; line-height: normal">Request account deletion <a href="https://cs.rin.ru/forum/viewtopic.php?f=10&amp;t=98066" class="postlink" rel="nofollow">here</a>, do not send PMs.<br />For questions and feedback regarding forum policy and <a href="https://cs.rin.ru/forum/viewtopic.php?t=44034" class="postlink" rel="nofollow">rules</a>, please contact <a href="https://cs.rin.ru/forum/ucp.php?i=pm&amp;mode=compose&amp;group_list%5B%5D=344345&amp;group_list%5B%5D=344337" class="postlink" rel="nofollow">the staff team</a>.<br />I do not reply to PMs with game-related questions and similar. Please ask on the forum.<br /></span></div>
+					<br clear="all" /><br />
+
+						<table width="100%" cellspacing="0">
+						<tr valign="middle">
+							<td class="gensmall" align="right">
+							
+							</td>
+						</tr>
+						</table>
+					</td>
+				</tr>
+				</table>
+			</td>
+		</tr>
+
+		<tr class="row2">
+
+			<td class="profile"><strong><a href="#wrapheader">Top</a></strong></td>
+			<td><div class="gensmall" style="float: left;">&nbsp;<a href="./memberlist.php?mode=viewprofile&amp;u=217703"><img src="./styles/rinDark/imageset/en/icon_user_profile.gif" alt="Profile" title="Profile" /></a> <a href="./ucp.php?i=pm&amp;mode=compose&amp;action=quotepost&amp;p=739211"><img src="./styles/rinDark/imageset/en/icon_contact_pm.gif" alt="Send private message" title="Send private message" /></a> &nbsp;</div> <div class="gensmall" style="float: right;">  <span style="vertical-align: 4px;"></span> <a href="./report.php?f=10&amp;p=739211"><img src="./styles/rinDark/imageset/en/icon_post_report.gif" alt="Report this post" title="Report this post" /></a>  </div></td>
+	
+		</tr>
+
+	<tr>
+		<td class="spacer" colspan="2" height="1"><img src="images/spacer.gif" alt="" width="1" height="1" /></td>
+	</tr>
+	</table>
+
+	<table class="tablebg" width="100%" cellspacing="1">
+	<tr class="row1">
+
+			<td align="center" valign="middle">
+				<a name="p739214"></a>
+				<b class="postauthor">jakeslogan</b>
+			</td>
+			<td width="100%" height="25">
+				<table width="100%" cellspacing="0">
+				<tr>
+				
+					<td class="gensmall" width="100%"><div style="float: left;"><br><a href="./viewtopic.php?p=739214#p739214"><img src="./styles/rinDark/imageset/icon_post_target.gif" width="12" height="9" alt="Post" title="Post" /></a>&nbsp;<b>Post subject:</b> Re: Portal 2 | Discussion - Cracks - Download&nbsp;&nbsp;&nbsp;</div><div style="float: right;"><b>Posted:</b> Friday, 15 Apr 2011, 12:56&nbsp;&nbsp;&nbsp;<a href="./posting.php?mode=quote&amp;f=10&amp;p=739214"><img src="./styles/rinDark/imageset/en/icon_post_quote.gif" alt="Reply with quote" title="Reply with quote" /></a> </div></td>
+				</tr>
+				</table>
+			</td>
+		</tr>
+		
+		<tr class="row1">
+
+			<td valign="top" class="profile">
+				<table cellspacing="4" align="center" width="150">
+			
+				<tr>
+					<td class="postdetails">User Редкий гость</td>
+				</tr>
+			
+				</table>
+
+				<span class="postdetails">
+				
+					<b>Joined:</b> Saturday, 27 Feb 2010, 13:46<br /><b>Posts:</b> 32
+				</span>
+
+			</td>
+			<td valign="top">
+				<table width="100%" cellspacing="5">
+				<tr>
+					<td>
+					
+
+						<div class="postbody">Usernet??? aww, what a pain!</div>
+
+					<br clear="all" /><br />
+
+						<table width="100%" cellspacing="0">
+						<tr valign="middle">
+							<td class="gensmall" align="right">
+							
+							</td>
+						</tr>
+						</table>
+					</td>
+				</tr>
+				</table>
+			</td>
+		</tr>
+
+		<tr class="row1">
+
+			<td class="profile"><strong><a href="#wrapheader">Top</a></strong></td>
+			<td><div class="gensmall" style="float: left;">&nbsp;<a href="./memberlist.php?mode=viewprofile&amp;u=433427"><img src="./styles/rinDark/imageset/en/icon_user_profile.gif" alt="Profile" title="Profile" /></a> <a href="./ucp.php?i=pm&amp;mode=compose&amp;action=quotepost&amp;p=739214"><img src="./styles/rinDark/imageset/en/icon_contact_pm.gif" alt="Send private message" title="Send private message" /></a> &nbsp;</div> <div class="gensmall" style="float: right;">  <span style="vertical-align: 4px;"></span> <a href="./report.php?f=10&amp;p=739214"><img src="./styles/rinDark/imageset/en/icon_post_report.gif" alt="Report this post" title="Report this post" /></a>  </div></td>
+	
+		</tr>
+
+	<tr>
+		<td class="spacer" colspan="2" height="1"><img src="images/spacer.gif" alt="" width="1" height="1" /></td>
+	</tr>
+	</table>
+
+	<table width="100%" cellspacing="1" class="tablebg">
+	<tr align="center">
+		<td class="cat">
+		
+		<div id="search-box_thread">
+			<form method="post" id="topic-search" action="./search.php">
+				<input class="inputbox search tiny"  type="text" name="keywords" id="search_keywords" size="22" value="Search this topic…" onclick="if(this.value=='Search this topic…')this.value='';" onblur="if(this.value=='')this.value='Search this topic…';" />
+				<input class="button1" type="submit" value="Search" />
+				<input type="hidden" value="59237" name="t" />
+				<input type="hidden" value="msgonly" name="sf" />
+			</form>
+		</div>
+		
+		<form name="viewtopic" method="post" action="./viewtopic.php?f=10&amp;t=59237"><span class="gensmall">Display posts from previous:</span> <select name="st" id="st"><option value="0" selected="selected">All posts</option><option value="1">1 day</option><option value="7">7 days</option><option value="14">2 weeks</option><option value="30">1 month</option><option value="90">3 months</option><option value="180">6 months</option><option value="365">1 year</option></select>&nbsp;<span class="gensmall">Sort by</span> <select name="sk" id="sk"><option value="a">Author</option><option value="t" selected="selected">Post time</option><option value="s">Subject</option></select> <select name="sd" id="sd"><option value="a" selected="selected">Ascending</option><option value="d">Descending</option></select>&nbsp;<input class="btnlite" type="submit" value="Go" name="sort" /></form></td>
+	</tr>
+	</table>
+	
+
+	<table width="100%" cellspacing="1">
+	<tr>
+		<td align="left" valign="middle" nowrap="nowrap">
+		<!--<a href="./posting.php?mode=post&amp;f=10"><img src="./styles/rinDark/imageset/en/button_topic_new.gif" alt="Post new topic" title="Post new topic" /></a>&nbsp;--><a href="./posting.php?mode=reply&amp;f=10&amp;t=59237"><img src="./styles/rinDark/imageset/en/button_topic_reply.gif" alt="Reply to topic" title="Reply to topic" /></a>
+		</td>
+		
+			<td class="nav" valign="middle" nowrap="nowrap">&nbsp;Page <strong>1</strong> of <strong>161</strong><br /></td>
+			<td class="gensmall" nowrap="nowrap">&nbsp;[ 2410 posts ]&nbsp;</td>
+			<td class="gensmall" width="100%" align="right" nowrap="nowrap"><b><a href="#" onclick="jumpto(); return false;" title="Click to jump to page…">Go to page</a> <strong>1</strong><span class="page-sep">, </span><a href="./viewtopic.php?f=10&amp;t=59237&amp;start=15">2</a><span class="page-sep">, </span><a href="./viewtopic.php?f=10&amp;t=59237&amp;start=30">3</a><span class="page-sep">, </span><a href="./viewtopic.php?f=10&amp;t=59237&amp;start=45">4</a><span class="page-sep">, </span><a href="./viewtopic.php?f=10&amp;t=59237&amp;start=60">5</a><span class="page-dots"> ... </span><a href="./viewtopic.php?f=10&amp;t=59237&amp;start=2400">161</a> &nbsp;<a href="./viewtopic.php?f=10&amp;t=59237&amp;start=15">Next</a></b></td>
+		
+	</tr>
+	</table>
+
+</div>
+
+<div id="pagefooter"></div>
+
+<br clear="all" />
+<table class="tablebg" width="100%" cellspacing="1" cellpadding="0" style="margin-top: 5px;">
+	<tr>
+		<td class="row5">
+			<p class="breadcrumbs"><a class="breadcrumbs" href="./index.php">Board index</a> &#187; <a class="breadcrumbs" href="./viewforum.php?f=27">English Forums</a> &#187; <a class="breadcrumbs" href="./viewforum.php?f=10">Main Forum</a></p>
+			
+		<div id="search-box">
+			<form method="post" id="topic-search" action="./search.php">
+				<input class="inputbox search tiny"  type="text" name="keywords" id="search_keywords" size="22" value="Search this topic…" onclick="if(this.value=='Search this topic…')this.value='';" onblur="if(this.value=='')this.value='Search this topic…';" />
+				<input class="button1" type="submit" value="Search" />
+				<input type="hidden" value="59237" name="t" />
+				<input type="hidden" value="msgonly" name="sf" />
+				<input type="hidden" name="terms" value="any" />
+			</form>
+		</div>
+
+
+		</td>
+	</tr>
+	</table>
+	<br clear="all" />
+
+	<table class="tablebg" width="100%" cellspacing="1">
+	<tr>
+		<td class="cat"><h4>Who is online</h4></td>
+	</tr>
+	<tr>
+		<td class="row1"><p class="gensmall">Users browsing this forum: <a href="./memberlist.php?mode=viewprofile&amp;u=2849627">_Vekt0r_</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=615843">Ac7avis</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=2360562">ackackack19</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=2426225">actor.ltx</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=2663171">alvahn</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=2984043">andreandrede</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=3646405">Andrew Alexander khairel</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=3230273">anon909</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=1849779">askahjksdlfgh</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=3728647">attemptn</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=995707">b.rizzle</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=3425684">BBABC257</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=910241">Ben17</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=3038818">bgleaks</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=3625237">Bizmarkie76</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=1673785">blue77100</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=640149">bobsnee</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=1261682">briganto</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=626430">Cabara</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=3091257">caiocahh00</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=3626974">cernobroke86</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=1861631">chris95th</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=1230568">coronachicken72</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=485531">cp49100</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=2674260">csrinruein</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=3326895">DarKnight_594</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=1031857">dbdevin</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=2473618">Dean dangerous</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=436632">demde</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=3410413">dibrosbk</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=516480">dos1881</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=660087">Dreamer1971</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=635006">eagle79</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=1578329">ElpamaZ21</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=3326506">EqRus</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=3468476">euterdepresso</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=1596294">eyedea</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=1178367">FilthyRaccoon69</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=3319736">FLYFRG1</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=2176463">Forenzi</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=718287">goober53</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=2296801">Grass_Prophet</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=1865273">Guaiguai</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=3939087">henryjacobson</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=1678596">hitman1230987</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=1611010">iamdios</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=1489294">ibfrhn</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=3743424">ItzRellz</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=3844563">jcj94114</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=3912177">Jeff1234567</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=3228119">jonastheman</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=2010314">kbgo</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=1026824">Kopasus</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=2229080">lecheflan01</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=3064703">loliwibu</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=647363">lomo</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=3500942">Lyserjik</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=1636206">Lyulyu</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=3407516">Maravolya</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=787348">Mezooooo</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=2354019">miasaur</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=3461972">Mugiga</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=3418257">Mythpat2024</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=2573380">Naitik571</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=2370193">natael_v</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=3942103">Natsue</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=2401378">Nerosvart</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=1293662">NightSheep15</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=1137079">Nutlike</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=627858">ogro227</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=1305255">onidalas_7</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=737828" style="color: #00BFBF;" class="username-coloured">orbittwz</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=2583621">panicrew</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=741862">phosphor</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=3856257">Pokhanpat</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=1695707">PPGX</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=3056423">PROP3</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=942399">punzme</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=3962945">qazwsxwedcrfv</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=809806">qelp</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=3254628">qwertisxe</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=990182">R54KcAuzMKUe</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=3421913">ram u</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=3888336">Rana Huzaefa Ishtiaq</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=1817563">renhoyo</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=1958278">Resist_Rise</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=2148725">rickityrick999</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=1096672">rintemp</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=2134261">RollingSkull</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=3038529">RRS1912</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=3171651">ruri233</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=3275050">s0mbra</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=710995">Saccaroze</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=1189394">SaKage</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=1176925">skate432</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=1756445">slander</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=2672777">someoneidontknow1</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=3954998">Spike26000</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=1929422">SSaad</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=3591751">SSW1418</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=2610408">staravia</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=3376962">starsyde77</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=3261087">StirFryWonton</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=3941769">surprised_cat</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=1498956">swara_1st</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=1105879">tahzib1451</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=688482">tara-n-tool</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=472770">Temil2006</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=2579295">TheWanderingNPC</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=1066590">tsk000</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=3123374">tuna1999z</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=882168">ultragunner</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=659712">Umag</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=2486096">Upsldes</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=3889383">vaultkeeper_54</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=3626758">vrxtnsh</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=3632057">wolf45</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=1049731">Xaaci</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=1101981">Ydh652</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=2035047">Zage</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=2055115">zealbean</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=1620372">Zivers</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=1978018">|l|l|l|l|l|l|</a> and 64 guests</p></td>
+	</tr>
+	</table>
+
+
+<br clear="all" />
+	
+
+<table width="100%" cellspacing="1">
+<tr>
+	<td width="40%" valign="top" nowrap="nowrap" align="left"></td>
+	<td align="right">
+	<form method="post" name="jumpbox" action="./viewforum.php" onsubmit="if(document.jumpbox.f.value == -1){return false;}">
+
+	<table cellspacing="0" cellpadding="0" border="0">
+	<tr>
+		<td nowrap="nowrap"><span class="gensmall">Jump to:</span>&nbsp;<select name="f" onchange="if(this.options[this.selectedIndex].value != -1){ document.forms['jumpbox'].submit() }">
+
+		
+			<option value="-1">Select a forum</option>
+		<option value="-1">------------------</option>
+			<option value="26">Russian Forums (Форумы)</option>
+		
+			<option value="5">&nbsp; &nbsp;Новости</option>
+		
+			<option value="1">&nbsp; &nbsp;Общий форум</option>
+		
+			<option value="2">&nbsp; &nbsp;Counter Strike</option>
+		
+			<option value="3">&nbsp; &nbsp;Сервер cs.rin.ru</option>
+		
+			<option value="4">&nbsp; &nbsp;Книга жалоб</option>
+		
+			<option value="9">&nbsp; &nbsp;Читы и Читеры</option>
+		
+			<option value="6">&nbsp; &nbsp;Оффтопик</option>
+		
+			<option value="8">&nbsp; &nbsp;Чемпионат</option>
+		
+			<option value="11">&nbsp; &nbsp;Опросы</option>
+		
+			<option value="27">English Forums</option>
+		
+			<option value="10" selected="selected">&nbsp; &nbsp;Main Forum</option>
+		
+			<option value="29">&nbsp; &nbsp;&nbsp; &nbsp;Releases</option>
+		
+			<option value="32">&nbsp; &nbsp;&nbsp; &nbsp;Standalones</option>
+		
+			<option value="38">&nbsp; &nbsp;&nbsp; &nbsp;Other Gaming Platforms</option>
+		
+			<option value="41">&nbsp; &nbsp;&nbsp; &nbsp;Temporarily Restricted Topics</option>
+		
+			<option value="14">&nbsp; &nbsp;Off Topic</option>
+		
+			<option value="20">&nbsp; &nbsp;Developer Forum</option>
+		
+			<option value="22">&nbsp; &nbsp;Steam Content Sharing</option>
+		
+			<option value="19">&nbsp; &nbsp;Foreign Languages Forum</option>
+		
+			<option value="15">&nbsp; &nbsp;Archive</option>
+		
+			<option value="31">&nbsp; &nbsp;&nbsp; &nbsp;Ancient Threads</option>
+		
+			<option value="24">&nbsp; &nbsp;Junk</option>
+		
+
+		</select>&nbsp;<input class="btnlite" type="submit" value="Go" /></td>
+	</tr>
+	</table>
+
+	</form>
+</td>
+</tr>
+</table>
+<table width="100%" cellspacing="1">
+<tr>
+	<td align="right" valign="top" nowrap="nowrap"><span class="gensmall">You <strong>can</strong> post new topics in this forum<br />You <strong>can</strong> reply to topics in this forum<br />You <strong>can</strong> edit your posts in this forum<br />You <strong>cannot</strong> delete your posts in this forum<br />You <strong>cannot</strong> post attachments in this forum<br /></span></td>
+</tr>
+</table>
+<br clear="all" />
+
+
+</div>
+
+<div id="wrapfooter">
+    <br><br><br>
+	
+	<span class="copyright">Powered by <a href="https://www.phpbb.com/">phpBB</a>&reg; Forum Software &copy; phpBB Group
+	</span>
+	<br><br>
+</div>
+	
+		</td>
+	</tr>
+	<br>
+</table>
+	<br>
+</body>
+</html>

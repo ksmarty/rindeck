@@ -1,0 +1,684 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" dir="ltr" lang="en-gb" xml:lang="en-gb">
+<head>
+
+<meta http-equiv="content-type" content="text/html; charset=UTF-8" />
+<meta http-equiv="content-language" content="en-gb" />
+<meta http-equiv="content-style-type" content="text/css" />
+<meta http-equiv="imagetoolbar" content="no" />
+<meta name="resource-type" content="document" />
+<meta name="distribution" content="global" />
+<meta name="keywords" content="" />
+<meta name="description" content="Cracking Steam and coding Steam related tools and emulators since 2003. Get all Steam games you want and play them the way you want to - for free!" />
+<meta name="robots" content="noindex,nofollow" />
+
+<title>CS RIN - Steam Underground &bull; View topic - Forum rules [last updated: 01.12.26]</title>
+
+<link rel="alternate" type="application/atom+xml" title="Feed - CS RIN - Steam Underground" href="https://cs.rin.ru/forum/feed.php" /><link rel="alternate" type="application/atom+xml" title="Feed - All forums" href="https://cs.rin.ru/forum/feed.php?mode=forums" /><link rel="alternate" type="application/atom+xml" title="Feed - New Topics" href="https://cs.rin.ru/forum/feed.php?mode=topics" /><link rel="alternate" type="application/atom+xml" title="Feed - Active Topics" href="https://cs.rin.ru/forum/feed.php?mode=topics_active" /><link rel="alternate" type="application/atom+xml" title="Feed - Forum - Releases" href="https://cs.rin.ru/forum/feed.php?f=29" /><link rel="alternate" type="application/atom+xml" title="Feed - Topic - Forum rules [last updated: 01.12.26]" href="https://cs.rin.ru/forum/feed.php?f=29&amp;t=44034" />
+
+<link rel="stylesheet" href="./styles/rinDark/theme/stylesheet.css" type="text/css" />
+<!-- <script type="text/javascript" src="./mobiquo/tapatalkdetect.js"></script> -->
+<script type="text/javascript" src="./styles/subsilver2/template/forum_fn.js"></script>
+<!-- <script type="text/javascript" src="//yandex.st/share/share.js" charset="utf-8"></script>-->
+<script type="text/javascript">
+// <![CDATA[
+
+
+function popup(url, width, height, name)
+{
+	if (!name)
+	{
+		name = '_popup';
+	}
+
+	window.open(url.replace(/&amp;/g, '&'), name, 'height=' + height + ',resizable=yes,scrollbars=yes,width=' + width);
+	return false;
+}
+
+function jumpto()
+{
+	var page = prompt('Enter the page number you wish to go to:', '1');
+	var per_page = '';
+	var base_url = '';
+
+	if (page !== null && !isNaN(page) && page == Math.floor(page) && page > 0)
+	{
+		if (base_url.indexOf('?') == -1)
+		{
+			document.location.href = base_url + '?start=' + ((page - 1) * per_page);
+		}
+		else
+		{
+			document.location.href = base_url.replace(/&amp;/g, '&') + '&start=' + ((page - 1) * per_page);
+		}
+	}
+}
+
+/**
+* Find a member
+*/
+function find_username(url)
+{
+	popup(url, 760, 570, '_usersearch');
+	return false;
+}
+
+/**
+* Mark/unmark checklist
+* id = ID of parent container, name = name prefix, state = state [true/false]
+*/
+function marklist(id, name, state)
+{
+	var parent = document.getElementById(id);
+	if (!parent)
+	{
+		eval('parent = document.' + id);
+	}
+
+	if (!parent)
+	{
+		return;
+	}
+
+	var rb = parent.getElementsByTagName('input');
+	
+	for (var r = 0; r < rb.length; r++)
+	{
+		if (rb[r].name.substr(0, name.length) == name)
+		{
+			rb[r].checked = state;
+		}
+	}
+}
+
+
+
+// ]]>
+
+// RIN donation overlay
+//subsilver2
+window.onload = onloadFunction;
+//proSilver
+if (!(typeof onload_functions === 'undefined')) {
+	onload_functions.push('onloadFunction();');
+} 
+
+function overlayconfirm() {
+  document.getElementById("overlay").style.display = "none";
+  document.cookie = "csrin_overlay=0; path=/forum; max-age=31536000";
+}
+
+function onloadFunction()
+{
+    // RIN donation overlay
+    // if cookie NOT set, display
+    var decodedCookie = decodeURIComponent(document.cookie);
+    if (decodedCookie.search("csrin_overlay=0") === -1)
+    {
+        //document.getElementById("overlay").style.display = "block";
+    }
+}
+
+// RIN: load page in the background
+function loadAsync(page, returnTarget, returnText, returnClass) {
+    var xhttp = new XMLHttpRequest();
+    xhttp.onload = () => {
+        if (xhttp.readyState === XMLHttpRequest.DONE) {
+            if (xhttp.status === 200) {
+                console.log("yay");
+                var successText = document.createElement("span");
+                successText.innerHTML = returnText;
+                successText.className = returnClass;
+                returnTarget.replaceWith(successText);
+            } else {
+                console.error(xhttp.statusText);
+            }
+        }
+    };
+    xhttp.open("GET", page, true);
+    xhttp.send();
+}
+
+// RIN image resizer
+function resizeimg(img)
+{
+    if (img.style.maxHeight == 'none')
+        img.style.maxHeight = '250px';
+    else
+        img.style.maxHeight = 'none';
+}
+</script>
+
+<!-- Malicious filehosts -->
+<script type="text/javascript">
+function reveal_unsafe(e) {
+  e.style.display = "none";
+  e.parentElement.getElementsByClassName('link_unsafe')[0].style.display = "inline";
+}
+</script>
+<style></style>
+<style>
+.link_unsafe_overlay {
+  --warning-color: red;
+  border-style:dashed;
+  border-color: var(--warning-color);
+  border-width: thin;
+  width: fit-content;
+  display: inline-block;
+  color: var(--warning-color);
+}
+
+.link_unsafe_overlay2 {
+  --warning-color: orange;
+  border-style:dashed;
+  border-color: var(--warning-color);
+  border-width: thin;
+  width: fit-content;
+  display: inline-block;
+  color: var(--warning-color);
+}
+
+.link_unsafe_reveal {
+  cursor: pointer;
+  color: #AAAAAA;
+}
+
+.link_unsafe {
+  display: none;
+}
+
+.link_unsafe_note {
+  font-size: 0.8em;
+  vertical-align: super;
+  position: relative;
+}
+
+.tooltip {
+  border-bottom: 1px dotted green;
+  color: green;
+  cursor: pointer;
+}
+
+.tooltiptext {
+  visibility: hidden;
+  font-size: 1.3em;
+  width: 22em;
+  color: var(--warning-color);
+  background-color: black;
+  text-align: center;
+  padding: 0.5em 0.5em;
+  border-radius: 6px;
+  position: absolute;
+  cursor: default;
+  z-index: 1;
+  top: 100%;
+  left: -13em;
+}
+
+.tooltip:hover .tooltiptext {
+  visibility: visible;
+}
+</style>
+
+<!-- Donation overlay --><!-- duplicated here because of caching issues -->
+<style>
+#overlay {
+  position: fixed;
+  width: 40%;
+  height: 40%;
+  top: 50%;
+  left: 50%;
+  margin-right: -50%; 
+  right: 0;
+  bottom: 0;
+  min-width: 300px;
+  min-height: 300px;
+  background-color: rgba(0,0,0,0.9);
+  z-index: 2;
+  transform: translate(-50%, -50%);
+  border: 1px solid #777777;
+  display: none;
+}
+
+#overlaytext {
+  position: absolute;
+  top: 10%;
+  left: 10%;
+  font-size: 1.2em;
+  color: white;
+  transform: translate(-5%,-5%);
+  -ms-transform: translate(-5%,-5%);
+}
+
+#overlayconfirmbtn {
+  position: absolute;
+  left: 50%;
+  transform: translate(-50%, -50%); 
+  bottom: 0px;
+  font-size: 1.2em;
+  padding: 1px 5px;
+}
+</style>
+<!-- RIN: image resize and page stretch fix -->
+<style>
+.postbody img,
+.postbody ~ table img {
+  max-width: 95%;
+  max-height: 250px;
+}
+</style>
+
+</head>
+<body class="ltr">
+
+<!-- Donation overlay -->
+<div id="overlay">
+  <div id="overlaytext">
+  <p align="center">We need your help!</p>
+  <br /><br />
+  <p>For 17 years, this forum has served us as a platform for sharing games with each other, graciously hosted by the owner of RIN for all this time. Sadly, he can no longer afford our server.</p>
+  <br /><br />
+  <p>To keep this forum alive, we need your help with covering the hosting expenses.</p>
+  <br /><br />
+  <p>For more information, click <a href="../donate" target="_blank" onclick="overlayconfirm()">here</a>.</p>
+  
+  </div>
+  <a id="overlayconfirmbtn" onclick="overlayconfirm()" href="javascript:overlayconfirm();">Close</a>
+</div>
+
+<table align="center" width="100%" class="bodyline">
+	<tr>
+		<td>
+<a name="top"></a>		
+<div id="wrapheader">
+
+	<div id="logodesc">
+		<table width="100%" cellspacing="0">
+		<tr>
+			<td><a href="./index.php"><img src="./styles/rinDark/imageset/site_logo-2.png" alt="Logo" title="Logo" /></a></td>
+			<td width="100%" align="center"><h1>CS RIN - Steam Underground</h1><span class="gen">cs.rin.ru | csrin.org | The password is usually one of these.</span></td>
+		</tr>
+		</table>
+	</div>
+
+	<div id="menubar">
+		<table width="100%" cellspacing="0">
+		<tr>
+			<td class="genmed">
+				<a href="../rules"><img src="./styles/rinDark/theme/images/icon_mini_rules.gif" width="14" height="14" alt="*" /> Forum rules</a>
+                &nbsp;:: &nbsp;<a href="../donate"><img src="./styles/rinDark/theme/images/icon_donate.gif" width="14" height="14" alt="*" /> Donate</a>
+			</td>
+			<td class="genmed" align="right">
+                <a href="chat.php"><img src="./styles/rinDark/theme/images/icon_mini_irc.gif" width="14" height="14" alt="*" /> Chat</a>
+				&nbsp;:: &nbsp;<a href="./viewtopic.php?f=43&amp;t=98158"><img src="./styles/rinDark/theme/images/icon_mini_faq.gif" width="12" height="13" alt="*" /> FAQ</a><!--<sup style="color:#FF0000;"> new!</sup>-->
+				&nbsp;:: &nbsp;<a href="./memberlist.php"><img src="./styles/rinDark/theme/images/icon_mini_members.gif" width="12" height="13" alt="*" /> Members</a>
+			</td>
+		</tr>
+		</table>
+		<br>
+		<table width="100%" cellspacing="0">
+		<tr>
+			<td class="genmed">
+				 <a href="./ucp.php"><img src="./styles/rinDark/theme/images/icon_mini_profile.gif" width="12" height="13" alt="*" /> User Control Panel</a> &nbsp;:: &nbsp;<a href="./ucp.php?i=pm&amp;folder=inbox"><img src="./styles/rinDark/theme/images/icon_mini_message.gif" width="12" height="13" alt="*" /> <strong>0</strong> new messages</a>
+			</td>
+			<td class="genmed" align="right">
+				<a href="./search.php"><img src="./styles/rinDark/theme/images/icon_mini_search.gif" width="12" height="13" alt="*" /> Search</a>
+                        &nbsp;:: &nbsp;<a href="./ucp.php?mode=logout&amp;sid=9ca4b7ca13538c3e827a92731317cd69"><img src="./styles/rinDark/theme/images/icon_mini_login.gif" width="12" height="13" alt="*" /> Logout [ ksmarty ]</a>
+				
+			</td>
+		</tr>
+		</table>
+		
+		<table width="100%" cellspacing="0">
+		<tr>
+			<td class="genmed">
+				
+			</td>
+		</tr>
+		</table>
+	</div>
+
+	<div id="datebar">
+		<table width="100%" cellspacing="0">
+			<td class="gensmall">Last visit was: Tuesday, 20 Oct 2026, 21:10</td>
+            
+			<td class="gensmall" align="right">It is currently Sunday, 13 Dec 2026, 00:32<br /></td>
+		</tr>
+		</table>
+	</div>
+
+	<div>
+		<table width="100%" cellspacing="0">
+		<br>
+		<tr>
+			<td class="genmed" align="right"></td>
+		</tr>
+		</table>
+</div>
+</div>
+
+<div id="wrapcentre">
+
+	
+	<p class="searchbar">
+		<span style="float: left;"><a href="./search.php?search_id=unanswered">View unanswered posts</a> | <a href="./search.php?search_id=active_topics">View active topics</a></span>
+		
+		<span style="float: right;"><a href="./search.php?search_id=unreadposts">View unread posts</a> | <a href="./search.php?search_id=newposts">View new posts</a> | <a href="./search.php?search_id=egosearch">View your posts</a></span>
+		
+	</p>
+	
+
+	<br style="clear: both;" />
+
+	<table class="tablebg" width="100%" cellspacing="1" cellpadding="0" style="margin-top: 5px;">
+	<tr>
+		<td class="row5">
+			<p class="breadcrumbs"><a class="breadcrumbs" href="./index.php">Board index</a> &#187; <a class="breadcrumbs" href="./viewforum.php?f=27">English Forums</a> &#187; <a class="breadcrumbs" href="./viewforum.php?f=10">Main Forum</a> &#187; <a class="breadcrumbs" href="./viewforum.php?f=29">Releases</a></p>
+			
+		<div id="search-box">
+			<form method="post" id="topic-search" action="./search.php">
+				<input class="inputbox search tiny"  type="text" name="keywords" id="search_keywords" size="22" value="Search this topic…" onclick="if(this.value=='Search this topic…')this.value='';" onblur="if(this.value=='')this.value='Search this topic…';" />
+				<input class="button1" type="submit" value="Search" />
+				<input type="hidden" value="44034" name="t" />
+				<input type="hidden" value="msgonly" name="sf" />
+				<input type="hidden" name="terms" value="any" />
+			</form>
+		</div>
+
+
+		</td>
+	</tr>
+	</table>
+
+	<br />
+
+<div id="pageheader">
+	<h2><a class="titles" href="./viewtopic.php?f=29&amp;t=44034"><span style="color:#BF0000;">[</span><span style="color:#BF0000;font-size: 0.9em;">Important</span><span style="color:#BF0000;">]</span> Forum rules [last updated: 01.12.26]</a></h2>
+	<br>
+
+	<p class="gensmall"></p>
+
+</div>
+
+<br clear="all" /><br />
+
+<div id="pagecontent">
+
+	<table width="100%" cellspacing="1">
+	<tr>
+		<td align="left" valign="middle" nowrap="nowrap">
+		<a href="./posting.php?mode=reply&amp;f=29&amp;t=44034"><img src="./styles/rinDark/imageset/en/button_topic_locked.gif" alt="This topic is locked, you cannot edit posts or make further replies." title="This topic is locked, you cannot edit posts or make further replies." /></a>
+		</td>
+		
+			<td class="nav" valign="middle" nowrap="nowrap">&nbsp;Page <strong>1</strong> of <strong>1</strong><br /></td>
+			<td class="gensmall" nowrap="nowrap">&nbsp;[ 1 post ]&nbsp;</td>
+			<td class="gensmall" width="100%" align="right" nowrap="nowrap"></td>
+		
+	</tr>
+	</table>
+
+	<table class="tablebg" width="100%" cellspacing="1">
+	<tr>
+		<td class="cat">
+			<table width="100%" cellspacing="0">
+			<tr>
+				<td class="nav" nowrap="nowrap">&nbsp;
+				<a href="./viewtopic.php?uid=956283&amp;f=29&amp;t=44034&amp;watch=topic&amp;start=0&amp;hash=e7d3e3f7" title="Subscribe topic">Subscribe topic</a> | <a href="./viewtopic.php?f=29&amp;t=44034&amp;bookmark=1&amp;hash=e7d3e3f7" title="Bookmark topic">Bookmark topic</a> | <a href="./viewtopic.php?f=29&amp;t=44034&amp;view=print" title="Print view">Print view</a> | <a href="./memberlist.php?mode=email&amp;t=44034" title="E-mail friend">E-mail friend</a>
+				</td>
+				<td class="nav" align="right" nowrap="nowrap"><a href="./viewtopic.php?f=29&amp;t=44034&amp;view=previous">Previous topic</a> | <a href="#unread">First unread post</a> | <a href="./viewtopic.php?f=29&amp;t=44034&amp;view=next">Next topic</a>&nbsp;</td>
+			</tr>
+			</table>
+		</td>
+	</tr>
+
+	</table>
+
+
+	<table class="tablebg" width="100%" cellspacing="1">
+	
+		<tr>
+			<th>Author</th>
+			<th>Message</th>
+		</tr>
+	<tr class="row1">
+
+			<td align="center" valign="middle">
+				<a name="unread"></a><a name="p459847"></a>
+				<b class="postauthor" style="color: #BF0000">RessourectoR</b>
+			</td>
+			<td width="100%" height="25">
+				<table width="100%" cellspacing="0">
+				<tr>
+				
+					<td class="gensmall" width="100%"><div style="float: left;"><br><a href="./viewtopic.php?p=459847&amp;f=29#p459847"><img src="./styles/rinDark/imageset/icon_post_target_unread.gif" width="12" height="9" alt="Unread post" title="Unread post" /></a>&nbsp;<b>Post subject:</b> Forum rules [last updated: 01.12.26]&nbsp;&nbsp;&nbsp;</div><div style="float: right;"><b>Posted:</b> Monday, 30 Nov 2026, 20:19&nbsp;&nbsp;&nbsp;</div></td>
+				</tr>
+				</table>
+			</td>
+		</tr>
+		
+		<tr class="row1">
+
+			<td valign="top" class="profile">
+				<table cellspacing="4" align="center" width="150">
+			
+				<tr>
+					<td class="postdetails">Administrator</td>
+				</tr>
+			
+				<tr>
+					<td><img src="./download/file.php?avatar=217703_1735776562.png" width="120" height="120" alt="User avatar" /></td>
+				</tr>
+			
+				</table>
+
+				<span class="postdetails">
+				
+					<b>Joined:</b> Tuesday, 15 Nov 2005, 11:09<br /><b>Posts:</b> 12686
+				</span>
+
+			</td>
+			<td valign="top">
+				<table width="100%" cellspacing="5">
+				<tr>
+					<td>
+					
+
+						<div class="postbody"><span style="font-size: 240%; line-height: normal"><span style="color: #BF0000"><span style="font-weight: bold">Forum rules</span></span></span><br /><span style="font-size: 85%; line-height: normal"><span style="font-style: italic">For feedback, questions or any concerns regarding these rules, send a PM to one of our <a href="https://cs.rin.ru/forum/memberlist.php?mode=leaders" class="postlink" rel="nofollow">moderators</a> (green usercolors) or post in the Off Topic section.</span></span><br /><br />- <span style="font-weight: bold">By using the forum, you state that you agree with these rules and that you have understood them. If not, you may leave.</span><br />- <span style="font-weight: bold">Not reading the rules is a rules violation</span>  <img src="./images/smilies/icon_cool.gif" alt="8-)" title="Cool" /><br />- <span style="font-weight: bold">All registered users are bound by these rules.</span><br />- <span style="font-weight: bold">All rules that apply to posts also apply to the shoutbox.</span><br /><br /><div class="spoiler">
+<div style="margin-bottom: 2px;">
+<input value="Show" style="margin: 0px; padding: 0px; width: 60px; font-size: 10px;" onclick="if(this.closest('.spoiler').getElementsByTagName('div')[1].getElementsByTagName('div')[0].style.display != 'inline') { this.closest('.spoiler').getElementsByTagName('div')[1].getElementsByTagName('div')[0].style.display = 'inline'; this.innerText = ''; this.value = 'Hide'; } else { this.closest('.spoiler').getElementsByTagName('div')[1].getElementsByTagName('div')[0].style.display = 'none'; this.innerText = ''; this.value='Show'; }" type="button">
+<b>Changelog </b>
+</div>
+<div class="quotecontent" style="padding: 2px;"> <div style="display: none;"><span style="font-style: italic"><span style="font-size: 85%; line-height: normal">01.12.26 - § 4.11: linking to banned sites now forbidden<br />28.09.26 - § 4.11: linking to banned sites forbidden starting Dec 2026<br />23.09.26 - § 4.10: clarified attachment use<br />01.06.26 - § 4.11: removed safe mirror requirement<br />30.05.26 - § 4.11: allow torrent-only posts, expand what is considered for-profit uploading, require safe mirrors for uploads that use unsafe filehosters or link aggregators<br />03.03.26 - added security-reducing cracks to list of things that require staff approval<br />16.09.25 - updated § 4.7 to include exploits, vulnerabilities of software/services, methods for unauthorized access to services/platforms, resource abuse; updated § 4.11 to include sneakier for-profit activities<br />18.08.25 - added &quot;generic or overly verbose AI-generated text&quot; as spam example<br />20.07.25 - dissolved Tutorials subforum, moved topics into Archive and Off Topic<br />18.05.25 - added &quot;csrin.org&quot; as possible default password<br />13.05.25 - rewrite of § 4.2: No unnecessary use of box BBcodes, emphasis on using formatting only when it provides an improvement<br />10.05.25 - expanded § 4.11 against hidden promotion of uploader websites; uploads should be posted more on the forum directly<br />26.01.25 - § 6 ex. 6: password-protected links without the password in the same post are now considered spam<br />29.11.24 - added &quot;repeatedly asking for donations&quot; as spam example to § 6; use signatures for this<br />11.11.24 - added MS Store topic tag<br />24.05.24 - fixed subtitle on how to contact staff, new/restricted users cannot PM groups<br />03.12.23 - rewrite of § 4.11: main point of the rule is now that filehosters must have acceptable download experience<br />04.11.23 - § 5.7 now allows pre-release threads for games with closed beta test or similar<br />26.08.23 - rewrite of § 6 for a broader definition of spam, to include general low-effort posting behavior; rewrite of § 4.8 for easier understanding and allowing all Steam content<br />20.07.23 - updated § 1.2: include English translation for Russian posts made in English subforums<br />29.03.23 - updated § 3.9 to include harassment by unsolicited small talk<br />01.03.23 - rewrite of § 4.9: double posting now discouraged in general, exception explained; rewrite of § 5.5: clarified when bumping is available and appropriate<br />22.02.23 - removed online exploits from § 4.7<br />20.02.23 - § 4.7 rewritten; posting leaks, exploits a major cracking achievements requires prior staff approval<br />17.02.23 - removed reference to optional quick reply feature in § 4.6, rephrased § 2.1 regarding content removal<br />17.12.22 - slightly reworded and expanded § 5.1 <br />03.12.22 - clarification in § 4.2 and removal of some redundant definitions<br />13.11.22 - added § 5.7 &quot;Pre-Release threads&quot;<br />20.09.22 - fixed nonsense in 3.10<br />04.09.22 - rewrite of § 4.4 to align with current practice<br />01.09.22 - added § 3.10 on page layout stretching, updated § 8.2 on signature sizes<br />16.08.22 - fixed references to moderator groups<br />22.05.22 - small addition to § 4.1<br />03.09.21 - additional specifications regarding native PC games in § 4.8, rewording of § 4.1, corrected several typos<br />10.05.21 - small rewording in § 1.1 and § 4.8 about PC games on Windows, Linux and Mac<br />01.03.21 - slight clarification in § 1.1 and § 4.8 that this forum is for PC and Mac games only<br />01.07.20 - fixed capitalization of title and headings<br />30.06.20 - major updates to rules § 3.8, 4.11, 6.3 and 6.4: collecting user data without asking is forbidden, attempts at advertising and monetization of contributions are more strictly regulated - TL;DR: don&#39;t spam, don&#39;t try to make money from your posts or uploads<br />31.05.20 - § 9.1 Releases subforum is no longer restricted to Steam-related applications<br />30.05.20 - made it more clear in § 3.7 that we have no tolerance for hateful ideologies<br />25.05.20 - renamed Battle.net tag to Blizzard<br />12.05.20 - § 5.6 thread ownership transfer possible without asking owner<br />07.05.20 - added Battle.net topic tag<br />04.05.20 - rewrote first paragraph of § 4.2 to put more emphasis on reasonable use of special formatting<br />11.04.20 - creating secondary topic is only forbidden if existing topics were locked explicitly by a staff member<br />05.04.20 - explicitly disallowed the creation of secondary topics in case the main one is locked, § 5.1<br />19.02.20 - links should be accompanied by necessary passwords, § 6.3<br />01.12.19 - requesting remote activation now forbidden via § 4.5<br />23.06.19 - all rules that mention using private messages now cite that users who cannot send PMs are allowed to create a thread in Off Topic for their issue<br />21.06.19 - more accurate title for § 8.2<br />16.05.19 - rewrite of § 9.4 to accommodate for structural changes, such as all game threads being locked; updated § 9.6 due to threads no longer being moved to the archives automatically<br />05.05.19 - widened scope of § 3.7<br />02.05.19 - changed topic tag<br />06.03.19 - revised § 4.4 on gore, porn and nudity<br />25.02.19 - added § 4.11 on for-profit uploading<br />29.01.19 - added [Epic Store] tag<br />13.01.19 - § 4.8: fixed loophole regarding alternate means of sharing other than uploading and linking<br />22.09.18 - added § 3.9 on PM usage<br />30.08.18 - Steam Family Sharing added to § 4.5<br />15.08.18 - § 4.8 clarification: referring to other warez sites as sources is allowed<br />12.08.18 - Warez rule § 4.8 rewritten: Clear definition of allowed content; warez in general now forbidden<br />11.07.18 - monetizing link redirectors now forbidden via § 6.4<br />05.07.18 - new rule § 3.8 on private information, removed related punishment, minor fixes - thanks to Calahan and CAllMenemo495<br />26.06.18 - golden rule: added consideration for the chat<br />25.06.18 - added remark about waiting for an answer to the golden rule<br />23.06.18 - § 5.6: users are now expected to ask thread owners about ownership transfer first; staff only to be involved when necessary<br />14.03.18 - § 4.9 revised: double posting not allowed, regardless of auto-edit functionality<br />10.12.17 - added [UWP] tag<br />07.12.17 - updated topic tag colors in § 5.4.2<br />04.12.17 - minor fixes &#40;thanks Shadowghost&#41;<br />29.04.17 - updated § 1.5 on account deletion<br />20.12.16 - added [Oculus] tag<br />09.12.16 - minor changes to § 4.8 and § 6.3, linking sites that require registration is now allowed, unless if posted to advertise them; § 6.4 rewritten<br />29.11.16 - rewritten rule § 3.7 to be clearer and to be applicable to profiles<br />22.09.16 - added § 5.6 about thread ownership, added note about attachment size limit in § 4.10<br />02.09.16 - § 4.10: passwords other than &quot;cs.rin.ru&quot; now forbidden, renaming files to circumvent extension rules now forbidden<br />01.09.16 - § 4.10: multipart archives now forbidden, filesize limit back to 10MB, PM attachments should be temporary<br />25.07.16 - added § 4.8 as an exception for private messages &#40;§ 7&#41;, added preamble note about the shoutbox<br />23.07.16 - minor improvements to § 4.10<br />21.07.16 - added § 4.10: attachment restrictions<br />06.03.16 - updated § 4.8 to include torrents and magnet URIs<br />16.08.15 - updated link in § 4.5<br />23.06.15 - added FreeArc and SFX archives to § 4.8<br />18.05.15 - modifications to § 4.8 &#40;requests not explicitly forbidden, added NanoZip&#41;<br />16.05.15 - rewrote § 4.8, added GOG tag, moved changelog<br />12.05.15 - clarified scene uploads in rule § 4.8, changed § 9.1 description<br />13.12.14 - changed Main Forum purpose description<br />13.12.14 - removed GreenLuma example from § 5.1<br />10.04.14 - Added staff contact link<br />10.04.14 - Added § 5.2, shifted numbering in § 5, rewrote topic tag rule &#40;now § 5.4&#41;<br />06.04.14 - General revision: language &#40;many changes, but not in meaning&#41;, formatting &#40;paragraph signs&#41;<br />05.04.14 - New &quot;Other Gaming Platforms&quot; subforum: generalized some formulations, updated 1.1, 4.8, 5.1, 9.1, 9.2, 9.3<br />05.04.14 - Removed part about quote nesting, because board software takes care of this<br />05.04.14 - Removed Updates Database mentionings<br />30.04.13 - Updated rule 3.6<br />18.07.12 - Rule 4.5 &#40;Trading&#41; updated<br />01.05.11 - Updated SCS forum rules &#40;Game Bounty thread&#41;<br />13.10.10 - Updated SCS forum rules<br />27.08.08 - Changed first advice to &quot;By using the forum [..]&quot;<br />24.08.08 - Title capitalization<br />17.08.08 - General revision: expressions, syntax, rule 4.2, rule 4.5<br />12.08.08 - Updated 9.6 &#40;Archive subforums&#41;<br />23.07.08 - Fixed a bunch of spelling mistakes and typos - thanks to Shaman<br />22.07.08 - Added rule 2.1.4 Account deletion<br />22.07.08 - Bump rule corrected to 48 hours<br />21.07.08 - Numbers corrected<br />14.07.08 - Rules rewritten</span></span></div>
+</div>
+</div><br /><br /><br /><span style="font-size: 160%; line-height: normal">§ 1 <span style="color: #BF0000"><span style="font-weight: bold">General information</span></span></span><br /><ul><br />§ 1.1 <span style="color: #BF0000"><span style="font-weight: bold">Forum description</span></span><br /><ul>We are a community of developers, crackers and gamers that is built around Valve's Content Delivery Platform <span style="font-weight: bold">Steam</span>. The English part of this forum is the main place of the Non-Steam scene on the internet, while the Russian part is a Non-Steam gaming community with several servers. We create ways to get and play the fast-growing amount of games available on Steam, but for free and, if desired, without the need for Steam. So if you don't want to use Steam or simply need certain games on it, but for free, you can find lots of solutions here. And in case you're a cracker or coder, we can offer great expertise and documentation on Steam emulation, dynamic patching, content filesystems, server protocols and much more. <br />In April 2014, we introduced a new subforum for games that are not on Steam, but other distribution platforms for PC games on Windows, Linux and Mac operating systems, to allow the community to share and develop solutions for those as well. <br />Please note that we are not a common warez-forum.<br /></ul><br />§ 1.2 <span style="color: #BF0000"><span style="font-weight: bold">Spoken languages: Russian and English</span></span><br /><ul>This forum's common languages are Russian and English. It is allowed to speak English in the Russian part and Russian in the English part, but please keep it to a minimum. When posting in an English-speaking subforum, please add a machine translation to English to your post.</ul><br />§ 1.3 <span style="color: #BF0000"><span style="font-weight: bold">The team - staff and special usergroups</span></span><br /><ul>Don't ask to be a moderator. Doing so results in your chances of ever becoming one decreasing drastically. If we are in need of new moderators, the current staff will choose active and dedicated members that suit the job.<br />Most other usergroups require you to be active, especially active concerning their specific purpose, as well as having a recommendation from a current member of the group. The group moderator will decide whether you can join the group or not. If at some point you cease to meet the membership requirements of a group, you will be removed from it sooner or later.</ul><br />§ 1.4 <span style="color: #BF0000"><span style="font-weight: bold">Concerning your safety</span></span><br /><ul>We are concerned about removing any malicious content that could damage your computer or software in any shape or form, such as trojans and viruses, or which could expose any private information like personal details or login data, such as account stealers, keyloggers or any other kind of spyware and malware. While we try our best to keep the forum clean, we cannot be held responsible for any damage caused by anything that is posted here.<br />Therefore, make sure that you run programs that you do not trust or that have not been verified to be clean by moderators or experienced members within a program such as <a href="http://www.sandboxie.com/" class="postlink" rel="nofollow">Sandboxie</a> and that you keep your antivirus software and firewall up to date.<br />It has happened multiple times that users were careless when it came to posting screenshots or providing information on a problem. <span style="font-weight: bold">Be sure not to accidentally expose any private information such as account names/passwords, IP addresses, email addresses or IM contact information! We don't need them!</span> To learn more about this, read <a href="https://cs.rin.ru/forum/viewtopic.php?t=48813" class="postlink" rel="nofollow">here</a>.</ul><br />§ 1.5 <span style="color: #BF0000"><span style="font-weight: bold">Deleting user accounts</span></span><br /><ul>We might prune very old accounts that have never been used, or use it as a measure of punishment, as described in <span style="font-style: italic">§ 2.1</span>.<br />Refer to our privacy policy if you want to request deletion of your account.</ul></ul><br /><br /><br /><span style="font-size: 160%; line-height: normal">§ 2 <span style="color: #BF0000"><span style="font-weight: bold">Moderation and rules enforcement</span></span></span><br /><ul><br />§ 2.1 <span style="color: #BF0000"><span style="font-weight: bold">Punishments</span></span><br /><ul>Which punishment will be inflicted upon violation of the rules is decided by the moderator dealing with the violation. You'll find hints on the usual course of action on most of the rules listed here. Note that we are not bound by those hints; we may act differently depending on the situation.<br /><br /><ul><li> <span style="color: #BF0000"><span style="font-weight: bold">Post editing and removal</span></span><br /><ul>Posts related to rule violations may be edited or removed by staff to keep the forum clean and orderly. This especially applies to off topic discussions and other posts that do not contribute to the topic, even if a post should not directly violate a specific rule. This is a measure to keep topics organized and discussions productive, more than it is a punishment.<br />For information on what is considered a worthwhile contribution to a topic, see rules § 1 and § 4.1.</ul><br /><li> <span style="color: #BF0000"><span style="font-weight: bold">Warnings</span></span><br /><ul>For blatant and ignorant rules violations, warnings can be issued. Should you continuously show that you haven't read the rules through your behaviour, you can also get a warning. Warnings appear next to your posts, below your avatar and profile information.<br />Warnings expire (disappear) after 90 days, but should you manage to get 3 simultaneous warnings you will be permanently banned.</ul><br /><li> <span style="color: #BF0000"><span style="font-weight: bold">Bans</span></span><br /><ul>Bans occur automatically, through warnings. In special cases, however, users can also be banned directly without any preceding warnings. Special cases are, for example, if a user appears to be a former, now banned member who re-registered and/or repeatedly disturbs the peace of the forum. Generally, special cases are determined as such as the respective moderator sees fit.</ul><br /></li><li> <span style="color: #BF0000"><span style="font-weight: bold">Account deletion</span></span><br /><ul>This will be done to low-post-count accounts only - generally if the user has multiple accounts and/or posted malicious content and/or spammed (see <span style="font-style: italic">§ 4.3</span> and <span style="font-style: italic">§ 6</span>).</ul></li></ul></li></ul><br /><br />§ 2.2 <span style="color: #BF0000"><span style="font-weight: bold">No mini modding</span></span><br /><ul>This term describes normal members acting like moderators. <span style="font-weight: bold">Don't do this</span>. See <span style="font-style: italic">§ 2.3</span>.</ul><br />§ 2.3 <span style="color: #BF0000"><span style="font-weight: bold">Reporting posts</span></span><br /><ul>Use the report button <img src="https://cs.rin.ru/forum/styles/rinDark/imageset/en/icon_post_report.gif" alt="Image" onclick="resizeimg(this)" title="Click to resize" /> to notify the staff of rules violation or any other problem with a post or a user. Do not get yourself involved directly.<br />Abuse of the report feature will not be tolerated.</ul><br />§ 2.4 <span style="color: #BF0000"><span style="font-weight: bold">Staff authority and concerns</span></span><br /><ul>An administrator or moderator is always right when it comes to judging and punishing users. Never argue with a staff member. If you have questions or concerns regarding the rules or an action of a staff member, send a PM to either the person in question or the entire <a href="https://cs.rin.ru/forum/ucp.php?i=pm&amp;mode=compose&amp;g=344337" class="postlink" rel="nofollow">moderator team</a>. Do not create a new thread about your issue, unless you cannot send PMs with your account.</ul></li></ul><br /><br /><br /><span style="font-size: 160%; line-height: normal">§ 3 <span style="color: #BF0000"><span style="font-weight: bold">Behavior guidelines</span></span></span><br /><br /><ul>§ 3.1 <span style="color: #BF0000"><span style="font-weight: bold">Respect, tolerance and patience</span></span><br /><ul>Treat others with respect, especially those who contribute and are helpful. If you want to criticize someone, try to be constructive. Even if someone is new and acts stupid and you don't feel like helping them, better don't post at all. Be patient with newcomers and let the moderators deal with them, if necessary.<br />If someone is not respectful towards you, don't respond in the same manner to avoid disputes and flaming.</ul><br />§ 3.2 <span style="color: #BF0000"><span style="font-weight: bold">No flaming</span></span><br /><ul>Flaming and insulting other members will lead to warnings. If you see someone doing so, please report them. If someone flames you, it's no excuse for flaming back.</ul><br />§ 3.3 <span style="color: #BF0000"><span style="font-weight: bold">No thread hijacking</span></span><br /><ul>This tends to happen quite often. Hijacking a thread means to post unrelated comments and messages or to start (and continue) a different discussion that is not related to the topic. Stick to a thread's purpose and don't go off topic.</ul><br />§ 3.4 <span style="color: #BF0000"><span style="font-weight: bold">Take time to search and read!</span></span><br /><ul>Before you even think of posting, make sure you have <span style="font-weight: bold">used the search feature</span> and have <span style="font-weight: bold">read</span> existing posts and threads about your problem or the topic you want to research into.<br />Yes, we know. There's a lot of information to be found on this forum. Therefore, it is particularly important to read <span style="font-weight: bold">all announcements and stickied threads before you go and ask anything</span>! You can answer many questions by yourself with common sense and in no time at all.</ul><br />§ 3.5 <span style="color: #BF0000"><span style="font-weight: bold">No private applications/cracks</span></span><br /><ul>Do not talk about these! You are not allowed to request access to private stuff. If the author has decided not to share it, accept that.</ul><br />§ 3.6 <span style="color: #BF0000"><span style="font-weight: bold">No multiplayer cheats and game hacks</span></span><br /><ul>We do not support cheating in multiplayer games in any way. Please refrain from talking about anything related to online cheating and do not post cheats or hacks for the multiplayer aspect of any game, or that cause effects carrying over to multiplayer matches. Sharing singleplayer cheat codes, trainers and applications is allowed.</ul><br />§ 3.7 <span style="color: #BF0000"><span style="font-weight: bold">No discrimination or controversial topics</span></span><br /><ul>This forum as a whole is focused on cracking, games and internet media. We don't intend to turn it into a discussion platform for social issues. Subjects like religion, politics, social beliefs and similar fall into this category and should be avoided. We have a zero-tolerance policy regarding hateful ideologies. There is no place for discrimination or hate speech of any kind here and discussions or imagery that may lead to such will be removed.<br />This rule applies to all areas of the forum, in particular posts, user profiles, usernames and the shoutbox.</ul><br />§ 3.8 <span style="color: #BF0000"><span style="font-weight: bold">Respect personal privacy</span></span><br /><ul>Do not reveal, accidentally or otherwise, another person's private information, including, but not limited to, real name, e-mail addresses, IP addresses, location, contact information, Steam account details or profiles on social media or gaming platforms without the affected person's explicit consent. Any collection of information about users of this forum, such as through files or software released here, must be strictly opt-in.</ul><br />§ 3.9 <span style="color: #BF0000"><span style="font-weight: bold">Use private messages only when necessary</span></span><br /><ul>Most users are able to send private messages (PMs) to other users. Use PMs only when there is a real need for a private conversation. Do not use PMs for anything that can be discussed publicly on the forum, such as support for cracks and games, and do not harass users by initiating unsolicited small talk.</ul><br />§ 3.10 <span style="color: #BF0000"><span style="font-weight: bold">Do not break page layouts</span></span><br /><ul>Make sure that the content of your posts and your profile does not alter the page layout in any way. Specifically, make sure that your username does not stretch the profile column on viewtopic pages and that long strings without spaces in your posts or signature do not stretch the page horizontally. If a long string is unavoidable (e.g. with long URIs), you may use the spoiler BBCode to hide it by default.</ul></ul><br /><br /><br /><span style="font-size: 160%; line-height: normal">§ 4 <span style="color: #BF0000"><span style="font-weight: bold">Posting</span></span></span><br /><br /><ul>§ 4.1 <span style="color: #BF0000"><span style="font-weight: bold">The golden rule:</span> <span style="color: #FF0000"><span style="font-size: 140%; line-height: normal">Think before you post!</span></span></span><br /><ul>Whether it be a question, a reply to a question or participation in a discussion, ask yourself these questions: <br /><br /><span style="font-weight: bold">First:</span><br /><ul>- Does my post make any sense at all?<br />- Is it needed?</ul><br /><span style="font-weight: bold">If you want help:</span><br /><ul>- Is this the right forum and thread to post into?<br />- Have I searched the topic and made sure that my problem has not been solved or that my question has not been answered before?<br />- Have I searched the <a href="https://cs.rin.ru/forum/viewtopic.php?p=1926325#p1926325" class="postlink" rel="nofollow">FAQ</a> for a possible solution?<br />- Have I provided enough information and can others understand my request?<br />- If I have posted a question or request before, have I waited at least 48 hours before bringing it up again, be it in the same topic or another one?</ul><br /><span style="font-weight: bold">If you reply to a question:</span><br /><ul>- Does my post answer the question?</ul><br /><span style="font-weight: bold">In general and during discussions:</span><br /><ul>- Is my post intelligent, does it contribute in any way?<br />- Is my attitude positive and constructive when there's a problem needing to be solved?</ul></ul><br /><span style="font-size: 120%; line-height: normal"><span style="color: #FF0000"><span style="font-weight: bold">If any of these questions can be answered with 'no' in the given situations, don't post.</span></span></span><br /><br />§ 4.2 <span style="color: #BF0000"><span style="font-weight: bold">Quality, form and language</span></span><br /><ul>Think of your posts like e-mails, not like chat messages. Do not use formatting like colors, bold text or special font sizes in your replies, and do not write in all capital letters either. When posting large images or very long text that might not be interesting to most visitors of the topic, use the spoiler BBCode.<br />You are encouraged to use formatting in first posts of topics and complex replies such as tutorials, <span style="font-weight: bold">but only to add structure and improve readability</span>.<br />Do not use the spoiler or code box BBCodes for stylistic purposes, only to improve structure and readability.<br />Use proper punctuation and grammar as far as your knowledge goes. If you have problems with the English language, use an online translator or consider posting in the Foreign Languages Forum section instead.</ul><br />§ 4.3 <span style="color: #BF0000"><span style="font-weight: bold">No hacking, trojans, keyloggers and the like</span></span><br /><ul>Posting malicious content is not a good idea. Malicious content includes: Viruses, trojans, spyware like keyloggers and account stealers, malware and hacking tools, where hacking refers to &quot;intruding someone's computer or website&quot;. It's also forbidden to post any guides or source codes related to hacking personal computers.</ul><br />§ 4.4 <span style="color: #BF0000"><span style="font-weight: bold">No gore or porn</span></span><br /><ul>Embedding media that depicts gore, intense real-life violence, pornography and similar graphic content in your posts or profile is strictly forbidden. Links to content that may be unfit for minors should be marked as such (&quot;NSFW&quot;). Nudity should be kept to a minimum and will be removed to protect minors as staff see fit.<br />Games and games-related resources with such content are allowed to be discussed and shared in general, but specific games may be banned explicitly by staff.</ul><br />§ 4.5 <span style="color: #BF0000"><span style="font-weight: bold">No trading</span></span><br /><ul>In general, trading and asking for game accounts, CD keys, Steam Family Sharing, remote activation or similar is not allowed.<br />Exceptions: You are allowed to trade freely with other users using the Steam trading system for gifts, game items, coupons and so on <a href="https://cs.rin.ru/forum/viewtopic.php?f=10&amp;t=68689" class="postlink" rel="nofollow">here</a>. You are also allowed to give away invites to private torrent sites <a href="https://cs.rin.ru/forum/viewtopic.php?f=14&amp;t=32368" class="postlink" rel="nofollow">here</a>. Do not create new threads, but instead use the official ones and private messages.<br />The staff <span style="font-weight: bold">takes no responsibility</span> for any trades you make with users on this forum. All trading is done at your own risk.</ul><br />§ 4.6 <span style="color: #BF0000"><span style="font-weight: bold">Quotation limit</span></span><br /><ul>Don't quote long posts. Either remove the contents of the quote or address the user you are replying to by their name in your post.</ul><br />§ 4.7 <span style="color: #BF0000"><span style="font-weight: bold">Leaks, major cracking achievements and security-critical methods</span></span><br /><ul>The following are only allowed to be posted if a staff member has given permission:<br /><ul><li> Leaked material that is not intended for public access,<br /><li> major cracking achievements,<br /><li> major exploits or details about security vulnerabilities of any software, service or online platform,</li><li> methods for unauthorized access to or resource abuse of any services or platforms,</li><li> cracks and copyright protection bypass methods that require disabling security features of the operating system.</li></ul>If you are unsure whether this rule applies to content you wish to post, ask a staff member before posting.<br />This is meant to ensure that material or information that bears a disproportionately high risk of causing legal pressure or could harm the community in a different way is not made publicly accessible on this forum.</li></ul><br />§ 4.8 <span style="color: #BF0000"><span style="font-weight: bold">Warez</span></span><br /><ul><span style="font-style: italic">Warez</span> is an umbrella term for commercial software, video games, music and other media and entertainment content which is pirated, that is, freely shared without regards for copyright laws.<br /><span style="font-style: italic">PC games</span> are video games that were officially released for PCs running Windows, Linux or MacOS.<br /><br />In general, warez are not allowed to be uploaded, linked, otherwise provided access to, or requested in public on this forum. This rule does not apply to private messages.<br /><br />In order to make exceptions for sharing and discussion of PC games and other Steam content, the following content is allowed:<br /><ol style="list-style-type: decimal"><li> Software and files that can be used to circumvent copy protection and DRM measures of PC games (such as cracks and emulators),<br /><li> PC game files from any source, as long as the upload is not recognizable as a leaked scene group release as described <a href="https://en.wikipedia.org/wiki/Warez_scene#Release_procedure" class="postlink" rel="nofollow">here</a> (e.g. by containing a group name or the original container files),   </li><li> software that is closely relevant to the purpose of this forum as described in § 1.1 or to a discussion in an existing thread, as long as the discussion is on topic and does not violate any other rules,</li><li> additional paid content for a PC game (e.g. bonus items, soundtracks, artwork, guides or other DLCs),</li><li> all content released on Steam,</li><li> links to the homepages of sites that provide warez,</li><li> warez that were explicitly allowed in advance by a staff member.</li></ol></li></ul><br />§ 4.9 <span style="color: #BF0000"><span style="font-weight: bold">Double posting</span></span><br /><ul>Posting twice in a row in the same thread should be avoided. If the last post in a topic is yours, you should edit it (when adding new information or bumping it) instead of creating a new one.<br />An exception can be made for long contributory posts to enhance their structure and readability.</ul><br />§ 4.10 <span style="color: #BF0000"><span style="font-weight: bold">Attachments</span></span><br /><ul>Attachments shall be used for broadly useful files that benefit from permanent storage, such as cracks, tools and configuration files. For full games, DLCs, game updates, mods and so on, use external filehosting and cloud storage services.<br /><br /><ul>- Do not use them as a means of personal storage.<br />- Delete old attachments once they are no longer useful to the public.<br />- Use strong compression, like <a href="http://www.7-zip.org/" class="postlink" rel="nofollow">7-zip</a> with &quot;LZMA2 Ultra&quot; setting. RAR and ZIP are often inferior in compression ratio.<br />- Archives with multiple parts are not allowed.<br />- Passwords other than &quot;cs.rin.ru&quot; or &quot;csrin.org&quot; are not allowed.<br />- Renaming files to circumvent the allowed file extensions is not allowed (pack your file with 7-zip to upload arbitrary file types).</ul><br />If a file is too large to be uploaded but you think it should be an attachment on the forum, contact an administrator. Content restrictions from § 4.8 apply: Potentially illegal content other than cracks or game files, such as child pornography, will be removed immediately; the user in question will be banned, and their information may be forwarded to the authorities. We reserve the right to delete, edit or use any attachments as we see fit.</ul><br />§ 4.11 <span style="color: #BF0000"><span style="font-weight: bold">Advertising, problematic filehosters and for-profit uploading</span></span><br /><ul>Linking to banned sites (list <a href="https://cs.rin.ru/forum/viewtopic.php?f=10&amp;t=159345" class="postlink" rel="nofollow">here</a>) and linking to pastebins and link aggregators that include such links is not allowed.<br />Forum members that post content uploads regularly must always include direct download links or torrents in those posts. Do not make forum contributions solely for any form of monetary profit, for example by promoting your website, social media channels or any other services that allow you to monetize traffic, such as link aggregators and filehosters that pay out commissions.<br />Posts with download links to filehosters that require paid premium accounts for an acceptable download experience must also include less restricted mirrors, preferably from <a href="https://cs.rin.ru/forum/viewtopic.php?f=10&amp;t=95461" class="postlink" rel="nofollow">our list of recommended upload sites</a>.<br />Using monetizing link redirectors and promoting referral links is not allowed. Links may be protected and obfuscated by services and applications such as Filecrypt or encrypted pastebins, but using link aggregators or filehosters that allow you to monetize clicks may be considered for-profit uploading by staff and is regulated on a case-by-case basis.</ul></li></ul><br /><br /><br /><span style="font-size: 160%; line-height: normal">§ 5 <span style="color: #BF0000"><span style="font-weight: bold">Creating a thread</span></span></span><br />Make sure that you follow the posting rules when creating a thread. Also read the section-specific rules further down this post to avoid posting at the wrong place.<br />These rules do not apply to the Off Topic section.<br /><br /><ul>§ 5.1 <span style="color: #BF0000"><span style="font-weight: bold">Is it necessary?</span></span><br /><ul>Make sure that your problem or question has not been discussed anywhere on the forum before (by using the search feature!) and that all the announcements and stickies, especially the <a href="https://cs.rin.ru/forum/viewtopic.php?f=10&amp;t=47669" class="postlink" rel="nofollow">FAQ</a>, could not provide the information you seek.<br /><span style="font-weight: bold">If there are threads covering the subject, use them and post there!</span> This especially applies to all games, as they will most likely have a pre-existing main support thread. If the main thread was locked by staff, do neither create a new one about the respective game, nor continue the discussion in any other topic. If a relevant thread already exists in the Archive subforum, you may ask to have it moved back to its appropriate section by sending the moderators a private message.</ul><br />§ 5.2 <span style="color: #BF0000"><span style="font-weight: bold">Choose an appropriate forum section</span></span><br /><ul>Please refer to <span style="font-style: italic">§ 9</span> for an overview and descriptions of all forum sections. Game discussion, download and support threads belong in the &quot;Main Forum&quot; or its &quot;Other Gaming Platforms&quot; subforum, depending on whether the game is available on Steam or not. If a game is on multiple platforms including Steam, post it according to where it was first available and what you think is the main DRM system used in that game. If you are not sure, post in the Main Forum.<br />Staff will move threads between forum sections if deemed necessary or appropriate.</ul><br />§ 5.3 <span style="color: #BF0000"><span style="font-weight: bold">Be precise and specific</span></span><br /><ul>Your post should give a short and accurate description of the problem. The more carefully you post, the more help you will receive.</ul><br />§ 5.4 <span style="color: #BF0000"><span style="font-weight: bold">Arranging your thread</span></span><br /><br /><ul>§ 5.4.1 <span style="color: #BF0000"><span style="font-weight: bold">Put effort into a good thread title!</span></span><br /><ul>This is important. Try to think of a short, descriptive thread subject/title. Mention which game or topic the question is about and add a keyword that describes the issue best. Any thread not having a title that tells other members what they can expect from it will be locked without further notice.<br /><br />Examples for good thread titles: &quot;[Error] HL2 - NPC node graph&quot; or &quot;[Question] Launchers with Friends support?&quot;</ul><br />§ 5.4.2 <span style="color: #BF0000"><span style="font-weight: bold">Use topic tags</span></span><br /><ul>You can choose an appropriate topic tag from the dropdown menu at the new topic form, right below the &quot;Subject&quot; field.<br /><br /><ul><span style="color: #BF0000"><span style="font-weight: bold">Generic tags</span></span><br />- <span style="color: #BC2525">[Error] [Problem]</span> [Question] - Use these if your inquiry can be categorized as a request for help or information.<br />- <span style="color: #25BC25">[Solved]</span> - Change the tag to this as soon as your issue has been resolved, to let others know.<br />- [Request] - Only use this if you feel it's absolutely necessary and there is no other suitable thread for you to ask in. In particular, refrain from making request threads for game uploads or cracks.<br />- <span style="color: #258CBC">[Info]</span> - This tag can be used for support and download threads for Steam games and all kinds of news. For games on other platforms, use the platform tags listed below.<br /><br /><span style="color: #BF0000"><span style="font-weight: bold">Specific tags</span></span><br />- <span style="color: #25BCBC">[Release]</span> - Only to be used for relevant software that you developed yourself. DO NOT use this for games!<br />- <span style="color: #BCBC25">[Tutorial]</span> - Mark your (well-written and well-formatted) How-to or guide to make it more visible to other users.<br />- <span style="color: #2642BF">[Standalone]</span> - If you have created a custom standalone version of a classic Steam game and want to release it, this is the tag to use.<br /><br /><span style="color: #BF0000"><span style="font-weight: bold">Gaming platform tags</span></span><br />Only use these in the <a href="https://cs.rin.ru/forum/viewforum.php?f=38" class="postlink" rel="nofollow">Other Gaming Platforms</a> subforum. If there is no suitable tag for your thread, you can also use <span style="color: #228dc5">[Info]</span>.<br />- <span style="color: #BC4825">[Origin]</span> - Newer games published by Electronic Arts are on Origin.<br />- <span style="color: #259EBC">[Uplay]</span> - Uplay is Ubisoft's DRM platform. Many Uplay games can also be found on Steam.<br />- <span style="color: #6E25BC">[GOG]</span> - GOG.com is a DRM-free distribution platform by CD Projekt (the developers of the The Witcher series). Many old, refurbished games can be found there.<br />- <span style="color: #2525BC">[Oculus]</span> - The Oculus store features games for the Oculus virtual reality gear, such as the Oculus Rift.<br />- <span style="color: #9EBC25">[UWP]</span> - Universal Windows Platform is an application architecture for Windows 10. Games that are distributed via the Windows Store use this.<br />- <span style="color: #BABABA">[Epic Store]</span> - Epic Games, the makers of Unreal games, Gears of War and Fortnite, aim to compete with Steam with their own store.<br />- <span style="color: #268EBF">[Blizzard]</span> - &quot;Blizzard Entertainment Launcher&quot;, also known as Battle.net, is the platform where you can find Warcraft, Starcraft, Diablo, Overwatch and nowadays even some Call of Duty.<br />- <span style="color: #85BC25">[Microsoft Store]</span> - Microsoft's online store for all Microsoft software and hardware also distributes games, in a less convoluted form than UWP.<br /></ul><br />If none of these are applicable, feel free to write a custom one in front of the thread title. Also, contact us if you are convinced that we need to add another tag.<br /><span style="font-weight: bold">Do NOT use tags that appear in the dropdown menu, but are not listed here. Those are reserved for special usage.</span></ul></ul><br />§ 5.5 <span style="color: #BF0000"><span style="font-weight: bold">Bumping threads</span></span><br /><ul>Bumping a thread will move it to the top of the forum view. This should only be done if the last post contains a clear question or request and at least 48 hours have passed since the last bump.<br />You can use the &quot;Bump topic&quot; button that will appear if you own either the first or the last post in a thread and after enough time has passed. Alternatively, you can edit the last post to give it visibility by resetting its timestamp.<br />Either way, do not abuse this feature and avoid meaningless bumps.</ul><br />§ 5.6 <span style="color: #BF0000"><span style="font-weight: bold">Change of thread ownership</span></span><br /><ul>If you are interested in taking over maintenance of a game thread in the &quot;Main Forum&quot; or &quot;Other Gaming Platforms&quot; subforums, ask the current owner of the thread. The current owner can request the transfer by contacting a moderator. Thread ownership may be transferred from inactive users to other users as staff see fit, to avoid outdated first posts in large and important threads</ul><br />§ 5.7 <span style="color: #BF0000"><span style="font-weight: bold">Pre-Release threads</span></span><br /><ul>If you want to create a topic for a game that has been announced, but not yet released, do so only after its release on the PC platform has been officially confirmed by a dedicated game page on the store site of a PC games platform, such as Steam, or the existence of a non-public pre-release version of the game, such as a closed beta test.</ul></ul><br /><br /><br /><span style="font-size: 160%; line-height: normal">§ 6 <span style="color: #BF0000"><span style="font-weight: bold">Spam policy</span></span></span><br />A consistently high volume of posts made with little effort, posts with little educational or creative value, posts that appear to advertise or promote a website or product and links that require registration or have similar restrictions is considered spam and such posts may be removed without further notice. Users who regularly make posts that are considered spam will be warned. The higher the posting volume or frequency of a user, the stricter this rule will be enforced.<br />This rule applies to posts and private messages, for profiles see § 8.<br /><br />A non-exhaustive list of examples for spam:<br /><ol style="list-style-type: decimal"><li> Low-effort posts such as sole acronyms (&quot;lol&quot;, &quot;wtf&quot;), emoticons only, &quot;+1&quot;, etc.,</li><li> many unhelpful comments in a short time or repeated violations of § 4.1,</li><li> repeatedly promoting or linking to websites without direct relevance to a topic,</li><li> repeatedly asking for donations,</li><li> repeatedly linking to content that is not freely accessible (mandatory registration, paywalls etc.) instead of posting the content directly,</li><li> linking to password-protected content without providing the password in the same post (unless the password is the default &quot;cs.rin.ru&quot; or &quot;csrin.org&quot;),</li><li> mass-reposting of public information from other sites without any contribution of your own,</li><li> creating many threads and not maintaining the first posts,</li><li> bot-like posting patterns,</li><li> generic or overly verbose AI-generated text.</li></ol><br /><br /><br /><span style="font-size: 160%; line-height: normal">§ 7 <span style="color: #BF0000"><span style="font-weight: bold">Private messaging</span></span></span><br /><br />All rules apply to private messages, except for <span style="font-style: italic">§ 1.2</span>, <span style="font-style: italic">§ 3.5</span>, <span style="font-style: italic">§ 4.5</span> and <span style="font-style: italic">§ 4.8</span>. <br /><br /><br /><br /><span style="font-size: 160%; line-height: normal">§ 8 <span style="color: #BF0000"><span style="font-weight: bold">Profiles</span></span></span><br />Common rules, except for the advertising rules, apply to all elements of user profiles.<br /><br /><ul>§ 8.1 <span style="color: #BF0000"><span style="font-weight: bold">Advertising</span></span><br /><ul>You are allowed to advertise in your profile, including avatar and signature.</ul><br />§ 8.2 <span style="color: #BF0000"><span style="font-weight: bold">Signature and image sizes</span></span><br /><ul>Avatars are limited to 120x120 pixels. Images in your signature must have a resolution of at most 500x200 pixels and a file size of at most 1MB. The amount of text and line breaks should be kept to a minimum or smaller font sizes should be used. Signatures that staff deems too large will be edited.</ul></ul><br /><br /><br /><span style="font-size: 160%; line-height: normal">§ 9 <span style="color: #BF0000"><span style="font-weight: bold">Section-specific rules</span></span></span><br />This will help you determine where to post and look for whatever you seek.<br />Threads that are created at the wrong section will be moved.<br /><br /><ul>§ 9.1 <span style="color: #BF0000"><span style="font-weight: bold">Main Forum</span></span><br /><ul><span style="font-weight: bold">Meant for:</span> Steam and Steam games discussions, support and contributions. Sharing game content and cracks.<br /><span style="font-weight: bold">Not meant for:</span> Technical talks (Developer Forum) or discussions unrelated to the above.<br /><span style="font-weight: bold">Additional rules/restrictions:</span> No support for uncracked Steam or games that you own, go to <!-- m --><a class="postlink" href="http://www.steampowered.com" rel="nofollow">http://www.steampowered.com</a><!-- m --> for that.<br /><br /><a href="https://cs.rin.ru/forum/viewtopic.php?f=10&amp;t=59764" class="postlink" rel="nofollow">This thread</a> is a good guide on how we want to discuss and share games on this site - and how we don't.<br /><br /><span style="font-weight: bold">Subforum:</span> <span style="color: #BF0000"><span style="font-weight: bold">Releases</span></span> - Approved applications, related to any distribution platform or game that is discussed on this forum and developed by community members, can be found here.<br /><span style="font-weight: bold">Subforum:</span> <span style="color: #BF0000"><span style="font-weight: bold">Standalones</span></span> - Customized releases of mostly classic Steam games, made to run without Steam.<br /><span style="font-weight: bold">Subforum:</span> <span style="color: #BF0000"><span style="font-weight: bold">Other Gaming Platforms</span></span> - This subforum is meant to be used in the same way as the Main Forum, but instead of Steam games, this forum's topics are solely related to games published on distribution platforms and DRM systems other than Steam. Releases for such games and platforms should also be posted here and not in the aforementioned Releases subforum.<br /></ul><br />§ 9.2 <span style="color: #BF0000"><span style="font-weight: bold">Off Topic</span></span><br /><ul><span style="font-weight: bold">Meant for:</span> Fun talks, community, forum and site related discussions and everything that does not fit into other sections.<br /><span style="font-weight: bold">Not meant for:</span> Sharing games or making games work. Discussions can be allowed if they are completely unrelated to downloading and running the game.<br /><span style="font-weight: bold">Additional rules/restrictions:</span> None. This section is meant to be a fun place to hang out, thus <span style="font-style: italic">§ 3.3</span>, <span style="font-style: italic">§ 4.1</span>, <span style="font-style: italic">§ 4.2</span> and <span style="font-style: italic">§ 6.1</span> can be taken rather lightly. Just don't overdo it. Thread creation rules (<span style="font-style: italic">§ 5</span>) are not mandatory, but still, please put some thought into your threads.</ul><br />§ 9.3 <span style="color: #BF0000"><span style="font-weight: bold">Developer Forum</span></span><br /><ul><span style="font-weight: bold">Meant for:</span> Programmers and crackers to share code and developer info, beta tests, PoCs, cracking and coding tutorials related to game distribution and DRM platforms. Game-specific issues should be kept to a minimum.<br /><span style="font-weight: bold">Not meant for:</span> Support, game sharing, full releases.<br /><span style="font-weight: bold">Additional rules/restrictions:</span> Do not request programs or cracks to be made. Posting of tools and applications related to coding and cracking, as well as keys and cracks for these, is allowed. This is an exception to the warez rule (<span style="font-style: italic">§ 4.8</span>).</ul><br />§ 9.4 <span style="color: #BF0000"><span style="font-weight: bold">Steam Content Sharing</span></span><br /><ul><span style="font-weight: bold">Meant for:</span> Sharing games that are on Steam in Steam formats only (content + ACF + Manifest).<br /><span style="font-weight: bold">Not meant for:</span> Support for cracks, game discussion.<br /><span style="font-weight: bold">Additional rules/restrictions:</span> This section is maintained and curated by the <a href="https://cs.rin.ru/forum/memberlist.php?mode=group&amp;g=340998" class="postlink" rel="nofollow">Upload Crew</a>. You cannot create threads in this forum section and you can only post in certain stickied threads. Uploads by community members that are not in the Upload Crew are very welcome and can be sent to a crew member via PM. Before you post anything, read the <a href="https://cs.rin.ru/forum/viewtopic.php?f=22&amp;t=46384" class="postlink" rel="nofollow">SCS FAQ and Guide</a> and follow these rules:<br /><br /><ul>- We welcome uploads and mirrors by anyone, as long as they follow the guidelines laid out in the FAQ.<br />- Only send private messages to Upload Crew members to provide your own uploads. All other questions should be directed to an appropriate stickied thread.<br />- Read and understand the signature of the <a href="https://cs.rin.ru/forum/memberlist.php?mode=viewprofile&amp;u=328528" class="postlink" rel="nofollow">&quot;SCS God&quot; account</a> before posting any questions.<br />- Disrespect and rudeness towards uploaders and contributing members will result in a ban.<br />- Do not complain about speeds or our choice of filehosters. We do our best to select download-friendly hosters.<br />- Do not request mirrors. Bear with the links that are available. You are allowed to request games that are not available at all yet.<br /></ul></ul><br />§ 9.5 <span style="color: #BF0000"><span style="font-weight: bold">Foreign Languages Forum</span></span><br /><ul><span style="font-weight: bold">Meant for:</span> Any discussions or questions in languages other than Russian and English.<br /><span style="font-weight: bold">Not meant for:</span> Ignoring forum rules just because you think moderators don't understand your language!<br /><span style="font-weight: bold">Additional rules/restrictions:</span> Except for <span style="font-style: italic">§ 1.2</span>, all rules apply. Please tag your threads with your language name, for example: [GER] [ESP] [FR]. Rules about self-informing will not be enforced as much as in the Main Forum, since everything is in English. This does not mean you are allowed to have no clue though.</ul><br />§ 9.6 <span style="color: #BF0000"><span style="font-weight: bold">Archive</span></span><br /><ul><span style="font-weight: bold">Meant for:</span> Archiving threads of any kind.<br /><span style="font-weight: bold">Not meant for:</span> Being used..<br /><span style="font-weight: bold">Additional rules/restrictions:</span> None. You cannot post here. If you find something in the archive that you want to talk about and there is no similar or newer thread in active sections, link to the archived thread when you create a new thread.<br /><br /><span style="font-weight: bold">Subforum:</span> <span style="color: #BF0000"><span style="font-weight: bold">Ancient Threads</span></span> All threads from the Main Forum and the Foreign section that have not been posted in for a very long time and do not fit the current forum structure of having one thread per game may be moved here. This used to be done automatically, which is no longer the case.</ul><br /></ul><br />- <span style="color: red">End of rules</span> -</div>
+
+					<br clear="all" /><br />
+
+						<table width="100%" cellspacing="0">
+						<tr valign="middle">
+							<td class="gensmall" align="right">
+							
+							</td>
+						</tr>
+						</table>
+					</td>
+				</tr>
+				</table>
+			</td>
+		</tr>
+
+		<tr class="row1">
+
+			<td class="profile"><strong><a href="#wrapheader">Top</a></strong></td>
+			<td><div class="gensmall" style="float: left;">&nbsp;<a href="./memberlist.php?mode=viewprofile&amp;u=217703"><img src="./styles/rinDark/imageset/en/icon_user_profile.gif" alt="Profile" title="Profile" /></a> <a href="./ucp.php?i=pm&amp;mode=compose&amp;action=quotepost&amp;p=459847"><img src="./styles/rinDark/imageset/en/icon_contact_pm.gif" alt="Send private message" title="Send private message" /></a> &nbsp;</div> <div class="gensmall" style="float: right;">  <span style="vertical-align: 4px;"></span> <a href="./report.php?f=29&amp;p=459847"><img src="./styles/rinDark/imageset/en/icon_post_report.gif" alt="Report this post" title="Report this post" /></a>  </div></td>
+	
+		</tr>
+
+	<tr>
+		<td class="spacer" colspan="2" height="1"><img src="images/spacer.gif" alt="" width="1" height="1" /></td>
+	</tr>
+	</table>
+
+	<table width="100%" cellspacing="1" class="tablebg">
+	<tr align="center">
+		<td class="cat">
+		
+		<div id="search-box_thread">
+			<form method="post" id="topic-search" action="./search.php">
+				<input class="inputbox search tiny"  type="text" name="keywords" id="search_keywords" size="22" value="Search this topic…" onclick="if(this.value=='Search this topic…')this.value='';" onblur="if(this.value=='')this.value='Search this topic…';" />
+				<input class="button1" type="submit" value="Search" />
+				<input type="hidden" value="44034" name="t" />
+				<input type="hidden" value="msgonly" name="sf" />
+			</form>
+		</div>
+		
+		<form name="viewtopic" method="post" action="./viewtopic.php?f=29&amp;t=44034"><span class="gensmall">Display posts from previous:</span> <select name="st" id="st"><option value="0" selected="selected">All posts</option><option value="1">1 day</option><option value="7">7 days</option><option value="14">2 weeks</option><option value="30">1 month</option><option value="90">3 months</option><option value="180">6 months</option><option value="365">1 year</option></select>&nbsp;<span class="gensmall">Sort by</span> <select name="sk" id="sk"><option value="a">Author</option><option value="t" selected="selected">Post time</option><option value="s">Subject</option></select> <select name="sd" id="sd"><option value="a" selected="selected">Ascending</option><option value="d">Descending</option></select>&nbsp;<input class="btnlite" type="submit" value="Go" name="sort" /></form></td>
+	</tr>
+	</table>
+	
+
+	<table width="100%" cellspacing="1">
+	<tr>
+		<td align="left" valign="middle" nowrap="nowrap">
+		<a href="./posting.php?mode=reply&amp;f=29&amp;t=44034"><img src="./styles/rinDark/imageset/en/button_topic_locked.gif" alt="This topic is locked, you cannot edit posts or make further replies." title="This topic is locked, you cannot edit posts or make further replies." /></a>
+		</td>
+		
+			<td class="nav" valign="middle" nowrap="nowrap">&nbsp;Page <strong>1</strong> of <strong>1</strong><br /></td>
+			<td class="gensmall" nowrap="nowrap">&nbsp;[ 1 post ]&nbsp;</td>
+			<td class="gensmall" width="100%" align="right" nowrap="nowrap"></td>
+		
+	</tr>
+	</table>
+
+</div>
+
+<div id="pagefooter"></div>
+
+<br clear="all" />
+<table class="tablebg" width="100%" cellspacing="1" cellpadding="0" style="margin-top: 5px;">
+	<tr>
+		<td class="row5">
+			<p class="breadcrumbs"><a class="breadcrumbs" href="./index.php">Board index</a> &#187; <a class="breadcrumbs" href="./viewforum.php?f=27">English Forums</a> &#187; <a class="breadcrumbs" href="./viewforum.php?f=10">Main Forum</a> &#187; <a class="breadcrumbs" href="./viewforum.php?f=29">Releases</a></p>
+			
+		<div id="search-box">
+			<form method="post" id="topic-search" action="./search.php">
+				<input class="inputbox search tiny"  type="text" name="keywords" id="search_keywords" size="22" value="Search this topic…" onclick="if(this.value=='Search this topic…')this.value='';" onblur="if(this.value=='')this.value='Search this topic…';" />
+				<input class="button1" type="submit" value="Search" />
+				<input type="hidden" value="44034" name="t" />
+				<input type="hidden" value="msgonly" name="sf" />
+				<input type="hidden" name="terms" value="any" />
+			</form>
+		</div>
+
+
+		</td>
+	</tr>
+	</table>
+	<br clear="all" />
+
+	<table class="tablebg" width="100%" cellspacing="1">
+	<tr>
+		<td class="cat"><h4>Who is online</h4></td>
+	</tr>
+	<tr>
+		<td class="row1"><p class="gensmall">Users browsing this forum: <a href="./memberlist.php?mode=viewprofile&amp;u=1289739">jelly time</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=2010558">mrnight78</a>, <a href="./memberlist.php?mode=viewprofile&amp;u=3962928">Spookifieddd</a> and 7 guests</p></td>
+	</tr>
+	</table>
+
+
+<br clear="all" />
+	
+
+<table width="100%" cellspacing="1">
+<tr>
+	<td width="40%" valign="top" nowrap="nowrap" align="left"></td>
+	<td align="right">
+	<form method="post" name="jumpbox" action="./viewforum.php" onsubmit="if(document.jumpbox.f.value == -1){return false;}">
+
+	<table cellspacing="0" cellpadding="0" border="0">
+	<tr>
+		<td nowrap="nowrap"><span class="gensmall">Jump to:</span>&nbsp;<select name="f" onchange="if(this.options[this.selectedIndex].value != -1){ document.forms['jumpbox'].submit() }">
+
+		
+			<option value="-1">Select a forum</option>
+		<option value="-1">------------------</option>
+			<option value="26">Russian Forums (Форумы)</option>
+		
+			<option value="5">&nbsp; &nbsp;Новости</option>
+		
+			<option value="1">&nbsp; &nbsp;Общий форум</option>
+		
+			<option value="2">&nbsp; &nbsp;Counter Strike</option>
+		
+			<option value="3">&nbsp; &nbsp;Сервер cs.rin.ru</option>
+		
+			<option value="4">&nbsp; &nbsp;Книга жалоб</option>
+		
+			<option value="9">&nbsp; &nbsp;Читы и Читеры</option>
+		
+			<option value="6">&nbsp; &nbsp;Оффтопик</option>
+		
+			<option value="8">&nbsp; &nbsp;Чемпионат</option>
+		
+			<option value="11">&nbsp; &nbsp;Опросы</option>
+		
+			<option value="27">English Forums</option>
+		
+			<option value="10">&nbsp; &nbsp;Main Forum</option>
+		
+			<option value="29" selected="selected">&nbsp; &nbsp;&nbsp; &nbsp;Releases</option>
+		
+			<option value="32">&nbsp; &nbsp;&nbsp; &nbsp;Standalones</option>
+		
+			<option value="38">&nbsp; &nbsp;&nbsp; &nbsp;Other Gaming Platforms</option>
+		
+			<option value="41">&nbsp; &nbsp;&nbsp; &nbsp;Temporarily Restricted Topics</option>
+		
+			<option value="14">&nbsp; &nbsp;Off Topic</option>
+		
+			<option value="20">&nbsp; &nbsp;Developer Forum</option>
+		
+			<option value="22">&nbsp; &nbsp;Steam Content Sharing</option>
+		
+			<option value="19">&nbsp; &nbsp;Foreign Languages Forum</option>
+		
+			<option value="15">&nbsp; &nbsp;Archive</option>
+		
+			<option value="31">&nbsp; &nbsp;&nbsp; &nbsp;Ancient Threads</option>
+		
+			<option value="24">&nbsp; &nbsp;Junk</option>
+		
+
+		</select>&nbsp;<input class="btnlite" type="submit" value="Go" /></td>
+	</tr>
+	</table>
+
+	</form>
+</td>
+</tr>
+</table>
+<table width="100%" cellspacing="1">
+<tr>
+	<td align="right" valign="top" nowrap="nowrap"><span class="gensmall">You <strong>cannot</strong> post new topics in this forum<br />You <strong>can</strong> reply to topics in this forum<br />You <strong>can</strong> edit your posts in this forum<br />You <strong>cannot</strong> delete your posts in this forum<br />You <strong>cannot</strong> post attachments in this forum<br /></span></td>
+</tr>
+</table>
+<br clear="all" />
+
+
+</div>
+
+<div id="wrapfooter">
+    <br><br><br>
+	
+	<span class="copyright">Powered by <a href="https://www.phpbb.com/">phpBB</a>&reg; Forum Software &copy; phpBB Group
+	</span>
+	<br><br>
+</div>
+	
+		</td>
+	</tr>
+	<br>
+</table>
+	<br>
+</body>
+</html>

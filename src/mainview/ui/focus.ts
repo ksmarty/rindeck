@@ -1,0 +1,133 @@
+// Spatial focus for a TV: no tab order to maintain, no mouse required. Any
+// element with [data-focus] is a stop; moving picks the nearest stop in the
+// pressed direction by rectangle geometry, so laying views out with CSS is the
+// only thing that defines navigation.
+const FOCUSABLE = '[data-focus]:not([data-focus="off"]):not([disabled])';
+
+let current: HTMLElement | null = null;
+let scroller: HTMLElement | null = null;
+
+export function setScroller(node: HTMLElement | null): void {
+  scroller = node;
+}
+
+export function focusables(root: ParentNode = document): HTMLElement[] {
+  return [...root.querySelectorAll<HTMLElement>(FOCUSABLE)].filter(isVisible);
+}
+
+function isVisible(node: HTMLElement): boolean {
+  if (node.hasAttribute('hidden')) return false;
+  const rect = node.getBoundingClientRect();
+  if (rect.width < 2 || rect.height < 2) return false;
+  const style = getComputedStyle(node);
+  return style.visibility !== 'hidden' && style.display !== 'none' && Number(style.opacity) > 0.05;
+}
+
+export function focused(): HTMLElement | null {
+  return current;
+}
+
+export function focusNode(node: HTMLElement | null, options: { scroll?: boolean } = {}): void {
+  if (!node) return;
+  if (current && current !== node) current.removeAttribute('data-focused');
+  current = node;
+  node.setAttribute('data-focused', 'true');
+  if (options.scroll !== false) scrollIntoView(node);
+}
+
+/** Focus the first stop, or keep the current one if it is still on screen. */
+export function focusFirst(root: ParentNode = document): void {
+  if (current && current.isConnected && isVisible(current)) {
+    focusNode(current);
+    return;
+  }
+  const [first] = focusables(root);
+  if (first) focusNode(first);
+}
+
+export function focusSelector(selector: string): void {
+  const node = document.querySelector<HTMLElement>(selector);
+  if (node) focusNode(node);
+}
+
+function scrollIntoView(node: HTMLElement): void {
+  const scrollerRect = scroller?.getBoundingClientRect();
+  const rect = node.getBoundingClientRect();
+  if (!scrollerRect) {
+    node.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    return;
+  }
+  // Horizontal carousels inside the page scroll themselves; the page scrolls
+  // vertically so a focused card is never half-hidden behind the top bar.
+  const parent = node.closest<HTMLElement>('[data-scroll-x]');
+  if (parent) {
+    const prev = parent.getBoundingClientRect();
+    const left = rect.left - prev.left;
+    if (left < 0) parent.scrollLeft += left - 24;
+    else if (left + rect.width > prev.width) parent.scrollLeft += left + rect.width - prev.width + 24;
+  }
+  const top = rect.top - scrollerRect.top;
+  const bottom = rect.bottom - scrollerRect.top;
+  if (top < 96) scroller!.scrollTop += top - 96;
+  else if (bottom > scrollerRect.height - 24) scroller!.scrollTop += bottom - scrollerRect.height + 24;
+}
+
+export function move(dir: 'up' | 'down' | 'left' | 'right'): boolean {
+  const all = focusables();
+  if (!all.length) return false;
+  if (!current || !current.isConnected) {
+    focusNode(all[0]!, { scroll: false });
+    return true;
+  }
+  const from = current.getBoundingClientRect();
+  const cx = from.left + from.width / 2;
+  const cy = from.top + from.height / 2;
+
+  let best: HTMLElement | null = null;
+  let bestScore = Infinity;
+  for (const node of all) {
+    if (node === current) continue;
+    const rect = node.getBoundingClientRect();
+    const nx = rect.left + rect.width / 2;
+    const ny = rect.top + rect.height / 2;
+    const dx = nx - cx;
+    const dy = ny - cy;
+    let primary: number;
+    let secondary: number;
+    if (dir === 'left') {
+      if (dx > -4) continue;
+      primary = -dx;
+      secondary = Math.max(0, Math.abs(dy) - (from.height + rect.height) / 2);
+    } else if (dir === 'right') {
+      if (dx < 4) continue;
+      primary = dx;
+      secondary = Math.max(0, Math.abs(dy) - (from.height + rect.height) / 2);
+    } else if (dir === 'up') {
+      if (dy > -4) continue;
+      primary = -dy;
+      secondary = Math.max(0, Math.abs(dx) - (from.width + rect.width) / 2);
+    } else {
+      if (dy < 4) continue;
+      primary = dy;
+      secondary = Math.max(0, Math.abs(dx) - (from.width + rect.width) / 2);
+    }
+    // A stop directly in line always wins over a nearer one off to the side.
+    const score = primary + secondary * 2.6;
+    if (score < bestScore) {
+      bestScore = score;
+      best = node;
+    }
+  }
+  if (!best) return false;
+  focusNode(best);
+  return true;
+}
+
+/** Rows and grids call this after rendering so focus never lands on a ghost. */
+export function ensureFocus(): void {
+  if (!current || !current.isConnected || !isVisible(current)) {
+    const [first] = focusables();
+    if (first) focusNode(first, { scroll: false });
+    else current = null;
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "baseUrl": ".",
+    "paths": {
+      "electrobun/rpc": ["./scripts/preview/mock-electrobun.ts"],
+      "electrobun/view": ["./scripts/preview/mock-electrobun.ts"]
+    }
+  },
+  "include": ["src/mainview/**/*", "src/shared/**/*", "scripts/preview/**/*"]
+}

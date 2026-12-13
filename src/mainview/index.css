@@ -56,17 +56,7 @@ body {
 /* A television has no scrollbar and the viewer is eight feet away, so the cut at
    the bottom edge is the only cue that a shelf continues. Fade it instead of
    letting a half-poster look like a layout bug. */
-#app::after {
-  content: '';
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: calc(var(--u) * 4.4);
-  height: calc(var(--u) * 1.1);
-  background: linear-gradient(to bottom, transparent, rgba(5, 6, 10, 0.85));
-  pointer-events: none;
-  z-index: 2;
-}
+
 
 /* ------------------------------------------------------------- ambient art */
 /* One layer of artwork for the whole app, painted from the focused poster.
@@ -989,6 +979,19 @@ button.btn.danger {
 /* A floating capsule, not a bar pinned to the edge: on a TV the bottom strip
    belongs to the artwork, and a full-width bar of 12 px text is unreadable at
    eight feet anyway. */
+/* The scroll box ends where the hint capsule begins; without this the poster
+   row is guillotined at that edge instead of dissolving into it. */
+.hintwrap::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 100%;
+  height: calc(var(--u) * 2.6);
+  background: linear-gradient(to bottom, rgba(5, 6, 10, 0), rgba(5, 6, 10, 0.94));
+  pointer-events: none;
+}
+
 .hintwrap {
   position: relative;
   z-index: 5;

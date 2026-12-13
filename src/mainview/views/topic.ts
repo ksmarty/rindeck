@@ -41,7 +41,7 @@ export function topicScreen(params: ScreenParams): Screen {
         el('h1', { text: cleanTitle(topic.title) }),
         el('div', { class: 'muted small', text: `#${topic.id} · forum ${topic.forumId ?? '?'} · ${topic.posts.length} posts` }),
         el('div', { class: 'actions' }, [
-          actionButton('⬇ Ask the agent to find downloads', 'primary', () => askAgent(topic)),
+          actionButton('Ask the agent to find downloads', 'primary', () => askAgent(topic)),
           actionButton('Open in browser', '', () => {
             void call('system.openExternal', { url: topic.url });
           }),
@@ -153,9 +153,12 @@ function collectLinks(post: Post): PostLink[] {
   return out.sort((a, b) => rank(a) - rank(b));
 }
 
+// No emoji here: the pill is already colour-coded per kind by `data-kind`, and
+// a glyph the viewer's font lacks renders as a tofu box on exactly the machines
+// a TV box is likely to be.
 function linkLabel(link: PostLink): string {
-  if (link.kind === 'download') return `⬇ ${link.text || 'attachment'}`;
-  if (link.kind === 'paste') return `🔑 paste ${shortUrl(link.url)}`;
+  if (link.kind === 'download') return link.text || 'attachment';
+  if (link.kind === 'paste') return `paste ${shortUrl(link.url)}`;
   try {
     return `${new URL(link.url).hostname.replace(/^www\./, '')}${new URL(link.url).pathname === '/' ? '' : '…'}`;
   } catch {

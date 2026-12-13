@@ -11,6 +11,20 @@ bundler, no framework, no runtime dependency beyond the electrobun SDK.
 
 ---
 
+## Screenshots
+
+|  |  |
+|---|---|
+| ![Library](docs/screenshots/library.png) | ![Discover](docs/screenshots/discover.png) |
+| **Library** — what is installed, launched from the pad | **Discover** — forum search, section chips, sort |
+| ![Thread](docs/screenshots/topic.png) | ![Downloads](docs/screenshots/downloads.png) |
+| **Thread** — posts parsed, every link already classified | **Downloads** — two at a time, speed, ETA, pause |
+| ![Settings](docs/screenshots/settings.png) | |
+| **Settings** — install folder, library roots, agent endpoint | |
+
+Captured at 1920×1080, which is the size the layout is designed around. The
+portrait tiles are the real Steam `library_600x900` covers, not placeholders.
+
 ## What it does
 
 - **Browse.** Forum indexes, topic lists and paged topics parsed from the live
@@ -125,15 +139,39 @@ bun run agent:live "Portal 2" --stub-browser --download   # no display: headless
 bun run verify:paste                      # renders a real PrivateBin paste in the app engine
 ```
 
-CI runs the first three on every push (`.github/workflows/ci.yml`). The Windows
-build is `.github/workflows/build-windows.yml`: it runs on `windows-latest`,
-because the Electrobun build tool targets the host OS and nothing else — push a
-`v*` tag and it attaches a zipped bundle to a draft release.
+CI runs the first three on every push (`.github/workflows/ci.yml`).
 
 The live script is the honest end-to-end check: it exercises the same agent
 loop the app runs, against the live forum and the live model, and prints every
 tool call. Without `--download` it records what would be queued and transfers
 nothing; with it, the transfer really runs into a temp folder.
+
+## Releases
+
+Releases are cut by CI, not by hand:
+
+1. `.github/workflows/auto-increment.yml` runs on every push to `master`. It
+   bumps the patch number in `package.json` and `electrobun.config.ts` together,
+   commits `chore: release vX.Y.Z [skip version]`, tags the commit `vX.Y.Z`
+   (annotated, with the commit log as the release notes — `generate_release_notes`
+   is off because it assembles notes from merged pull requests, and a repo that
+   commits straight to `master` would ship an empty changelog), and pushes both.
+2. It then starts `.github/workflows/release.yml` with
+   `gh workflow run --ref master -f tag=vX.Y.Z`. That indirection is deliberate:
+   a push made with `GITHUB_TOKEN` does not trigger another workflow run, so the
+   tag push alone would build nothing. `release.yml` also takes a manual `tag`
+   input for a re-run.
+3. `release.yml` builds on `windows-latest` — Electrobun builds the host OS and
+   nothing else — runs the typecheck and the test suite before packaging, zips
+   the bundle to `RinDeck-vX.Y.Z-windows-x64.zip`, writes `SHA256SUMS.txt`, and
+   publishes the release with both attached.
+
+`.github/workflows/build-windows.yml` still uploads a bare artifact on every
+push, for a build you want to download without cutting a version. `[skip
+version]` in a commit message skips the bump.
+
+The Windows build is the only one released. macOS and Linux bundles build
+locally (`bun run build`) and are not attached.
 
 ## How the indirection is handled
 

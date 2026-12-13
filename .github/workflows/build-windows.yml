@@ -1,15 +1,16 @@
 name: Build Windows app
 
 # A Windows exe can only be produced on Windows: the Electrobun build tool runs
-# on the host and targets the host OS. This job is the only supported way to get
-# a runnable build out of the repo.
+# on the host and targets the host OS. This job gives every push an installable
+# bundle to try without cutting a release; the durable copy is the Release that
+# `release.yml` publishes from a tag.
 on:
   push:
-    tags: ['v*']
+    branches: [master]
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: windows-${{ github.ref }}
@@ -18,6 +19,7 @@ concurrency:
 jobs:
   build:
     runs-on: windows-latest
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
 
@@ -44,7 +46,7 @@ jobs:
         run: |
           $out = Get-ChildItem -Path build -Directory | Where-Object { $_.Name -like 'stable-win*' } | Select-Object -First 1
           if (-not $out) { throw 'no stable-win* build directory was produced' }
-          $name = "RinDeck-${{ github.ref_name }}-windows-x64.zip"
+          $name = "RinDeck-${{ github.sha }}-windows-x64.zip"
           Compress-Archive -Path (Join-Path $out.FullName '*') -DestinationPath $name
           echo "ASSET=$name" >> $env:GITHUB_ENV
 
@@ -53,16 +55,3 @@ jobs:
           name: rindeck-windows-x64
           path: ${{ env.ASSET }}
           if-no-files-found: error
-
-      - name: Attach to the release
-        if: startsWith(github.ref, 'refs/tags/v')
-        uses: softprops/action-gh-release@v2
-        with:
-          files: ${{ env.ASSET }}
-          draft: true
-          generate_release_notes: true
-          body: |
-            RinDeck for Windows x64.
-
-            Unzip, then run `RinDeck.exe`. WebView2 is already present on Windows 11;
-            on Windows 10 install the Evergreen WebView2 Runtime first.

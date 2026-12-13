@@ -1,0 +1,138 @@
+name: Release
+
+# Package the Windows app and publish it as a GitHub Release.
+#
+# Triggered by `auto-increment.yml` with `workflow_dispatch -f tag=vX.Y.Z`, and
+# by a tag pushed by hand. Both paths pass the same tag, so the release is
+# always named after the version that is in `package.json` at that commit.
+#
+# ## Why the build is here and not in `build-windows.yml`
+#
+# `build-windows.yml` uploads a CI artifact on every push, and CI artifacts
+# expire. The Release is the durable copy of the same bundle, so this workflow
+# builds it from the tag and attaches it — the build that ships is the build of
+# the commit that was tagged, verified by the same typecheck and tests first.
+
+on:
+  push:
+    tags:
+      - 'v*'
+  # Re-release an existing tag without deleting it. Useful when the tag
+  # annotation was corrected, or when a release needs regenerating.
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing tag to (re)release, e.g. v0.1.1
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.event.inputs.tag || github.ref_name }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    name: Build and publish
+    # Electrobun builds on the host and for the host, so the Windows bundle can
+    # only come out of a Windows runner.
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          # Full history, so the tag object and its annotation are present even
+          # when the run was dispatched rather than triggered by the tag.
+          fetch-depth: 0
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.5
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Project the Electrobun devkit
+        run: bunx electrobun prepare
+
+      # Nothing ships that does not typecheck and pass the suite. The release
+      # being automatic is only safe if a broken commit cannot publish itself.
+      - name: Typecheck and test before packaging
+        run: |
+          bun run typecheck
+          bun test
+
+      - name: Build
+        run: bunx electrobun build --env=stable
+
+      - name: Zip the bundle
+        shell: pwsh
+        run: |
+          $tag = '${{ github.event.inputs.tag || github.ref_name }}'
+          $out = Get-ChildItem -Path build -Directory | Where-Object { $_.Name -like 'stable-win*' } | Select-Object -First 1
+          if (-not $out) { throw 'no stable-win* build directory was produced' }
+          $name = "RinDeck-$tag-windows-x64.zip"
+          Compress-Archive -Path (Join-Path $out.FullName '*') -DestinationPath $name
+          $hash = (Get-FileHash $name -Algorithm SHA256).Hash.ToLower()
+          "$hash  $name" | Out-File -FilePath SHA256SUMS.txt -Encoding ascii
+          echo "ASSET=$name" >> $env:GITHUB_ENV
+          Get-Content SHA256SUMS.txt
+
+      # The body comes from the annotated tag, the same text `auto-increment.yml`
+      # wrote from the commit log. `generate_release_notes` is off: letting the
+      # API regenerate would overwrite the curated body with a list of merged
+      # pull requests, of which this repo has none.
+      - name: Build the release body from the annotated tag
+        shell: bash
+        env:
+          TAG: ${{ github.event.inputs.tag || github.ref_name }}
+          REPOSITORY: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+
+          git fetch --tags --force
+
+          if ! git rev-parse -q --verify "refs/tags/${TAG}" >/dev/null; then
+            echo "::error::Tag ${TAG} does not exist."
+            exit 1
+          fi
+
+          git tag -l --format='%(contents)' "$TAG" > /tmp/tag-message.md
+
+          if [ ! -s /tmp/tag-message.md ]; then
+            echo "::warning::Tag ${TAG} is lightweight with no annotation; falling back."
+            printf 'Release %s. See the commit history for details.\n' "$TAG" > /tmp/tag-message.md
+          fi
+
+          {
+            cat /tmp/tag-message.md
+            printf '\n## Install\n\n'
+            printf '1. Unzip `RinDeck-%s-windows-x64.zip` somewhere permanent, e.g. `C:\\\\Games\\\\RinDeck`.\n' "$TAG"
+            printf '2. Run `RinDeck.exe`. WebView2 is preinstalled on Windows 11; on Windows 10 install the Evergreen WebView2 Runtime first.\n'
+            printf '3. In Steam, *Add a non-Steam game* → browse to that `RinDeck.exe`, then launch it from Steam so the pad reaches it and the window opens fullscreen.\n\n'
+            printf 'Settings (Start, or the gear) takes the forum login, the install folder and the agent endpoint. Downloads land in the install folder and are scanned into the Library tab.\n\n'
+            printf 'Verify the download against `SHA256SUMS.txt` if you want to.\n\n'
+            printf -- '---\n\n'
+            printf '**Full Changelog**: https://github.com/%s/commits/%s\n' "$REPOSITORY" "$TAG"
+          } > /tmp/release-body.md
+
+          echo "Release body is $(wc -c < /tmp/release-body.md) bytes"
+
+      # Published, not drafted: the point of the pipeline is that a release
+      # exists without anyone clicking publish.
+      - name: Create or update the release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ github.event.inputs.tag || github.ref_name }}
+          name: ${{ github.event.inputs.tag || github.ref_name }}
+          body_path: /tmp/release-body.md
+          files: |
+            ${{ env.ASSET }}
+            SHA256SUMS.txt
+          generate_release_notes: false
+          draft: false
+          prerelease: false
+          fail_on_unmatched_files: true

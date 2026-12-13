@@ -25,6 +25,16 @@ async function fetchCovers(titles: string[]): Promise<Record<string, Artwork | n
   }
 }
 
+// Size and date share one line under a poster the width of a fist on a phone and
+// a dinner plate on a TV, so the date is month-and-year: the full ISO string
+// truncates to "2026-12-…", which reads as a bug.
+function shortDate(iso: string | undefined): string {
+  if (!iso) return 'installed';
+  const when = new Date(iso);
+  if (Number.isNaN(when.getTime())) return iso.slice(0, 10);
+  return when.toLocaleDateString('en-GB', { month: 'short', year: 'numeric' });
+}
+
 export function libraryScreen(): Screen {
   let host: HTMLElement | null = null;
   let games: InstalledGame[] = [];
@@ -92,7 +102,7 @@ export function libraryScreen(): Screen {
     for (const game of games) {
       const card = posterCard({
         title: cleanTitle(game.name) || game.name,
-        sub: `${formatBytes(game.sizeBytes)} · ${game.modified?.slice(0, 10) ?? 'installed'}`,
+        sub: `${formatBytes(game.sizeBytes)} · ${shortDate(game.modified)}`,
         onActivate: () => void launch(game),
         onAlt: () => void addToSteam(game),
       });

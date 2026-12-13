@@ -33,6 +33,9 @@ export function focusNode(node: HTMLElement | null, options: { scroll?: boolean 
   current = node;
   node.setAttribute('data-focused', 'true');
   if (options.scroll !== false) scrollIntoView(node);
+  // The ambient backdrop paints the focused poster's cover, so every focus
+  // move is a page-behind-glass change. Listeners do their own batching.
+  window.dispatchEvent(new CustomEvent('rindeck:focus', { detail: { node } }));
 }
 
 /** Focus the first stop, or keep the current one if it is still on screen. */
@@ -66,10 +69,14 @@ function scrollIntoView(node: HTMLElement): void {
     if (left < 0) parent.scrollLeft += left - 24;
     else if (left + rect.width > prev.width) parent.scrollLeft += left + rect.width - prev.width + 24;
   }
+  // The offset is the chrome above the page, read from CSS rather than
+  // assumed: a fixed 96 px left the first row's focus ring under the top bar
+  // on a 1080p screen.
+  const pad = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--u')) * 1.5;
   const top = rect.top - scrollerRect.top;
   const bottom = rect.bottom - scrollerRect.top;
-  if (top < 96) scroller!.scrollTop += top - 96;
-  else if (bottom > scrollerRect.height - 24) scroller!.scrollTop += bottom - scrollerRect.height + 24;
+  if (top < pad) scroller!.scrollTop += top - pad;
+  else if (bottom > scrollerRect.height - pad / 2) scroller!.scrollTop += bottom - scrollerRect.height + pad / 2;
 }
 
 export function move(dir: 'up' | 'down' | 'left' | 'right'): boolean {

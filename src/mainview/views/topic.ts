@@ -35,27 +35,33 @@ export function topicScreen(params: ScreenParams): Screen {
       img.addEventListener('error', () => img.remove());
       poster.append(img);
     }
-    const head = el('div', { class: 'topic-head' }, [
+    // The rail is what the eye lands on from across the room: the cover, the game
+    // in 36 pt, and the three things a remote reaches for. It holds still while
+    // the posts scroll beside it, so a thread never scrolls its own title away.
+    const rail = el('div', { class: 'thread-rail' }, [
       poster,
-      el('div', { class: 'grow' }, [
-        el('h1', { text: cleanTitle(topic.title) }),
-        el('div', { class: 'muted small', text: `#${topic.id} · forum ${topic.forumId ?? '?'} · ${topic.posts.length} posts` }),
-        el('div', { class: 'actions' }, [
-          actionButton('Ask the agent to find downloads', 'primary', () => askAgent(topic)),
-          actionButton('Open in browser', '', () => {
-            void call('system.openExternal', { url: topic.url });
-          }),
-          actionButton('Back', '', () => {
-            go('discover', { forumId: topic.forumId ?? 29 });
-          }),
-        ]),
+      el('div', { class: 'rail-meta', text: `${topic.posts.length} posts · ${topic.label || 'thread'}` }),
+      el('div', { class: 'rail-actions' }, [
+        actionButton('Find downloads', 'primary', () => askAgent(topic)),
+        actionButton('Open in browser', '', () => {
+          void call('system.openExternal', { url: topic.url });
+        }),
+        actionButton('Back', '', () => {
+          go('discover', { forumId: topic.forumId ?? 29 });
+        }),
       ]),
     ]);
-    target.append(head);
 
     const posts = el('div', { class: 'posts' });
     for (const post of topic.posts) posts.append(postBlock(post));
-    target.append(posts);
+    // The thread title belongs at the top-left of the screen, the way every
+    // media app puts it: the rail beside it can then be pure artwork and
+    // actions, and the posts start where the reading starts.
+    const head = el('div', { class: 'block-head' }, [
+      el('h1', { text: cleanTitle(topic.title) }),
+      el('span', { class: 'muted small', text: `#${topic.id} · cs.rin.ru` }),
+    ]);
+    target.append(head, el('div', { class: 'thread' }, [rail, posts]));
   };
 
   const actionButton = (label: string, cls: string, onClick: () => void): HTMLElement => {

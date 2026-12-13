@@ -67,7 +67,7 @@ describe('save', () => {
     const second = new SettingsStore(dir, '/downloads');
     expect(second.get().installDir).toBe('/games');
     expect(second.get().ui.theme).toBe('noir');
-    expect(second.get().ui.cardsPerRow).toBe(5);
+    expect(second.get().ui.cardsPerRow).toBe(6);
   });
 
   test('no temp file is left behind', () => {

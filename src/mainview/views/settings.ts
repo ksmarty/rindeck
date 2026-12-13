@@ -90,10 +90,16 @@ export function settingsScreen(): Screen {
     host.replaceChildren();
     const settings = current();
 
-    host.append(el('div', { class: 'block-head' }, [el('h1', { text: 'Settings' }), el('span', { class: 'muted small', text: 'Saved as you type' })]));
+    // One grid for the whole screen. A television has the width for two columns,
+    // and a single 1700 px column of inputs reads like a spreadsheet; the block
+    // headings span both, so each group still reads as a group.
+    const grid = el('div', { class: 'settings-grid' });
+    host.append(grid);
+
+    grid.append(el('div', { class: 'block-head' }, [el('h1', { text: 'Settings' }), el('span', { class: 'muted small', text: 'Saved as you type' })]));
 
     // ---------------------------------------------------------------- files
-    host.append(el('div', { class: 'block-head' }, [el('h2', { text: 'Files and library' })]));
+    grid.append(el('div', { class: 'block-head' }, [el('h2', { text: 'Files and library' })]));
     const installValue = el('div', { class: 'hint', text: settings.installDir || 'not set' });
     const installField = el('div', { class: 'field' }, [
       el('label', { text: 'Install folder' }),
@@ -110,7 +116,7 @@ export function settingsScreen(): Screen {
         }),
       ]),
     ]);
-    host.append(installField);
+    grid.append(installField);
 
     const libList = el('div', { class: 'list' });
     const paintLibs = (): void => {
@@ -129,7 +135,7 @@ export function settingsScreen(): Screen {
       if (!settings.libraryDirs.length) libList.append(el('div', { class: 'hint', text: 'Install folder is always scanned.' }));
     };
     paintLibs();
-    host.append(
+    grid.append(
       el('div', { class: 'field' }, [
         el('label', { text: 'Extra library folders' }),
         libList,
@@ -145,8 +151,8 @@ export function settingsScreen(): Screen {
     );
 
     // ---------------------------------------------------------------- agent
-    host.append(el('div', { class: 'block-head' }, [el('h2', { text: 'Download agent' })]));
-    host.append(
+    grid.append(el('div', { class: 'block-head' }, [el('h2', { text: 'Download agent' })]));
+    grid.append(
       text('Endpoint base URL', settings.agent.baseUrl, (value) => {
         settings.agent.baseUrl = value;
         persist();
@@ -169,7 +175,7 @@ export function settingsScreen(): Screen {
       }),
     );
     const agentStatus = el('div', { class: 'hint', text: '' });
-    host.append(
+    grid.append(
       el('div', { class: 'actions' }, [
         button('Test endpoint', 'primary', async () => {
           agentStatus.textContent = 'Testing…';
@@ -185,11 +191,11 @@ export function settingsScreen(): Screen {
     );
 
     // ---------------------------------------------------------------- forum
-    host.append(el('div', { class: 'block-head' }, [el('h2', { text: 'Forum account' })]));
+    grid.append(el('div', { class: 'block-head' }, [el('h2', { text: 'Forum account' })]));
     const forumStatus = el('div', { class: 'hint', text: state.forumReady ? `Signed in as ${state.forumUser ?? '?'}` : 'Not signed in' });
     // Editing either field drops the session the old pair opened, so the status
     // line has to stop claiming the previous account is still signed in.
-    host.append(
+    grid.append(
       text('Username', settings.forum.username, (value) => {
         settings.forum.username = value;
         state.forumReady = false;
@@ -203,7 +209,7 @@ export function settingsScreen(): Screen {
         persist();
       }, { type: 'password' }),
     );
-    host.append(
+    grid.append(
       el('div', { class: 'actions' }, [
         button('Sign in now', 'primary', async () => {
           forumStatus.textContent = 'Signing in…';
@@ -221,7 +227,7 @@ export function settingsScreen(): Screen {
     );
 
     // ----------------------------------------------------------------- steam
-    host.append(el('div', { class: 'block-head' }, [el('h2', { text: 'Steam' })]));
+    grid.append(el('div', { class: 'block-head' }, [el('h2', { text: 'Steam' })]));
     const steamStatus = el('div', { class: 'hint', text: 'Checking Steam…' });
     const steamRoot = el('div', { class: 'hint', text: '' });
     const paintSteam = (status: { installed: boolean; root: string | null; account: string | null; shortcutCount: number; error?: string }): void => {
@@ -230,7 +236,7 @@ export function settingsScreen(): Screen {
         : status.error ?? 'Steam was not found on this machine';
       steamRoot.textContent = status.root ?? 'not set';
     };
-    host.append(
+    grid.append(
       toggle('Add downloads to Steam automatically', settings.steam.addShortcut, (value) => {
         settings.steam.addShortcut = value;
         persist();
@@ -265,8 +271,8 @@ export function settingsScreen(): Screen {
       });
 
     // -------------------------------------------------------------------- ui
-    host.append(el('div', { class: 'block-head' }, [el('h2', { text: 'This screen' })]));
-    host.append(
+    grid.append(el('div', { class: 'block-head' }, [el('h2', { text: 'This screen' })]));
+    grid.append(
       toggle('Start fullscreen', settings.ui.fullscreen, (value) => {
         settings.ui.fullscreen = value;
         persist();
@@ -285,7 +291,7 @@ export function settingsScreen(): Screen {
     );
 
     const info = await call('system.info', undefined).catch(() => null);
-    host.append(
+    grid.append(
       el('div', { class: 'field' }, [
         el('label', { text: 'System' }),
         el('div', { class: 'hint', text: info ? `${info.platform} · RinDeck ${info.version} · data ${info.appData}` : 'unavailable' }),

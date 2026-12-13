@@ -1,7 +1,13 @@
 /* RinDeck — a ten-foot interface: large type, high contrast, one clear focus
-   ring. Everything scales off --u so a 4K panel gets the same layout, larger. */
+   ring. Everything scales off --u so a 4K panel gets the same layout, larger.
+
+   --u is the body text size, so it is set from the tvOS 10-foot table: 29 pt
+   minimum at 1080p, which is 1.5625vw of a 1920-wide viewport. Every spacing
+   value is a multiple of it, so the layout keeps its proportions at any size.
+   --safe is the overscan border: 60 px at 1080p, 2u, where no text may sit. */
 :root {
-  --u: clamp(15px, 0.95vw, 24px);
+  --u: clamp(16px, 1.5625vw, 62px);
+  --safe: calc(var(--u) * 2);
   --bg: #08090c;
   --bg-soft: #101218;
   --panel: #161922;
@@ -15,8 +21,8 @@
   --warn: #ffcc66;
   --bad: #ff6b6b;
   --radius: 14px;
-  --cards: 6;
-  --bar-h: calc(var(--u) * 3.6);
+  --cards: 7;
+  --bar-h: calc(var(--u) * 3.4);
   color-scheme: dark;
 }
 
@@ -36,31 +42,97 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
+/* Flex, not grid: a grid row meant the page area only took the height its
+   content asked for, so a short Downloads list floated at the bottom of the
+   screen instead of starting under the bar. */
 #app {
+  position: relative;
+  isolation: isolate;
   height: 100vh;
-  display: grid;
-  grid-template-rows: var(--bar-h) minmax(0, 1fr) auto;
+  display: flex;
+  flex-direction: column;
+}
+
+/* A television has no scrollbar and the viewer is eight feet away, so the cut at
+   the bottom edge is the only cue that a shelf continues. Fade it instead of
+   letting a half-poster look like a layout bug. */
+#app::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(var(--u) * 4.4);
+  height: calc(var(--u) * 1.1);
+  background: linear-gradient(to bottom, transparent, rgba(5, 6, 10, 0.85));
+  pointer-events: none;
+  z-index: 2;
+}
+
+/* ------------------------------------------------------------- ambient art */
+/* One layer of artwork for the whole app, painted from the focused poster.
+   Two stacked layers cross-fade, so a cover never blinks out between focus
+   moves. Both are pre-blurred at 48x27 (see ui/backdrop.ts) — the browser only
+   has to stretch them. */
+#backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  background:
+    linear-gradient(160deg, #10131c 0%, #06070b 46%, #05060a 100%);
+}
+
+.ambient-layer {
+  position: absolute;
+  inset: -12%;
+  background-image: var(--art, none);
+  background-size: cover;
+  background-position: center 32%;
+  filter: blur(30px) saturate(165%) brightness(1.12);
+  opacity: 0;
+  transform: scale(1.06);
+  transition: opacity 420ms ease;
+  will-change: opacity;
+}
+
+.ambient-layer.on {
+  opacity: 1;
+}
+
+/* Unfocused chrome has to survive a bright cover behind it: the vignette is
+   what keeps white text legible over a white poster. */
+.ambient-layer::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(140% 105% at 50% 0%, rgba(5, 6, 10, 0) 0%, rgba(5, 6, 10, 0.28) 55%, rgba(5, 6, 10, 0.82) 100%),
+    linear-gradient(to bottom, rgba(5, 6, 10, 0.42) 0%, rgba(5, 6, 10, 0) 30%, rgba(5, 6, 10, 0.62) 100%);
 }
 
 /* ---------------------------------------------------------------- top bar */
+/* No bar behind the bar: the tabs themselves are the glass island, floating
+   over the artwork the way an Apple TV app does it. */
 .topbar {
+  position: relative;
+  z-index: 5;
   display: flex;
   align-items: center;
-  gap: calc(var(--u) * 1.1);
-  padding: 0 calc(var(--u) * 1.4);
-  background: linear-gradient(180deg, #0d0f14 0%, #0b0d11 100%);
-  border-bottom: 1px solid var(--line);
-  z-index: 5;
+  gap: calc(var(--u) * 1.3);
+  padding: calc(var(--u) * 0.75) var(--safe) calc(var(--u) * 0.55);
+  flex: 0 0 auto;
 }
 
 .brand {
   display: flex;
   align-items: center;
-  gap: calc(var(--u) * 0.6);
+  gap: calc(var(--u) * 0.55);
   font-weight: 700;
-  letter-spacing: 0.02em;
-  font-size: calc(var(--u) * 1.15);
+  letter-spacing: 0.01em;
+  font-size: calc(var(--u) * 1.1);
   white-space: nowrap;
+  padding-right: calc(var(--u) * 0.4);
+  text-shadow: 0 1px 12px rgba(0, 0, 0, 0.65);
 }
 
 .brand .dot {
@@ -73,47 +145,69 @@ body {
 
 .tabs {
   display: flex;
-  gap: calc(var(--u) * 0.3);
+  align-items: center;
+  gap: calc(var(--u) * 0.12);
+  padding: calc(var(--u) * 0.3);
   overflow: hidden;
 }
 
 .tab {
   border: 0;
   background: transparent;
-  color: var(--ink-dim);
+  color: rgba(242, 244, 248, 0.66);
   font: inherit;
+  font-size: calc(var(--u) * 0.92);
   font-weight: 600;
-  padding: calc(var(--u) * 0.45) calc(var(--u) * 0.9);
+  padding: calc(var(--u) * 0.5) calc(var(--u) * 1.05);
   border-radius: 999px;
   cursor: pointer;
   white-space: nowrap;
+  transition: transform 140ms ease, color 140ms ease, background 140ms ease;
 }
 
+/* tvOS marks the current tab with a solid white pill, and the focused tab with
+   a ring outside it. Two states, both readable at eight feet. */
 .tab[aria-current='page'] {
-  background: var(--panel-2);
-  color: var(--ink);
+  background: #f4f6fa;
+  color: #08090c;
 }
 
-.tab[data-focus] {
+.tab[data-focused] {
   outline: none;
+  transform: scale(1.06);
+  color: #fff;
+}
+
+.tab[aria-current='page'][data-focused] {
+  color: #08090c;
+  box-shadow: 0 0 0 calc(var(--u) * 0.14) rgba(255, 255, 255, 0.92),
+    0 calc(var(--u) * 0.5) calc(var(--u) * 1.4) rgba(0, 0, 0, 0.5);
+}
+
+.tab:not([aria-current='page'])[data-focused] {
+  background: rgba(255, 255, 255, 0.16);
+  box-shadow: 0 0 0 calc(var(--u) * 0.1) rgba(255, 255, 255, 0.55);
 }
 
 .status {
   margin-left: auto;
   display: flex;
-  gap: calc(var(--u) * 0.7);
+  gap: calc(var(--u) * 0.55);
   align-items: center;
-  color: var(--ink-dim);
-  font-size: calc(var(--u) * 0.78);
+  color: rgba(242, 244, 248, 0.72);
+  font-size: calc(var(--u) * 0.72);
+  letter-spacing: 0.01em;
   white-space: nowrap;
+  text-shadow: 0 1px 10px rgba(0, 0, 0, 0.6);
 }
 
 .chip {
-  padding: calc(var(--u) * 0.2) calc(var(--u) * 0.55);
+  padding: calc(var(--u) * 0.22) calc(var(--u) * 0.62);
   border-radius: 999px;
-  border: 1px solid var(--line);
-  background: #0f1117;
+  border: 1px solid rgba(255, 255, 255, 0.13);
+  background: rgba(18, 21, 28, 0.55);
   font-variant-numeric: tabular-nums;
+  backdrop-filter: blur(8px);
 }
 
 .chip.on {
@@ -128,9 +222,15 @@ body {
 
 /* --------------------------------------------------------------- main area */
 main {
+  position: relative;
+  z-index: 1;
+  flex: 1 1 auto;
+  min-height: 0;
   overflow-y: auto;
   overflow-x: hidden;
-  padding: calc(var(--u) * 1.2) calc(var(--u) * 1.4) calc(var(--u) * 2.2);
+  /* The hint capsule floats over the scroll box, so the last row of any screen
+     has to be able to scroll clear of it. */
+  padding: calc(var(--u) * 2.1) var(--safe) calc(var(--u) * 4.8);
   scroll-behavior: smooth;
   scrollbar-width: none;
 }
@@ -146,8 +246,10 @@ section.block {
 .block-head {
   display: flex;
   align-items: baseline;
-  gap: calc(var(--u) * 0.8);
-  margin-bottom: calc(var(--u) * 0.75);
+  gap: calc(var(--u) * 0.9);
+  /* A focused poster grows by 7% upward, so the head has to clear that or the
+     white ring lands on the screen title. */
+  margin-bottom: calc(var(--u) * 1.4);
 }
 
 h1,
@@ -159,11 +261,11 @@ h3 {
 }
 
 h1 {
-  font-size: calc(var(--u) * 1.9);
+  font-size: calc(var(--u) * 2);
 }
 
 h2 {
-  font-size: calc(var(--u) * 1.25);
+  font-size: calc(var(--u) * 1.35);
 }
 
 h3 {
@@ -175,7 +277,7 @@ h3 {
 }
 
 .small {
-  font-size: calc(var(--u) * 0.8);
+  font-size: calc(var(--u) * 0.95);
 }
 
 .spacer {
@@ -205,12 +307,12 @@ h3 {
   gap: var(--gap, calc(var(--u) * 0.9));
 }
 
-/* Two full rows have to sit inside the television frame. The poster is capped by
-   the height that is actually left after the bars, the header and the captions,
-   so the fold lands in the gap instead of slicing the second row's covers — at
-   2:3 on a 16:9 screen the width-driven size is taller than the room it has. */
-.grid .card .poster {
-  max-height: calc((100vh - var(--bar-h) - var(--u) * 16) / 2);
+/* Two full rows have to sit inside the television frame: at 1080p the row of
+   seven posters plus two caption lines measures 819 px against 882 px of room.
+   --cards is tuned to that, so no poster is capped and nothing gets letterboxed
+   inside its own grid cell. */
+.grid {
+  align-content: start;
 }
 
 .card {
@@ -265,6 +367,7 @@ h3 {
   background: linear-gradient(150deg, #1b2030, #0e1118);
   border: 1px solid var(--line);
   transition: transform 140ms ease, border-color 140ms ease, box-shadow 140ms ease;
+  transform-origin: center bottom;
 }
 
 .card .poster .fallback {
@@ -272,7 +375,7 @@ h3 {
   inset: auto 0 0 0;
   padding: calc(var(--u) * 0.7);
   font-weight: 700;
-  font-size: calc(var(--u) * 0.95);
+  font-size: calc(var(--u) * 1);
   color: var(--ink);
   text-align: left;
   line-height: 1.2;
@@ -292,7 +395,7 @@ h3 {
   display: grid;
   place-items: center;
   text-align: center;
-  font-size: calc(var(--u) * 1.05);
+  font-size: calc(var(--u) * 1.1);
   color: var(--ink-dim);
 }
 
@@ -317,7 +420,7 @@ h3 {
   border-radius: 999px;
   background: rgba(8, 9, 12, 0.82);
   border: 1px solid var(--line);
-  font-size: calc(var(--u) * 0.62);
+  font-size: calc(var(--u) * 0.92);
   font-weight: 700;
   letter-spacing: 0.04em;
   text-transform: uppercase;
@@ -330,9 +433,10 @@ h3 {
 }
 
 .card .label {
-  font-size: calc(var(--u) * 0.86);
+  font-size: calc(var(--u) * 1.05);
   font-weight: 600;
   line-height: 1.25;
+  min-height: 2.5em;
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
@@ -340,29 +444,41 @@ h3 {
 }
 
 .card .sub {
-  font-size: calc(var(--u) * 0.72);
+  font-size: calc(var(--u) * 0.95);
   color: var(--ink-dim);
-  display: flex;
-  gap: calc(var(--u) * 0.5);
   font-variant-numeric: tabular-nums;
+  /* One line, never two: a wrapped size/date line makes every row a different
+     height, and on a fixed-height screen that decides whether the next row peeks
+     at all. */
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .card[data-focused] .poster {
-  border-color: var(--accent);
-  box-shadow: 0 0 0 3px rgba(79, 209, 255, 0.35), 0 calc(var(--u) * 0.6) calc(var(--u) * 1.6) rgba(0, 0, 0, 0.6);
-  transform: translateY(calc(var(--u) * -0.25)) scale(1.03);
+  border-color: rgba(255, 255, 255, 0.95);
+  box-shadow: 0 0 0 calc(var(--u) * 0.16) rgba(255, 255, 255, 0.95),
+    0 calc(var(--u) * 1.1) calc(var(--u) * 2.6) rgba(0, 0, 0, 0.78),
+    0 0 calc(var(--u) * 3) rgba(120, 200, 255, 0.25);
+  transform: scale(1.07);
+}
+
+/* A lifted card must not paint under its neighbours' covers: the shelf gives it
+   a stacking context and the scale stays inside the row's own padding. */
+.card[data-focused] {
+  z-index: 2;
 }
 
 .card[data-focused] .label {
   color: #fff;
+  text-shadow: 0 1px 14px rgba(0, 0, 0, 0.8);
 }
 
 /* -------------------------------------------------------------- list rows */
 .list {
   display: flex;
   flex-direction: column;
-  gap: calc(var(--u) * 0.35);
-  max-width: calc(var(--u) * 62);
+  gap: calc(var(--u) * 0.4);
 }
 
 .list-row {
@@ -408,11 +524,28 @@ h3 {
   border: 1px solid var(--line);
   border-radius: var(--radius);
   margin-bottom: calc(var(--u) * 0.55);
-  max-width: calc(var(--u) * 58);
+}
+
+/* Two columns of fields on a television: one column of settings either stretches
+   a text box to 1700 px or leaves the right third of the screen empty. */
+.settings-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: calc(var(--u) * 0.6) calc(var(--u) * 0.9);
+  align-items: stretch;
+}
+
+.settings-grid > .block-head {
+  grid-column: 1 / -1;
+  margin-bottom: 0;
+}
+
+.settings-grid > .field {
+  margin-bottom: 0;
 }
 
 .field label {
-  font-size: calc(var(--u) * 0.78);
+  font-size: calc(var(--u) * 0.95);
   color: var(--ink-dim);
   font-weight: 600;
   text-transform: uppercase;
@@ -443,7 +576,7 @@ h3 {
 }
 
 .hint {
-  font-size: calc(var(--u) * 0.72);
+  font-size: calc(var(--u) * 0.95);
   color: var(--ink-dim);
 }
 
@@ -482,16 +615,31 @@ button.btn.danger {
 }
 
 /* ------------------------------------------------------------------- topic */
-.topic-head {
-  display: flex;
+/* A thread is two columns: a rail that holds still and the posts that scroll
+   past it. Fill-width text is the point — a 74em column on a 1920 screen stops
+   two thirds of the way across and leaves the eye nowhere to rest. The rail is
+   ordered first so a phone gets the artwork above the posts, then moved to the
+   second column by grid placement. */
+.thread {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) calc(var(--u) * 11);
   gap: calc(var(--u) * 1.2);
-  align-items: flex-start;
-  margin-bottom: calc(var(--u) * 1.2);
+  align-items: start;
 }
 
-.topic-head .poster {
-  width: calc(var(--u) * 9);
-  flex: 0 0 auto;
+.thread-rail {
+  grid-column: 2;
+  grid-row: 1;
+  position: sticky;
+  top: calc(var(--u) * -0.2);
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--u) * 0.5);
+  padding-top: calc(var(--u) * 0.2);
+}
+
+.thread-rail .poster {
+  width: 100%;
   aspect-ratio: 2 / 3;
   border-radius: var(--radius);
   overflow: hidden;
@@ -499,17 +647,47 @@ button.btn.danger {
   border: 1px solid var(--line);
 }
 
-.topic-head .poster img {
+.thread-rail .poster img {
   width: 100%;
   height: 100%;
   object-fit: cover;
 }
 
+.rail-title {
+  font-size: calc(var(--u) * 1.15);
+  line-height: 1.25;
+  font-weight: 700;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.rail-meta {
+  font-size: calc(var(--u) * 0.95);
+  color: var(--ink-dim);
+}
+
+.rail-actions {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--u) * 0.5);
+  margin-top: calc(var(--u) * 0.3);
+}
+
+.rail-actions .btn {
+  justify-content: center;
+  padding: calc(var(--u) * 0.45) calc(var(--u) * 0.8);
+  font-size: calc(var(--u) * 0.95);
+}
+
 .posts {
+  grid-column: 1;
+  grid-row: 1;
   display: flex;
   flex-direction: column;
   gap: calc(var(--u) * 0.8);
-  max-width: calc(var(--u) * 74);
+  min-width: 0;
 }
 
 .post {
@@ -522,7 +700,7 @@ button.btn.danger {
 .post .meta {
   display: flex;
   gap: calc(var(--u) * 0.6);
-  font-size: calc(var(--u) * 0.72);
+  font-size: calc(var(--u) * 0.95);
   color: var(--ink-dim);
   margin-bottom: calc(var(--u) * 0.4);
   flex-wrap: wrap;
@@ -530,9 +708,9 @@ button.btn.danger {
 
 .post .body {
   white-space: pre-wrap;
-  font-size: calc(var(--u) * 0.92);
-  line-height: 1.5;
-  max-height: calc(var(--u) * 11);
+  font-size: calc(var(--u) * 1);
+  line-height: 1.55;
+  max-height: calc(var(--u) * 13);
   overflow: hidden;
   position: relative;
 }
@@ -557,7 +735,7 @@ button.btn.danger {
 }
 
 .link-pill {
-  font-size: calc(var(--u) * 0.74);
+  font-size: calc(var(--u) * 0.95);
   padding: calc(var(--u) * 0.2) calc(var(--u) * 0.6);
   border-radius: 999px;
   border: 1px solid var(--line);
@@ -589,20 +767,61 @@ button.btn.danger {
 
 /* --------------------------------------------------------------- downloads */
 .download-row {
-  display: grid;
-  grid-template-columns: 1fr auto;
-  gap: calc(var(--u) * 0.4) calc(var(--u) * 0.9);
+  display: flex;
   align-items: center;
+  gap: calc(var(--u) * 1.05);
   background: var(--panel);
   border: 1px solid var(--line);
-  border-radius: var(--radius);
-  padding: calc(var(--u) * 0.7) calc(var(--u) * 0.9);
+  border-radius: calc(var(--u) * 0.9);
+  padding: calc(var(--u) * 0.85) calc(var(--u) * 1.2);
   outline: none;
+  transition: transform 180ms cubic-bezier(0.2, 0.7, 0.2, 1), background 180ms ease;
+}
+
+/* A 10-foot row: the poster gives the eye something to land on before it reads
+   the title, and the artwork is the same 2:3 crop the library wall uses. */
+.download-row .thumb {
+  flex: 0 0 auto;
+  width: calc(var(--u) * 2.3);
+  aspect-ratio: 2 / 3;
+  border-radius: calc(var(--u) * 0.35);
+  background: #0d1017 var(--cover, none) center / cover no-repeat;
+  box-shadow: 0 0 0 1px var(--line);
+}
+
+.download-row .grow {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.download-row .name {
+  font-size: calc(var(--u) * 1.02);
+  font-weight: 650;
+}
+
+.download-row .hint {
+  font-size: calc(var(--u) * 0.78);
+}
+
+.download-row .actions {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: calc(var(--u) * 0.5);
+  margin: 0;
+  opacity: 0.55;
+  transition: opacity 160ms ease;
+}
+
+.download-row:hover .actions,
+.download-row:focus .actions,
+.download-row[data-focused] .actions {
+  opacity: 1;
 }
 
 .download-row[data-focused] {
-  border-color: var(--accent);
-  box-shadow: 0 0 0 3px rgba(79, 209, 255, 0.28);
+  background: rgba(30, 38, 52, 0.9);
+  transform: scale(1.012);
+  box-shadow: 0 0 0 calc(var(--u) * 0.14) rgba(255, 255, 255, 0.92), 0 calc(var(--u) * 0.7) calc(var(--u) * 2.2) rgba(0, 0, 0, 0.55);
 }
 
 .bar {
@@ -666,7 +885,7 @@ button.btn.danger {
   display: flex;
   flex-direction: column;
   gap: calc(var(--u) * 0.35);
-  font-size: calc(var(--u) * 0.76);
+  font-size: calc(var(--u) * 0.95);
   line-height: 1.4;
   scrollbar-width: thin;
 }
@@ -762,34 +981,56 @@ button.btn.danger {
 
 .osk-hint {
   margin-top: calc(var(--u) * 0.4);
-  font-size: calc(var(--u) * 0.7);
+  font-size: calc(var(--u) * 0.95);
   color: var(--ink-dim);
 }
 
 /* -------------------------------------------------------------- hint bar */
+/* A floating capsule, not a bar pinned to the edge: on a TV the bottom strip
+   belongs to the artwork, and a full-width bar of 12 px text is unreadable at
+   eight feet anyway. */
+.hintwrap {
+  position: relative;
+  z-index: 5;
+  flex: 0 0 auto;
+  padding: calc(var(--u) * 0.2) var(--safe) calc(var(--u) * 0.9);
+  display: flex;
+  justify-content: center;
+}
+
 .hintbar {
   display: flex;
-  gap: calc(var(--u) * 1.2);
+  gap: calc(var(--u) * 0.95);
   align-items: center;
-  padding: calc(var(--u) * 0.55) calc(var(--u) * 1.4);
-  background: #0a0c10;
-  border-top: 1px solid var(--line);
-  font-size: calc(var(--u) * 0.72);
-  color: var(--ink-dim);
+  padding: calc(var(--u) * 0.55) calc(var(--u) * 1.25);
+  font-size: calc(var(--u) * 0.74);
+  color: rgba(242, 244, 248, 0.78);
   white-space: nowrap;
   overflow: hidden;
 }
 
+.hintbar > span {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(var(--u) * 0.12);
+}
+
 .hintbar kbd {
   font: inherit;
+  font-size: calc(var(--u) * 0.66);
   font-weight: 700;
-  color: var(--ink);
-  background: #171b24;
-  border: 1px solid var(--line);
-  border-bottom-width: 2px;
-  border-radius: 6px;
-  padding: 0 calc(var(--u) * 0.35);
-  margin-right: calc(var(--u) * 0.3);
+  letter-spacing: 0.03em;
+  color: #f2f4f8;
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 999px;
+  min-width: calc(var(--u) * 1.5);
+  height: calc(var(--u) * 1.5);
+  padding: 0 calc(var(--u) * 0.42);
+  margin-right: calc(var(--u) * 0.28);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
 }
 
 /* ----------------------------------------------------------------- toasts */
@@ -810,8 +1051,8 @@ button.btn.danger {
   border-left: 3px solid var(--accent);
   border-radius: calc(var(--radius) * 0.7);
   padding: calc(var(--u) * 0.5) calc(var(--u) * 0.8);
-  font-size: calc(var(--u) * 0.78);
-  max-width: calc(var(--u) * 34);
+  font-size: calc(var(--u) * 0.95);
+  max-width: calc(var(--u) * 46);
   animation: pop 160ms ease;
 }
 
@@ -884,7 +1125,7 @@ button.btn.danger {
 
 .store-status {
   color: var(--ink-dim);
-  font-size: calc(var(--u) * 0.82);
+  font-size: calc(var(--u) * 0.95);
   margin-left: auto;
 }
 
@@ -955,7 +1196,7 @@ button.btn.danger {
   background: #0f1117;
   color: var(--ink-dim);
   font: inherit;
-  font-size: calc(var(--u) * 0.8);
+  font-size: calc(var(--u) * 0.95);
   font-weight: 600;
   padding: calc(var(--u) * 0.38) calc(var(--u) * 0.85);
   border-radius: 999px;
@@ -975,7 +1216,9 @@ button.btn.danger {
 
 .wall {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(calc(var(--u) * 9.2), 1fr));
+  /* Same column count as the library shelf, so a poster is one size across the
+     app and Discover never shows a smaller cover than the shelf behind it. */
+  grid-template-columns: repeat(var(--cards), minmax(0, 1fr));
   gap: calc(var(--u) * 1.1) calc(var(--u) * 0.85);
   align-items: start;
 }
@@ -995,7 +1238,7 @@ button.btn.danger {
 }
 
 .wall .card .label {
-  font-size: calc(var(--u) * 0.88);
+  font-size: calc(var(--u) * 0.95);
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
@@ -1030,6 +1273,46 @@ button.btn.danger {
     --u: 16px;
     --bar-h: 52px;
     --radius: 12px;
+    --safe: calc(var(--u) * 0.9);
+  }
+
+  /* One column: the rail becomes the header it always was. */
+  .thread {
+    grid-template-columns: minmax(0, 1fr);
+    gap: calc(var(--u) * 0.8);
+  }
+
+  .thread-rail,
+  .posts {
+    grid-column: 1;
+    grid-row: auto;
+    position: static;
+  }
+
+  .thread-rail {
+    display: grid;
+    grid-template-columns: calc(var(--u) * 5) minmax(0, 1fr);
+    align-items: start;
+    gap: calc(var(--u) * 0.6);
+  }
+
+  .thread-rail .poster {
+    grid-row: span 2;
+  }
+
+  .rail-actions {
+    grid-column: 1 / -1;
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+
+  .rail-title {
+    font-size: calc(var(--u) * 1.1);
+    -webkit-line-clamp: 4;
+  }
+
+  .settings-grid {
+    grid-template-columns: minmax(0, 1fr);
   }
 
   #app {
@@ -1113,7 +1396,7 @@ button.btn.danger {
 
   .block-head h1,
   h1 {
-    font-size: calc(var(--u) * 1.5);
+    font-size: calc(var(--u) * 1.9);
   }
 }
 
@@ -1173,4 +1456,45 @@ button.btn.danger {
   .tab {
     touch-action: manipulation;
   }
+}
+
+/* ------------------------------------------------------------ glass chrome */
+/* Overrides for the vendored liquid-glass-js. The library ships opinionated
+   layout (20 px gaps, 10 px padding, centred content) because its demo wraps
+   buttons; here the wrapper is a transparent shell around our own chrome. */
+.glass-shell,
+.glass-container {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  padding: 0;
+  gap: 0;
+  background: transparent;
+  /* The shader canvas is z-index:-1; without its own stacking context it would
+     fall behind #app's background and disappear. */
+  isolation: isolate;
+}
+
+.glass-shell {
+  flex: 0 0 auto;
+  max-width: 100%;
+}
+
+.glass-shell > .glass-host {
+  position: relative;
+  z-index: 1;
+}
+
+.glass-pill,
+.glass-pill > canvas {
+  border-radius: 999px;
+}
+
+/* WebGL2 unavailable: panels fall back to a frosted fill that still reads. */
+.glass-static {
+  background: rgba(18, 21, 28, 0.66);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 999px;
+  backdrop-filter: blur(18px) saturate(140%);
 }

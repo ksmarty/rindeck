@@ -7,7 +7,15 @@ import type { Screen } from '../nav';
 import { el, formatBytes, formatEta, formatSpeed } from '../ui/dom';
 import { focusables, focusNode, ensureFocus } from '../ui/focus';
 
-const rows = new Map<string, { root: HTMLElement; bar: HTMLElement; meta: HTMLElement; buttons: HTMLElement }>();
+type Row = {
+  root: HTMLElement;
+  bar: HTMLElement;
+  meta: HTMLElement;
+  buttons: HTMLElement;
+  thumb: HTMLElement;
+};
+
+const rows = new Map<string, Row>();
 
 export function downloadsScreen(): Screen {
   let host: HTMLElement | null = null;
@@ -37,6 +45,7 @@ export function downloadsScreen(): Screen {
     }
     for (const item of state.downloads) list.append(row(list, item));
     ensureFocus();
+    void paintThumbs();
 
     unsubscribe ??= onDownloadEvent((item) => {
       const index = state.downloads.findIndex((entry) => entry.id === item.id);
@@ -51,16 +60,38 @@ export function downloadsScreen(): Screen {
     });
   };
 
+  // One batched store lookup for the whole queue: a per-row call would send the
+  // same request once per download and stall the screen on a five-item queue.
+  const paintThumbs = async (): Promise<void> => {
+    const titles = state.downloads.map((entry) => (entry.title || entry.filename || '').trim()).filter(Boolean);
+    if (!titles.length) return;
+    try {
+      const art = await call('steam.art', { titles });
+      for (const item of state.downloads) {
+        const handle = rows.get(item.id);
+        const cover = art?.[item.title || item.filename];
+        if (handle && cover?.cover) handle.thumb.style.setProperty('--cover', `url("${cover.cover}")`);
+      }
+    } catch {
+      // Artwork is decoration; a failed lookup leaves the fallback glyph.
+    }
+  };
+
   const row = (_parent: Element, item: DownloadItem): HTMLElement => {
     const bar = el('div', { class: 'bar' }, [el('i', { style: 'width:0%' })]);
     const meta = el('div', { class: 'hint' });
     const buttons = el('div', { class: 'actions' });
+    const thumb = el('div', { class: 'thumb' });
     const root = el('div', { class: 'download-row', 'data-focus': 'on', tabindex: '0' }, [
-      el('div', {}, [el('div', { class: 'name', text: item.title || item.filename }), meta]),
+      thumb,
+      el('div', { class: 'grow' }, [
+        el('div', { class: 'name', text: item.title || item.filename }),
+        meta,
+        bar,
+      ]),
       buttons,
-      bar,
     ]);
-    const handle = { root, bar, meta, buttons };
+    const handle = { root, bar, meta, buttons, thumb };
     rows.set(item.id, handle);
     updateRow(handle, item);
     root.addEventListener('click', () => {
@@ -71,7 +102,7 @@ export function downloadsScreen(): Screen {
     return root;
   };
 
-  const updateRow = (handle: { root: HTMLElement; bar: HTMLElement; meta: HTMLElement; buttons: HTMLElement }, item: DownloadItem): void => {
+  const updateRow = (handle: Row, item: DownloadItem): void => {
     const fill = handle.bar.firstElementChild as HTMLElement | null;
     const pct = item.total ? Math.min(100, (item.received / item.total) * 100) : 0;
     if (fill) fill.style.width = `${pct.toFixed(1)}%`;

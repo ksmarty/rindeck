@@ -59,16 +59,22 @@ export async function go(name: ScreenName, params: ScreenParams = {}, options: {
   if (options.replace && stack.length) stack.pop();
   if (stack.length === 0 || stack[stack.length - 1]!.name !== name) stack.push({ name, params });
   active = factory(params);
+  const screen = active;
   onTabChange?.(name);
   writeHash(name, params);
   clear(host);
   host.scrollTop = 0;
-  const pending = active.render(host);
+  // Each render paints into its own stage. A screen that awaits RPC before it
+  // appends would otherwise land on top of the screen the user already moved
+  // to — the Downloads tab ended up with the Library poster wall under it.
+  const stage = el('div', { class: 'stage' });
+  host.append(stage);
+  const pending = screen.render(stage);
   if (pending instanceof Promise) {
     try {
       await pending;
     } catch (error) {
-      host.append(
+      stage.append(
         el('div', { class: 'list' }, [
           el('div', { class: 'list-row' }, [
             el('div', { class: 'grow' }, [
@@ -79,6 +85,10 @@ export async function go(name: ScreenName, params: ScreenParams = {}, options: {
         ]),
       );
     }
+  }
+  if (active !== screen) {
+    stage.remove();
+    return;
   }
   if (host) focusFirst(host);
 }
@@ -140,6 +150,6 @@ export function toast(message: string, level: 'info' | 'good' | 'error' = 'info'
   if (!box) return;
   const node = el('div', { class: `toast ${level}`, text: message });
   box.append(node);
-  setTimeout(() => node.remove(), level === 'error' ? 6500 : 3600);
+  setTimeout(() => node.remove(), level === 'error' ? 8000 : 5200);
   ensureFocus();
 }

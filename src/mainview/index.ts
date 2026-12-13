@@ -6,6 +6,8 @@ import type { ScreenName } from './nav';
 import { el } from './ui/dom';
 import { startInput, onIntent, padCount } from './ui/input';
 import { setScroller } from './ui/focus';
+import { mountBackdrop, setAmbient, ambientFromElement } from './ui/backdrop';
+import { mountGlass, setGlassBackdrop, refreshGlass } from './ui/glass';
 import { discoverScreen, openSearch } from './views/discover';
 import { topicScreen } from './views/topic';
 import { downloadsScreen } from './views/downloads';
@@ -26,6 +28,12 @@ let padChip: HTMLElement | null = null;
 let main: HTMLElement;
 
 function build(app: HTMLElement): void {
+  // The ambient layer sits behind everything and is what the glass panels
+  // refract. It is mounted first so it is the bottom of the stacking order.
+  const ambient = el('div', { id: 'backdrop' });
+  mountBackdrop(ambient);
+  setGlassBackdrop(ambient);
+
   const tabBar = el('nav', { class: 'tabs' });
   for (const tab of TABS) {
     const button = el('button', { class: 'tab', type: 'button', 'data-focus': 'on', text: tab.label });
@@ -45,7 +53,7 @@ function build(app: HTMLElement): void {
   ]);
 
   main = el('main', { 'data-scroll-main': 'true' });
-  const hints = el('footer', { class: 'hintbar' }, [
+  const hintBar = el('footer', { class: 'hintbar' }, [
     el('span', {}, [el('kbd', { text: 'A' }), el('span', { text: 'select' })]),
     el('span', {}, [el('kbd', { text: 'B' }), el('span', { text: 'back' })]),
     el('span', {}, [el('kbd', { text: 'X' }), el('span', { text: 'ask agent' })]),
@@ -53,9 +61,16 @@ function build(app: HTMLElement): void {
     el('span', {}, [el('kbd', { text: 'LB/RB' }), el('span', { text: 'change tab' })]),
     el('span', {}, [el('kbd', { text: 'Start' }), el('span', { text: 'settings' })]),
   ]);
+  const hintsWrap = el('div', { class: 'hintwrap' }, [hintBar]);
 
-  app.replaceChildren(top, main, hints);
+  app.replaceChildren(ambient, top, main, hintsWrap);
   setScroller(main);
+
+  // Chrome only: the poster wall behind glass would neither read nor pay for
+  // itself, and html2canvas only capture what is visible anyway.
+  mountGlass(tabBar, { shape: 'pill' });
+  mountGlass(hintBar, { shape: 'pill', tint: 0.1 });
+  refreshGlass(0);
   bindHost(main, (name) => {
     currentTab = name;
     for (const [key, node] of tabs) node.setAttribute('aria-current', key === name ? 'page' : 'false');
@@ -136,6 +151,20 @@ async function boot(): Promise<void> {
   watchDownloads();
   routeIntent();
   startInput();
+
+  let ambientToken = 0;
+  window.addEventListener('rindeck:focus', (event) => {
+    const node = (event as CustomEvent<{ node: HTMLElement }>).detail?.node;
+    const cover = ambientFromElement(node ?? null);
+    if (!cover) return;
+    // Focus fires on every keypress; only a changed cover is worth a capture.
+    const mine = ++ambientToken;
+    window.setTimeout(() => {
+      if (mine !== ambientToken) return;
+      setAmbient(cover);
+      refreshGlass(60);
+    }, 90);
+  });
 
   try {
     const settings: Settings = await call('settings.get', undefined);

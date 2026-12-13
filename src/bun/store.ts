@@ -24,7 +24,7 @@ const DEFAULTS: Settings = {
   },
   ui: {
     fullscreen: true,
-    cardsPerRow: 5,
+    cardsPerRow: 6,
     reduceMotion: false,
     theme: 'rin',
   },

@@ -7,8 +7,8 @@
   "scripts": {
     "start": "bun scripts/preview/dev.ts",
     "dev": "bun scripts/preview/dev.ts",
-    "app:dev": "hutch electrobun dev --watch",
-    "build": "hutch electrobun build --env=stable",
+    "app:dev": "bunx electrobun dev --watch",
+    "build": "bunx electrobun build --env=stable",
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "test": "bun test test",
     "preview:build": "bun build scripts/preview/preview.ts --target=browser --outdir=.preview --tsconfig-override tsconfig.preview.json && cp src/mainview/index.html src/mainview/index.css .preview/ && sed -i 's#src=\"index.js\"#src=\"preview.js\"#' .preview/index.html",

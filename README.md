@@ -40,7 +40,7 @@ with the WebView2 runtime. macOS 14+ and Ubuntu 24.04+ also build.
 
 **To build:** the Hutch CLI that ships with electrobun, plus Bun.
 
-> Builds are host-only. `hutch electrobun build` rejects a cross-OS target, so
+> Builds are host-only. `bunx electrobun build` rejects a cross-OS target, so
 > the Windows `.exe` has to be produced on a Windows machine. Nothing in the
 > app is platform-specific apart from the paths it resolves at runtime.
 
@@ -48,14 +48,15 @@ with the WebView2 runtime. macOS 14+ and Ubuntu 24.04+ also build.
 
 ```bash
 # development, with the webview reloading on save
-hutch electrobun dev --watch
+bun run app:dev
 
 # release build into ./build/<env>-<os>-<arch>/
-hutch electrobun build --env=stable
+bun run build
 ```
 
-`hutch` lives in the devkit (`./.hutch/bin/hutch` after `hutch electrobun
-prepare`, or install it globally and drop the prefix).
+Both go through `bunx electrobun`, which is the same CLI the CI runners use —
+`hutch` only has to be on PATH for `electrobun prepare`, which materialises the
+devkit the tsconfig extends (`bunx electrobun prepare`).
 
 First launch opens on Browse with the Steam Content Sharing section selected.
 Open Settings (Start, or the gear in the header) and fill in:

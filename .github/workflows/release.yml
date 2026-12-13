@@ -44,6 +44,10 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
         with:
+          # A dispatched run builds the tag it names, not the branch tip --
+          # otherwise re-releasing v0.1.1 would attach a bundle built from
+          # current master under an old version number.
+          ref: ${{ github.event.inputs.tag || github.ref }}
           # Full history, so the tag object and its annotation are present even
           # when the run was dispatched rather than triggered by the tag.
           fetch-depth: 0
@@ -115,7 +119,7 @@ jobs:
           {
             cat tag-message.md
             printf '\n## Install\n\n'
-            printf '1. Unzip `RinDeck-%s-windows-x64.zip` somewhere permanent, e.g. `C:\\\\Games\\\\RinDeck`.\n' "$TAG"
+            printf '1. Unzip `RinDeck-%s-windows-x64.zip` somewhere permanent, e.g. `C:\\Games\\RinDeck`.\n' "$TAG"
             printf '2. Run `RinDeck.exe`. WebView2 is preinstalled on Windows 11; on Windows 10 install the Evergreen WebView2 Runtime first.\n'
             printf '3. In Steam, *Add a non-Steam game* → browse to that `RinDeck.exe`, then launch it from Steam so the pad reaches it and the window opens fullscreen.\n\n'
             printf 'Settings (Start, or the gear) takes the forum login, the install folder and the agent endpoint. Downloads land in the install folder and are scanned into the Library tab.\n\n'

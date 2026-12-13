@@ -115,7 +115,7 @@ mode rather than "Keyboard" or the app will only see keys.
 
 ```bash
 bunx electrobun prepare                   # project the devkit the tsconfig extends
-bun test                                  # 144 tests: parsing, session, resolver, downloads,
+bun test                                  # 145 tests: parsing, session, resolver, downloads,
                                           #   agent, settings, steam (VDF codec + shortcut writes)
 bun run typecheck                         # tsc --noEmit
 bun run agent:live "Portal 2"             # real endpoint + real forum, records the plan
@@ -166,16 +166,23 @@ forum thread (f=10)  ──►  Steam Content Sharing thread (f=22)
 
 - **The free model is inconsistent at native tool calling.** The agent detects
   it, retries in text-prompt mode, and both paths are covered by tests — but a
-  small free model still occasionally picks a wrong tool. The panel shows every
-  step, so a bad call is visible rather than silent. Two guards catch the habits
-  that cost the most: a dead end (`search.php`, the forum index) returns the next
-  call to make instead of only "unsupported", and an answer that arrives before a
-  download, while a thread id or file link is already in a tool result, gets one
-  nudge to use it. Measured on the live forum: SubQ Savant 1.4 Free went 0 → 1
-  queued download on Hades and again on Half-Life 2 (10 steps, 61.8 s);
-  `deepseek-v4.1-flash` queued Cyberpunk 2077 and Elden Ring unprompted. A failed
-  tool call is never memoised, so a captcha cleared in the window can be retried
-  by the same run.
+  small free model still occasionally picks a wrong tool, or stops one step
+  short of the download. The panel shows every step, so a bad call is visible
+  rather than silent, and four guards catch the habits that cost the most:
+  a dead end (`search.php`, the forum index) returns the next call to make
+  instead of only "unsupported"; an answer that arrives before a download, while
+  a thread id or paste URL is already in a tool result, gets one nudge to use
+  it; the search tools accept whichever argument name the model actually sends
+  (`query`, `q`, `game`, `title`) and refuse an empty one rather than searching
+  for nothing and reporting a convincing zero; and if the run still stops with a
+  paste or container link in hand, the loop makes that one call itself — at most
+  twice per run, never inventing a URL. Measured on the live forum: SubQ Savant
+  1.4 Free reached a queued download with 262 KB actually transferred on
+  `Portal 2` in 9 steps and 49 s, and earlier on Hades and Half-Life 2;
+  `deepseek-v4.1-flash` queued Cyberpunk 2077 and Elden Ring unprompted. The
+  same model failed the same `Portal 2` run twice before the guards, which is
+  why they exist. A failed tool call is never memoised, so a captcha cleared in
+  the window can be retried by the same run.
 - **Listings carry the site's housekeeping, and it is filtered out.** The main
   forum mixes game threads with rules, FAQ, donations and support threads. Sticky
   rows are dropped, plus a short title list (`isGameTopic` in `src/bun/browse.ts`),

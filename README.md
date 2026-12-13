@@ -87,9 +87,10 @@ Open Settings (Start, or the gear in the header) and fill in:
 Two separate integrations, both on by default:
 
 **RinDeck itself as a Steam shortcut.** The app is a normal window, so adding it
-works the usual way: **Steam → Games → Add a Non-Steam Game → Browse** to
-`RinDeck.exe`. That is how it boots on a TV — Steam Big Picture, pick RinDeck,
-controller in hand.
+works the usual way: **Steam → Games → Add a Non-Steam Game → Browse** to the
+executable you launch — `RinDeck\bin\launcher.exe` in the bundle, or the one
+`RinDeck-Setup.exe` installed. That is how it boots on a TV — Steam Big Picture,
+pick RinDeck, controller in hand.
 
 **Downloaded games into Steam.** When a transfer completes, RinDeck:
 

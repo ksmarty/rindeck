@@ -120,8 +120,8 @@ jobs:
             cat tag-message.md
             printf '\n## Install\n\n'
             printf '1. Unzip `RinDeck-%s-windows-x64.zip` somewhere permanent, e.g. `C:\\Games\\RinDeck`.\n' "$TAG"
-            printf '2. Run `RinDeck.exe`. WebView2 is preinstalled on Windows 11; on Windows 10 install the Evergreen WebView2 Runtime first.\n'
-            printf '3. In Steam, *Add a non-Steam game* → browse to that `RinDeck.exe`, then launch it from Steam so the pad reaches it and the window opens fullscreen.\n\n'
+            printf '2. Run `RinDeck-Setup.exe` to install, or keep the `RinDeck` folder anywhere and run `RinDeck\\bin\\launcher.exe`. WebView2 is preinstalled on Windows 11; on Windows 10 install the Evergreen WebView2 Runtime first.\n'
+            printf '3. In Steam, *Add a non-Steam game* → browse to that executable, then launch it from Steam so the pad reaches it and the window opens fullscreen.\n\n'
             printf 'Settings (Start, or the gear) takes the forum login, the install folder and the agent endpoint. Downloads land in the install folder and are scanned into the Library tab.\n\n'
             printf 'Verify the download against `SHA256SUMS.txt` if you want to.\n\n'
             printf -- '---\n\n'

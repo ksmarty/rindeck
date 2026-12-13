@@ -7,7 +7,11 @@ type Handler = (params: unknown) => unknown;
 
 const listeners = new Map<string, Set<(payload: unknown) => void>>();
 
-const sleep = (ms: number): Promise<void> => new Promise((resolve) => setTimeout(resolve, ms));
+// Screenshots are captured within a few hundred milliseconds of load, so the
+// mocked agent run is paced by ?agentpace=<ms> to make its later lines land in
+// the shot instead of after it.
+const pace = Number(new URLSearchParams(location.search).get('agentpace') ?? 650);
+const sleep = (ms: number): Promise<void> => new Promise((resolve) => setTimeout(resolve, Math.min(ms, pace)));
 
 const BOOT_SETTINGS: Settings = {
   installDir: 'C:\\Games\\RinDeck',

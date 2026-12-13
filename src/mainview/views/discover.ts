@@ -32,6 +32,11 @@ type SortKey = 'newest' | 'replies' | 'title';
 
 const SORT_LABEL: Record<SortKey, string> = { newest: 'Newest', replies: 'Popular', title: 'A–Z' };
 
+// Drawn, not a font glyph: at ten feet a missing glyph is a blank circle, and
+// the icon has to sit inside the search capsule without nudging the baseline.
+const MAGNIFIER =
+  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.4"/><path d="M15.4 15.4 21 21"/></svg>';
+
 function keyOf(topic: Topic): string {
   return cleanTitle(topic.title) || topic.title;
 }
@@ -76,6 +81,7 @@ export function discoverScreen(params: ScreenParams): Screen {
   let status: HTMLElement | null = null;
   let input: HTMLInputElement | null = null;
   let sentinel: HTMLElement | null = null;
+  let clearNode: HTMLElement | null = null;
   let observer: IntersectionObserver | null = null;
   let generation = 0;
   const cards = new Map<number, HTMLElement>();
@@ -162,7 +168,8 @@ export function discoverScreen(params: ScreenParams): Screen {
     if (query) exhausted = true;
     if (!page.topics.length) exhausted = true;
     paint(page.topics);
-    void patchArt(page.topics);    const total = page.total ?? page.pagination?.total ?? null;
+    void patchArt(page.topics);
+    const total = page.total ?? page.pagination?.total ?? null;
     status?.replaceChildren(
       el('span', {
         text: query
@@ -212,13 +219,22 @@ export function discoverScreen(params: ScreenParams): Screen {
     void load();
   };
 
+  // The Clear button is furniture around an empty field, so it only exists while
+  // there is something to clear. Every path that rewrites the field re-syncs it.
+  const syncClear = (): void => {
+    if (clearNode) clearNode.hidden = !(input?.value.trim() ?? '');
+  };
+
   const submitSearch = (raw: string): void => {
     const next = raw.trim();
     if (!next) {
       if (input) input.value = '';
+      syncClear();
       reset({ query: '' });
       return;
     }
+    if (input) input.value = next;
+    syncClear();
     reset({ query: next });
   };
 
@@ -227,7 +243,9 @@ export function discoverScreen(params: ScreenParams): Screen {
     async render(container) {
       host = container;
       container.replaceChildren();
-      const toolbar = el('form', { class: 'store-toolbar', role: 'search' });
+      const bar = el('form', { class: 'store-searchbar', role: 'search' });
+      const toolbar = el('div', { class: 'store-toolbar' }, [bar]);
+      const glyph = el('span', { class: 'search-glyph', 'aria-hidden': 'true', html: MAGNIFIER });
       input = el('input', {
         class: 'store-search',
         type: 'search',
@@ -238,18 +256,25 @@ export function discoverScreen(params: ScreenParams): Screen {
         value: query,
       });
       const clearButton = el('button', {
-        class: 'btn ghost store-clear',
+        class: 'btn store-clear',
         type: 'button',
         'data-focus': 'on',
         text: 'Clear',
         'aria-label': 'Clear search',
       });
-      clearButton.addEventListener('click', () => submitSearch(''));
-      toolbar.append(input, clearButton);
-      toolbar.addEventListener('submit', (event) => {
+      clearNode = clearButton;
+      clearButton.addEventListener('click', () => {
+        submitSearch('');
+        focusNode(input);
+      });
+      input.addEventListener('input', syncClear);
+      bar.append(glyph, input, clearButton);
+      bar.addEventListener('submit', (event) => {
         event.preventDefault();
         submitSearch(input?.value ?? '');
+        syncClear();
       });
+      syncClear();
 
       const chips = el('div', { class: 'store-chips' });
       for (const shelf of SHELVES) {
@@ -261,6 +286,7 @@ export function discoverScreen(params: ScreenParams): Screen {
         });
         chip.addEventListener('click', () => {
           if (input) input.value = '';
+          syncClear();
           for (const node of chips.querySelectorAll('.chip-btn')) node.classList.remove('active');
           chip.classList.add('active');
           reset({ query: '', shelfId: shelf.id });
@@ -268,7 +294,7 @@ export function discoverScreen(params: ScreenParams): Screen {
         chips.append(chip);
       }
       const sortChip = el('button', {
-        class: 'chip-btn sort',
+        class: 'chip-btn',
         type: 'button',
         'data-focus': 'on',
         text: `Sort: ${SORT_LABEL[sort]}`,
@@ -280,7 +306,7 @@ export function discoverScreen(params: ScreenParams): Screen {
         // scope as data, so the wall rebuilds from the first page instead.
         reset({});
       });
-      chips.append(sortChip);
+      toolbar.append(sortChip);
 
       status = el('div', { class: 'store-status' });
       wall = el('div', { class: 'wall', 'data-focus-region': 'wall' });
@@ -314,6 +340,7 @@ export function discoverScreen(params: ScreenParams): Screen {
       }
       if (intent.type === 'back' && query) {
         if (input) input.value = '';
+        syncClear();
         reset({ query: '' });
         return true;
       }

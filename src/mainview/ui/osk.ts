@@ -33,6 +33,7 @@ export function openKeyboard(options: KeyboardOptions): void {
     unsubscribe();
     window.removeEventListener('keydown', hardware);
     panel.remove();
+    document.body.classList.remove('osk-open');
     setScroller(document.querySelector<HTMLElement>('[data-scroll-main]'));
     focusNode(document.querySelector<HTMLElement>('[data-focus-restore]') ?? null, { scroll: false });
   };
@@ -79,7 +80,7 @@ export function openKeyboard(options: KeyboardOptions): void {
     const key = el(
       'button',
       { class: `osk-key osk-${action.toLowerCase()}`, type: 'button', 'data-focus': 'on' },
-      [action === 'Space' ? '␣ Space' : action],
+      [action === 'Space' ? 'Space' : action],
     );
     key.addEventListener('click', () => press(action));
     actions.append(key);
@@ -93,6 +94,9 @@ export function openKeyboard(options: KeyboardOptions): void {
     el('div', { class: 'osk-hint', text: 'A select · B back · Search submits' }),
   );
   document.body.append(panel);
+  // The sheet brings its own button legend, so the app's capsule is redundant
+  // while it is up — and the two rows of small type land on the same pixels.
+  document.body.classList.add('osk-open');
   paint();
 
   function hardware(event: KeyboardEvent): void {

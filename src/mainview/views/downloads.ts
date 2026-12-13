@@ -84,12 +84,9 @@ export function downloadsScreen(): Screen {
     const thumb = el('div', { class: 'thumb' });
     const root = el('div', { class: 'download-row', 'data-focus': 'on', tabindex: '0' }, [
       thumb,
-      el('div', { class: 'grow' }, [
-        el('div', { class: 'name', text: item.title || item.filename }),
-        meta,
-        bar,
-      ]),
+      el('div', { class: 'grow' }, [el('div', { class: 'name', text: item.title || item.filename }), meta]),
       buttons,
+      bar,
     ]);
     const handle = { root, bar, meta, buttons, thumb };
     rows.set(item.id, handle);

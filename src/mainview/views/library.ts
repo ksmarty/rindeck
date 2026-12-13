@@ -35,17 +35,30 @@ export function libraryScreen(): Screen {
     }
     const list = el('div', { class: 'list', 'data-scroll-main': 'true' });
     for (const game of games) {
-      const row = el('button', { class: 'list-row', type: 'button', 'data-focus': 'on' }, [
+      const playBtn = el('button', { class: 'btn primary', type: 'button', 'data-focus': 'on', text: 'Play' });
+      const steamBtn = el('button', { class: 'btn', type: 'button', 'data-focus': 'on', text: 'To Steam' });
+      const row = el('div', { class: 'list-row' }, [
         el('div', { class: 'grow' }, [
           el('div', { class: 'name', text: game.name }),
           el('div', { class: 'hint', text: `${formatBytes(game.sizeBytes)} · ${game.modified?.slice(0, 10) ?? ''}` }),
         ]),
-        el('span', { class: 'chip', text: 'Play' }),
+        el('div', { class: 'actions' }, [playBtn, steamBtn]),
       ]);
-      row.addEventListener('click', async () => {
+      playBtn.addEventListener('click', async () => {
         const result = await call('library.launch', { path: game.path });
         if (!result.ok) toast(result.error ?? 'Could not launch', 'error');
         else toast(`Launching ${game.name}`, 'good');
+      });
+      steamBtn.addEventListener('click', async () => {
+        steamBtn.textContent = 'Adding…';
+        try {
+          const result = await call('steam.add', { path: game.path, name: game.name });
+          steamBtn.textContent = result.ok ? 'In Steam' : 'To Steam';
+          toast(result.ok ? `${game.name} added to Steam — restart Steam to see it` : `Steam: ${result.error ?? 'failed'}`, result.ok ? 'good' : 'error');
+        } catch (error) {
+          steamBtn.textContent = 'To Steam';
+          toast(error instanceof Error ? error.message : 'Steam failed', 'error');
+        }
       });
       list.append(row);
     }

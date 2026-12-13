@@ -10,6 +10,7 @@ import type {
   ForumCategory,
   InstalledGame,
   Settings,
+  SteamStatusView,
   TopicDetail,
   TopicPage,
 } from './types.ts';
@@ -26,6 +27,9 @@ export type AppRPC = {
       'forum.search': { params: { query: string; forumId?: number | null }; response: TopicPage };
       'forum.topic': { params: { topicId: number; forumId?: number | null }; response: TopicDetail };
       'steam.art': { params: { titles: string[] }; response: Record<string, Artwork | null> };
+      'steam.status': { params: void; response: SteamStatusView };
+      'steam.add': { params: { path?: string | null; name?: string | null }; response: { ok: boolean; appid: number; error?: string } };
+      'steam.override': { params: { root: string | null }; response: { ok: boolean } };
       'agent.run': { params: { task: string; context?: Record<string, unknown> }; response: AgentResult };
       'agent.cancel': { params: void; response: { ok: boolean } };
       'agent.models': { params: void; response: { ok: boolean; models: { id: string; name: string }[]; error?: string } };

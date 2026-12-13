@@ -5,7 +5,7 @@ import type { Intent } from './ui/input';
 import { clear, el } from './ui/dom';
 import { ensureFocus, focusFirst } from './ui/focus';
 
-export type ScreenName = 'library' | 'browse' | 'search' | 'topic' | 'downloads' | 'settings';
+export type ScreenName = 'library' | 'discover' | 'topic' | 'downloads' | 'settings';
 
 export interface ScreenParams {
   forumId?: number;
@@ -121,7 +121,7 @@ export function initialRoute(): { name: ScreenName; params: ScreenParams } {
     const q = search.get('q');
     if (q) params.query = q;
   }
-  const known: ScreenName[] = ['library', 'browse', 'search', 'topic', 'downloads', 'settings'];
+  const known: ScreenName[] = ['library', 'discover', 'topic', 'downloads', 'settings'];
   return { name: known.includes(name as ScreenName) ? (name as ScreenName) : 'library', params };
 }
 

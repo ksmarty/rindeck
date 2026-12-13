@@ -131,8 +131,24 @@ export interface Settings {
   agent: AgentSettings;
   forum: ForumSettings;
   ui: UiSettings;
-  steam: { addShortcut: boolean; shortcutName: string };
+  steam: {
+    /** Register every finished download as a non-Steam shortcut. */
+    addShortcut: boolean;
+    /** Fallback shortcut name when the download has no usable title. */
+    shortcutName: string;
+    /** Manual Steam install path, for portable installs. */
+    rootOverride: string | null;
+  };
   lastForumId: number;
+}
+
+export interface SteamStatusView {
+  installed: boolean;
+  root: string | null;
+  account: string | null;
+  shortcutsFile: string | null;
+  shortcutCount: number;
+  error?: string;
 }
 
 export interface InstalledGame {

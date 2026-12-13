@@ -6,7 +6,7 @@ import type { ScreenName } from './nav';
 import { el } from './ui/dom';
 import { startInput, onIntent, padCount } from './ui/input';
 import { setScroller } from './ui/focus';
-import { browseScreen, openSearch, searchScreen } from './views/browse';
+import { discoverScreen, openSearch } from './views/discover';
 import { topicScreen } from './views/topic';
 import { downloadsScreen } from './views/downloads';
 import { libraryScreen } from './views/library';
@@ -14,7 +14,7 @@ import { settingsScreen } from './views/settings';
 
 const TABS: Array<{ name: ScreenName; label: string }> = [
   { name: 'library', label: 'Library' },
-  { name: 'browse', label: 'Browse' },
+  { name: 'discover', label: 'Discover' },
   { name: 'downloads', label: 'Downloads' },
   { name: 'settings', label: 'Settings' },
 ];
@@ -67,8 +67,7 @@ function build(app: HTMLElement): void {
 
 function registerScreens(): void {
   registerScreen('library', () => libraryScreen());
-  registerScreen('browse', (params) => browseScreen(params));
-  registerScreen('search', (params) => searchScreen(params));
+  registerScreen('discover', (params) => discoverScreen(params));
   registerScreen('topic', (params) => topicScreen(params));
   registerScreen('downloads', () => downloadsScreen());
   registerScreen('settings', () => settingsScreen());
@@ -76,7 +75,7 @@ function registerScreens(): void {
 
 function cycleTab(delta: 1 | -1): void {
   const names = TABS.map((tab) => tab.name);
-  const currentIndex = names.indexOf((activeScreen()?.title === 'Search' ? 'browse' : currentTab) as ScreenName);
+  const currentIndex = Math.max(0, names.indexOf(currentTab));
   const next = names[(currentIndex + delta + names.length) % names.length] ?? 'library';
   void goTab(next);
 }

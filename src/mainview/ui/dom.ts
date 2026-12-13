@@ -49,15 +49,8 @@ export function formatEta(seconds: number | null | undefined): string {
   return `${Math.round(seconds / 3600)}h left`;
 }
 
-/** Forum titles carry prefixes like "[Info] ", "⚠ " and trailing counters. */
-export function cleanTitle(raw: string): string {
-  return raw
-    .replace(/^\s*(?:\[[^\]]{1,20}\]\s*)+/, '')
-    .replace(/^\s*[⚠★●•]+\s*/u, '')
-    .replace(/\s*[-–|]\s*(?:Discussion|Cracks?|Downloads?)\b.*$/i, '')
-    .replace(/\s+/g, ' ')
-    .trim();
-}
+/** Title cleanup is shared with the main process so a Steam shortcut matches the card. */
+export { cleanTitle } from '../../shared/titles.ts';
 
 export function debounce<T extends (...args: never[]) => void>(fn: T, ms: number): T {
   let timer: ReturnType<typeof setTimeout> | null = null;

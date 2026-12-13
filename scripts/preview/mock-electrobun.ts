@@ -188,6 +188,15 @@ const handlers: Record<string, Handler> = {
     });
     return out;
   },
+  'steam.status': () => ({
+    installed: true,
+    root: 'C:\\Program Files (x86)\\Steam',
+    account: '86421137',
+    shortcutsFile: 'C:\\Program Files (x86)\\Steam\\userdata\\86421137\\config\\shortcuts.vdf',
+    shortcutCount: 3,
+  }),
+  'steam.add': () => ({ ok: true, appid: 2_539_863_897 }),
+  'steam.override': () => ({ ok: true }),
   'downloads.list': () => downloads,
   'downloads.action': () => ({ ok: true }),
   'downloads.add': () => ({ ok: true, id: `d-${Date.now()}` }),

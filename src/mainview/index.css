@@ -831,3 +831,288 @@ button.btn.danger {
     scroll-behavior: auto !important;
   }
 }
+
+/* ------------------------------------------------------------- store shell */
+/* The Discover screen is a shelf, not a forum listing: sticky search, a chip
+   strip, then an auto-filling poster wall that keeps loading as you scroll. */
+.store-head {
+  display: flex;
+  align-items: baseline;
+  gap: calc(var(--u) * 0.8);
+  margin-bottom: calc(var(--u) * 0.6);
+}
+
+.store-title {
+  font-size: calc(var(--u) * 2.1);
+  letter-spacing: -0.02em;
+}
+
+.store-status {
+  color: var(--ink-dim);
+  font-size: calc(var(--u) * 0.82);
+  margin-left: auto;
+}
+
+.store-toolbar {
+  position: sticky;
+  top: calc(var(--u) * -1.2);
+  z-index: 4;
+  display: flex;
+  gap: calc(var(--u) * 0.5);
+  align-items: center;
+  padding: calc(var(--u) * 0.6) 0;
+  background: linear-gradient(180deg, var(--bg) 70%, rgba(8, 9, 12, 0));
+}
+
+.store-search {
+  flex: 1;
+  min-width: 0;
+  height: calc(var(--u) * 2.6);
+  padding: 0 calc(var(--u) * 1);
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  color: var(--ink);
+  font: inherit;
+  font-size: calc(var(--u) * 1);
+  outline: none;
+}
+
+.store-search::placeholder {
+  color: var(--ink-dim);
+}
+
+.store-search:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px rgba(79, 209, 255, 0.22);
+}
+
+.store-search::-webkit-search-cancel-button {
+  -webkit-appearance: none;
+}
+
+.btn.ghost {
+  background: transparent;
+  border-color: var(--line);
+  color: var(--ink-dim);
+}
+
+.store-clear {
+  height: calc(var(--u) * 2.6);
+  flex: 0 0 auto;
+}
+
+.store-chips {
+  display: flex;
+  gap: calc(var(--u) * 0.4);
+  overflow-x: auto;
+  padding: 0 0 calc(var(--u) * 0.9);
+  scrollbar-width: none;
+}
+
+.store-chips::-webkit-scrollbar {
+  display: none;
+}
+
+.chip-btn {
+  flex: 0 0 auto;
+  border: 1px solid var(--line);
+  background: #0f1117;
+  color: var(--ink-dim);
+  font: inherit;
+  font-size: calc(var(--u) * 0.8);
+  font-weight: 600;
+  padding: calc(var(--u) * 0.38) calc(var(--u) * 0.85);
+  border-radius: 999px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.chip-btn.active {
+  background: rgba(79, 209, 255, 0.16);
+  border-color: rgba(79, 209, 255, 0.55);
+  color: var(--ink);
+}
+
+.chip-btn.sort {
+  margin-left: auto;
+}
+
+.wall {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(calc(var(--u) * 9.2), 1fr));
+  gap: calc(var(--u) * 1.1) calc(var(--u) * 0.85);
+  align-items: start;
+}
+
+.wall .card .poster {
+  border-radius: calc(var(--radius) * 0.85);
+  box-shadow: 0 6px 22px rgba(0, 0, 0, 0.45);
+}
+
+.wall .card .poster img {
+  transition: transform 220ms ease;
+}
+
+.wall .card:hover .poster img,
+.wall .card[data-focused] .poster img {
+  transform: scale(1.045);
+}
+
+.wall .card .label {
+  font-size: calc(var(--u) * 0.88);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.wall .card .sub {
+  display: none;
+}
+
+.wall-sentinel {
+  height: 1px;
+}
+
+.empty {
+  grid-column: 1 / -1;
+  padding: calc(var(--u) * 3) 0;
+  text-align: center;
+  color: var(--ink-dim);
+}
+
+.empty h2 {
+  color: var(--ink);
+  margin-bottom: calc(var(--u) * 0.4);
+}
+
+/* --------------------------------------------------------------- phone mode */
+/* Ten-foot layout collapses to a bottom-bar app: the chip strip scrolls, the
+   wall reflows to three columns, and every hit target clears 44 px. */
+@media (max-width: 900px) {
+  :root {
+    --u: 16px;
+    --bar-h: 52px;
+    --radius: 12px;
+  }
+
+  #app {
+    grid-template-rows: var(--bar-h) minmax(0, 1fr);
+  }
+
+  main {
+    padding: calc(var(--u) * 0.8) calc(var(--u) * 0.9) calc(var(--u) * 6);
+  }
+
+  .topbar {
+    padding: 0 calc(var(--u) * 0.9);
+    gap: calc(var(--u) * 0.6);
+  }
+
+  .status {
+    font-size: calc(var(--u) * 0.72);
+  }
+
+  .status .chip:not(:nth-child(2)) {
+    display: none;
+  }
+
+  .tabs {
+    position: fixed;
+    inset: auto 0 0 0;
+    order: 3;
+    height: 60px;
+    padding: 0 calc(var(--u) * 0.4) env(safe-area-inset-bottom, 0);
+    background: rgba(11, 13, 17, 0.96);
+    border-top: 1px solid var(--line);
+    justify-content: space-around;
+    align-items: stretch;
+    z-index: 20;
+    backdrop-filter: blur(12px);
+  }
+
+  .tab {
+    flex: 1;
+    min-height: 44px;
+    font-size: calc(var(--u) * 0.8);
+    padding: 0 calc(var(--u) * 0.3);
+  }
+
+  .hintbar {
+    display: none;
+  }
+
+  .store-title {
+    font-size: calc(var(--u) * 1.6);
+  }
+
+  .store-toolbar {
+    top: calc(var(--u) * -0.8);
+    padding: calc(var(--u) * 0.5) 0;
+  }
+
+  .store-search {
+    height: 44px;
+    font-size: 16px;
+  }
+
+  .store-clear {
+    height: 44px;
+  }
+
+  .chip-btn {
+    min-height: 40px;
+    padding: 0 calc(var(--u) * 0.85);
+    font-size: calc(var(--u) * 0.82);
+  }
+
+  .wall {
+    grid-template-columns: repeat(auto-fill, minmax(calc(var(--u) * 6.4), 1fr));
+    gap: calc(var(--u) * 0.9) calc(var(--u) * 0.6);
+  }
+
+  .wall .card .label {
+    font-size: calc(var(--u) * 0.78);
+  }
+
+  .block-head h1,
+  h1 {
+    font-size: calc(var(--u) * 1.5);
+  }
+}
+
+@media (max-width: 520px) {
+  .wall {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .brand span:last-child {
+    display: none;
+  }
+
+  .store-status {
+    display: none;
+  }
+}
+
+/* Touch devices get press feedback instead of hover lift, and lose the focus
+   ring that a finger can never move. */
+@media (pointer: coarse) {
+  .card:focus-visible,
+  .card[data-focused] .poster {
+    outline: none;
+    border-color: var(--line);
+    box-shadow: 0 6px 22px rgba(0, 0, 0, 0.45);
+  }
+
+  .card:active .poster {
+    transform: scale(0.97);
+  }
+
+  button,
+  .chip-btn,
+  .tab {
+    touch-action: manipulation;
+  }
+}

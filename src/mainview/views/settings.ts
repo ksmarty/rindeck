@@ -214,6 +214,50 @@ export function settingsScreen(): Screen {
       ]),
     );
 
+    // ----------------------------------------------------------------- steam
+    host.append(el('div', { class: 'block-head' }, [el('h2', { text: 'Steam' })]));
+    const steamStatus = el('div', { class: 'hint', text: 'Checking Steam…' });
+    const steamRoot = el('div', { class: 'hint', text: '' });
+    const paintSteam = (status: { installed: boolean; root: string | null; account: string | null; shortcutCount: number; error?: string }): void => {
+      steamStatus.textContent = status.installed
+        ? `Found${status.account ? ` · account ${status.account}` : ''} · ${status.shortcutCount} shortcut${status.shortcutCount === 1 ? '' : 's'}${status.error ? ` · ${status.error}` : ''}`
+        : status.error ?? 'Steam was not found on this machine';
+      steamRoot.textContent = status.root ?? 'not set';
+    };
+    host.append(
+      toggle('Add downloads to Steam automatically', settings.steam.addShortcut, (value) => {
+        settings.steam.addShortcut = value;
+        persist();
+      }, 'Writes a non-Steam shortcut with artwork when a download finishes.'),
+      el('div', { class: 'field' }, [
+        el('label', { text: 'Steam folder' }),
+        steamRoot,
+        el('div', { class: 'actions' }, [
+          button('Choose Steam folder…', '', () =>
+            pickFolder((path) => {
+              settings.steam.rootOverride = path;
+              steamRoot.textContent = path;
+              void call('steam.override', { root: path })
+                .then(() => call('steam.status', undefined))
+                .then(paintSteam)
+                .catch(() => steamStatus.textContent = 'Could not read Steam at that path');
+            }),
+          ),
+          button('Rescan', '', () => {
+            void call('steam.status', undefined).then(paintSteam).catch(() => {
+              steamStatus.textContent = 'Steam check failed';
+            });
+          }),
+        ]),
+      ]),
+      el('div', { class: 'actions' }, [steamStatus]),
+    );
+    void call('steam.status', undefined)
+      .then(paintSteam)
+      .catch(() => {
+        steamStatus.textContent = 'Steam check failed';
+      });
+
     // -------------------------------------------------------------------- ui
     host.append(el('div', { class: 'block-head' }, [el('h2', { text: 'This screen' })]));
     host.append(

@@ -11,14 +11,17 @@ import { DownloadService } from './downloads.ts';
 import { scanLibraries, launchGame } from './library.ts';
 import { AgentService } from './agent.ts';
 import { PageReader } from './pageReader.ts';
+import { SteamService } from './steam/index.ts';
 import type { AppRPC } from '../shared/rpc.ts';
-import type { AgentEvent, InstalledGame, Settings } from '../shared/types.ts';
+import type { AgentEvent, DownloadItem, InstalledGame, Settings } from '../shared/types.ts';
+import { gameTitleFromDownload } from '../shared/titles.ts';
 import type { CookieJar } from '../core/rin/cookiejar.js';
 
 const store = new SettingsStore(Utils.paths.appData, Utils.paths.downloads);
 let settings = store.get();
 
 const browse = new BrowseService(settings);
+const steam = new SteamService({ rootOverride: settings.steam.rootOverride });
 const forum = new ForumApi(browse.session as never);
 const resolver = new SourceResolver({ jar: (browse.session as unknown as { http: { jar: CookieJar } }).http.jar });
 const pageReader = new PageReader();
@@ -33,6 +36,7 @@ const downloads = new DownloadService({
     } catch {
       /* the window can close mid-download; the state file still has the truth */
     }
+    if (event === 'done') void registerWithSteam(payload as DownloadItem);
   },
 });
 
@@ -57,6 +61,41 @@ function toast(level: 'info' | 'warn' | 'error', message: string): void {
     rpc.send['app.toast']({ level, message } as never);
   } catch {
     /* pre-window toasts are not worth persisting */
+  }
+}
+
+/**
+ * Adds a finished download to Steam as a non-Steam shortcut with artwork. Runs
+ * after the transfer is complete so the exe is already on disk; every failure is
+ * a toast, never an exception, because a missing Steam must not break a download.
+ */
+async function registerWithSteam(item: DownloadItem): Promise<void> {
+  if (!settings.steam.addShortcut) return;
+  const dir = item.dir || settings.installDir;
+  if (!dir) return;
+  const name = gameTitleFromDownload(item) || settings.steam.shortcutName || 'RinDeck game';
+  try {
+    const exe = await steam.findLaunchExe(dir);
+    if (!exe) {
+      toast('warn', `Steam: no game exe found in ${dir} — add the shortcut by hand`);
+      return;
+    }
+    const art = await browse.artForTitles([name]);
+    const found = Object.values(art)[0] ?? null;
+    const result = await steam.addGame({
+      name,
+      exe,
+      startDir: dir,
+      artwork: found ? { cover: found.cover, header: found.wide, hero: found.hero, logo: found.logo } : null,
+    });
+    if (!result.ok) {
+      toast('warn', `Steam: ${result.error ?? 'shortcut not added'}`);
+      return;
+    }
+    const images = result.artwork?.written.length ?? 0;
+    toast('info', `${name} added to Steam (${result.action}, ${images} image${images === 1 ? '' : 's'}) — restart Steam to see it`);
+  } catch (error) {
+    toast('warn', `Steam: ${error instanceof Error ? error.message : String(error)}`);
   }
 }
 
@@ -102,6 +141,26 @@ const rpc = defineElectrobunRPC<AppRPC, 'bun'>('bun', {
       'forum.search': ({ query, forumId }) => browse.search(query, forumId ?? null),
       'forum.topic': ({ topicId, forumId }) => browse.topic(topicId, forumId ?? null),
       'steam.art': ({ titles }) => browse.artForTitles(titles),
+      'steam.status': () => steam.status(),
+      'steam.add': async ({ path, name }) => {
+        const dir = path || settings.installDir;
+        const exe = await steam.findLaunchExe(dir);
+        if (!exe) return { ok: false, appid: 0, error: `no game exe found in ${dir}` } as never;
+        const title = name?.trim() || gameTitleFromDownload({ path: dir });
+        const art = await browse.artForTitles([title]);
+        const found = Object.values(art)[0] ?? null;
+        const result = await steam.addGame({
+          name: title,
+          exe,
+          startDir: dir,
+          artwork: found ? { cover: found.cover, header: found.wide, hero: found.hero, logo: found.logo } : null,
+        });
+        return { ok: result.ok, appid: result.appid, error: result.error } as never;
+      },
+      'steam.override': ({ root }) => {
+        applySettings(store.save({ steam: { ...settings.steam, rootOverride: root } }));
+        return { ok: true } as never;
+      },
 
       'agent.run': ({ task, context }) => {
         const ctx = (context ?? {}) as { gameTitle?: string; topicId?: number; followUp?: boolean };

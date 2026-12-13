@@ -46,7 +46,7 @@ export function topicScreen(params: ScreenParams): Screen {
             void call('system.openExternal', { url: topic.url });
           }),
           actionButton('Back', '', () => {
-            go('browse', { forumId: topic.forumId ?? 29 });
+            go('discover', { forumId: topic.forumId ?? 29 });
           }),
         ]),
       ]),
@@ -129,7 +129,7 @@ export function topicScreen(params: ScreenParams): Screen {
         return true;
       }
       if (intent.type === 'back') {
-        void go('browse', { forumId: detail?.forumId ?? params.forumId ?? 29 });
+        void go('discover', { forumId: detail?.forumId ?? params.forumId ?? 29 });
         return true;
       }
       return false;

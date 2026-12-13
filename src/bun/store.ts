@@ -27,8 +27,11 @@ const DEFAULTS: Settings = {
     theme: 'rin',
   },
   steam: {
-    addShortcut: false,
+    // On by default: the point of the integration is that a finished download
+    // shows up in Steam without the user touching a file dialog.
+    addShortcut: true,
     shortcutName: 'RinDeck',
+    rootOverride: null,
   },
   lastForumId: 22,
 };

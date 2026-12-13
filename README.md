@@ -25,6 +25,10 @@ bundler, no framework, no runtime dependency beyond the electrobun SDK.
   cancel, persisted across restarts, and an "open folder" that works on Windows.
 - **Library.** Scans the install directory for executables and launches them,
   so the box can boot straight into a game without a mouse.
+- **Steam.** When a download finishes, the app finds the game's exe, writes a
+  non-Steam shortcut straight into `shortcuts.vdf`, and installs the Steam
+  artwork into the grid folder — so the game shows up in your Steam library with
+  a proper portrait tile instead of a blank rectangle.
 - **Gamepad.** Full D-pad / stick navigation with spatial focus, A to select,
   B to go back, X for the agent, Y for search, LB/RB for tabs, Start for
   settings. Mouse and keyboard still work everywhere.
@@ -63,10 +67,37 @@ Open Settings (Start, or the gear in the header) and fill in:
 - **Agent** — endpoint, API key, model. Defaults are pre-filled for the free
   OpenCode Go endpoint (`subq-savant-1.4-free`).
 
-## Steam, fullscreen, controllers
+## Steam
 
-The app is a normal window, so adding it as a non-Steam game works the usual
-way: **Steam → Games → Add a Non-Steam Game → Browse** to the `RinDeck.exe`.
+Two separate integrations, both on by default:
+
+**RinDeck itself as a Steam shortcut.** The app is a normal window, so adding it
+works the usual way: **Steam → Games → Add a Non-Steam Game → Browse** to
+`RinDeck.exe`. That is how it boots on a TV — Steam Big Picture, pick RinDeck,
+controller in hand.
+
+**Downloaded games into Steam.** When a transfer completes, RinDeck:
+
+1. walks the install folder (three levels, skipping `Redist`, `support`,
+   `_CommonRedist` and friends) for the largest plausible `.exe`, preferring one
+   named like the folder and ignoring installers, crash reporters, Easy
+   Anti-Cheat and `unins*`;
+2. writes or refreshes the entry in
+   `Steam\userdata\<account>\config\shortcuts.vdf` — a binary VDF edited in
+   place, with the previous file kept as `shortcuts.vdf.rindeck.bak`;
+3. downloads `library_600x900_2x` (or the 16:9 fallback) into
+   `...\config\grid\<appid>_grid.jpg`, plus `_hero` and `_logo` when Steam has
+   them.
+
+Restart Steam and the game is in the library, playable from Big Picture. If the
+automatic pass missed — a launcher buried deeper than three levels, a folder
+that is not a game — **Library → To Steam** does it for that title on demand.
+
+Turn it off, or point it at a portable Steam install, in **Settings → Steam**.
+`Findings` there tells you which account folder was picked and how many
+shortcuts it can already see.
+
+## Fullscreen and controllers
 Launch options the app understands:
 
 ```
@@ -83,10 +114,18 @@ mode rather than "Keyboard" or the app will only see keys.
 ## Testing
 
 ```bash
-bun test test              # 79 tests: parsing, session, resolver, downloads, agent, settings
-node_modules/.bin/tsc -p tsconfig.json --noEmit
-bun scripts/live-agent.ts "Portal 2"    # real endpoint + real forum, records the plan without downloading
+bunx electrobun prepare                   # project the devkit the tsconfig extends
+bun test                                  # 101 tests: parsing, session, resolver, downloads,
+                                          #   agent, settings, steam (VDF codec + shortcut writes)
+bun run typecheck                         # tsc --noEmit
+bun run agent:live "Portal 2"             # real endpoint + real forum, records the plan
+bun run verify:paste                      # renders a real PrivateBin paste in the app engine
 ```
+
+CI runs the first three on every push (`.github/workflows/ci.yml`). The Windows
+build is `.github/workflows/build-windows.yml`: it runs on `windows-latest`,
+because the Electrobun build tool targets the host OS and nothing else — push a
+`v*` tag and it attaches a zipped bundle to a draft release.
 
 The live script is the honest end-to-end check: it exercises the same agent
 loop the app runs, against the live forum and the live model, and prints every

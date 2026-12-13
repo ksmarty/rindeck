@@ -100,15 +100,20 @@ jobs:
             exit 1
           fi
 
-          git tag -l --format='%(contents)' "$TAG" > /tmp/tag-message.md
+          # Paths are workspace-relative on purpose. Git Bash maps /tmp to the
+          # Windows temp directory, but the release action is a Node process and
+          # resolves an absolute /tmp to C:\tmp, so a body written to /tmp is a
+          # file the action cannot find -- it then falls back to an empty body
+          # and publishes a release with no notes.
+          git tag -l --format='%(contents)' "$TAG" > tag-message.md
 
-          if [ ! -s /tmp/tag-message.md ]; then
+          if [ ! -s tag-message.md ]; then
             echo "::warning::Tag ${TAG} is lightweight with no annotation; falling back."
-            printf 'Release %s. See the commit history for details.\n' "$TAG" > /tmp/tag-message.md
+            printf 'Release %s. See the commit history for details.\n' "$TAG" > tag-message.md
           fi
 
           {
-            cat /tmp/tag-message.md
+            cat tag-message.md
             printf '\n## Install\n\n'
             printf '1. Unzip `RinDeck-%s-windows-x64.zip` somewhere permanent, e.g. `C:\\\\Games\\\\RinDeck`.\n' "$TAG"
             printf '2. Run `RinDeck.exe`. WebView2 is preinstalled on Windows 11; on Windows 10 install the Evergreen WebView2 Runtime first.\n'
@@ -117,9 +122,9 @@ jobs:
             printf 'Verify the download against `SHA256SUMS.txt` if you want to.\n\n'
             printf -- '---\n\n'
             printf '**Full Changelog**: https://github.com/%s/commits/%s\n' "$REPOSITORY" "$TAG"
-          } > /tmp/release-body.md
+          } > release-body.md
 
-          echo "Release body is $(wc -c < /tmp/release-body.md) bytes"
+          echo "Release body is $(wc -c < release-body.md) bytes"
 
       # Published, not drafted: the point of the pipeline is that a release
       # exists without anyone clicking publish.
@@ -128,7 +133,7 @@ jobs:
         with:
           tag_name: ${{ github.event.inputs.tag || github.ref_name }}
           name: ${{ github.event.inputs.tag || github.ref_name }}
-          body_path: /tmp/release-body.md
+          body_path: release-body.md
           files: |
             ${{ env.ASSET }}
             SHA256SUMS.txt

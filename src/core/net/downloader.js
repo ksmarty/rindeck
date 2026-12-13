@@ -8,6 +8,9 @@ import { EventEmitter } from 'node:events';
 const CHUNK = 1 << 16;
 const PROGRESS_INTERVAL_MS = 250;
 const MAX_CONCURRENCY = 2;
+// Extensions that can only come from a real file body. A host answering 200 with
+// text/html for one of these is serving its landing page, not the archive.
+const FILE_EXT = /\.(rar|zip|7z|zipx|exe|msi|iso|bin|tar|gz|xz|part\d*)$/i;
 
 export function sanitizeFilename(name, fallback = 'download.bin') {
   // A server-supplied name is a leaf name: anything before the last separator
@@ -210,6 +213,20 @@ export class DownloadManager extends EventEmitter {
         });
         item.missingFilename = false;
       }
+      const contentType = (res.headers.get('content-type') ?? '').toLowerCase();
+      const isPage = contentType.startsWith('text/html') || contentType.startsWith('application/xhtml');
+      if (isPage && FILE_EXT.test(item.filename ?? '')) {
+        // Saving this would put a 30 KB error page in the library under a .rar name.
+        try {
+          await res.body?.cancel();
+        } catch {
+          /* the body may already be locked; the throw below is what matters */
+        }
+        throw new Error(
+          `host answered with an HTML page (${contentType}) instead of the file — this link needs the host's own browser flow`,
+        );
+      }
+
       const contentLength = Number(res.headers.get('content-length'));
       const contentRange = res.headers.get('content-range');
       const rangeTotal = contentRange ? Number(/\/(\d+)$/.exec(contentRange)?.[1]) : NaN;

@@ -16,6 +16,10 @@
  */
 import { BrowserWindow } from 'electrobun/main';
 
+import { isWallHost } from './resolver.ts';
+
+export type ReadChallenge = 'cloudflare' | 'captcha' | 'lock';
+
 export type PageRead = {
   ok: boolean;
   url: string;
@@ -23,10 +27,67 @@ export type PageRead = {
   links: string[];
   partial: string | null;
   error: string | null;
+  /** Set when the page stopped at a wall instead of rendering its content. */
+  challenge: ReadChallenge | null;
+  /** Where an interactive window ended up, when the person clicked through. */
+  finalUrl: string | null;
   ms: number;
 };
 
+/**
+ * Where an interactive read stops:
+ * - 'usable'  — the page shows its content (a paste's links are visible);
+ * - 'offsite' — the person clicked through to another host (a mirror button).
+ */
+export type ReadUntil = 'usable' | 'offsite';
+
+/**
+ * A file URL caught from a host page's own download.
+ *
+ * Hosts like vikingfile, rootz.so and clicknupload never answer with the file:
+ * their page runs a countdown, then starts the transfer itself. The webview
+ * reports that as `download-started`, which carries the URL the transfer is
+ * reading — the one thing the app cannot compute from the page HTML.
+ */
+export type CapturedDownload = {
+  ok: boolean;
+  /** Where the page was opened. */
+  page: string;
+  /** The file URL the host started downloading, when it started one. */
+  url: string | null;
+  filename: string | null;
+  ms: number;
+  error: string | null;
+  /** True when the window closed or timed out before a transfer started. */
+  needsUserAction: boolean;
+};
+
+// Where a read stops: 'offsite' waits until the window has left the wall's hosts
+// for the host the person clicked through to.
+function isWallUrl(href: string): boolean {
+  if (!href) return true;
+  try {
+    return isWallHost(href);
+  } catch {
+    return true;
+  }
+}
+
 const CHALLENGE_MARKERS = [/just a moment/i, /cf-chl/i, /checking your browser/i, /attention required/i];
+// filecrypt answers a headless render with a cutcaptcha interstitial. No amount
+// of waiting clears it: a person has to click, which is why an interactive read
+// exists at all.
+const CAPTCHA_MARKERS = [
+  /\[RD_CAPTCHA\]/,
+  /cutcaptcha/i,
+  /hcaptcha/i,
+  /recaptcha/i,
+  /cf-turnstile/i,
+  /verify (that )?you are (a )?human/i,
+  /i'?m not a robot/i,
+  /complete the captcha/i,
+];
+const CAPTCHA_DOM = ['iframe[src*="cutcaptcha"]', 'iframe[src*="hcaptcha"]', 'iframe[src*="recaptcha"]', 'div.cf-turnstile', '.cutcaptcha', '#captcha'];
 // PrivateBin asks for a password before it decrypts. Forum pastes use the same
 // site-wide one, so the reader can answer it without the user in the room.
 const LOCK_MARKERS = [/enter the password/i, /password required/i, /this paste is password protected/i];
@@ -52,14 +113,26 @@ const SCRAPE = (attempt: number, password: string) => `
     }
     const plain = document.querySelector('#plaintext');
     const body = document.body ? document.body.innerText || '' : '';
-    const text = plain ? (plain.innerText || plain.textContent || '') : body;
+    const shown = plain ? (plain.innerText || plain.textContent || '') : body;
+    let captcha = '';
+    const selectors = ${JSON.stringify(CAPTCHA_DOM)};
+    for (let i = 0; i < selectors.length; i += 1) {
+      try { if (document.querySelector(selectors[i])) { captcha = '[RD_CAPTCHA] '; break; } } catch (e) {}
+    }
+    if (!captcha) {
+      try {
+        const html = document.documentElement ? document.documentElement.innerHTML.slice(0, 40000) : '';
+        if (/cutcaptcha|hcaptcha|recaptcha|cf-turnstile/i.test(html)) captcha = '[RD_CAPTCHA] ';
+      } catch (e) {}
+    }
+    const text = captcha + shown;
     const links = [];
     const anchors = document.querySelectorAll('a[href]');
     for (let i = 0; i < anchors.length && links.length < ${MAX_LINKS}; i += 1) {
       const href = anchors[i].href;
       if (href && /^https?:/i.test(href)) links.push(href);
     }
-    const payload = JSON.stringify({ text: text.slice(0, 60000), links });
+    const payload = JSON.stringify({ text: text.slice(0, 60000), links, href: location.href });
     location.hash = 'RDLINK:${attempt}:' + encodeURIComponent(payload);
   } catch (err) {
     location.hash = 'RDLINK:${attempt}:ERR:' + encodeURIComponent(String(err && err.message || err));
@@ -67,7 +140,7 @@ const SCRAPE = (attempt: number, password: string) => `
 })();
 `;
 
-type Scrape = { text: string; links: string[] };
+type Scrape = { text: string; links: string[]; href: string };
 
 function decodePayload(hash: string): Scrape | null {
   const at = hash.indexOf('RDLINK:');
@@ -88,16 +161,41 @@ function decodePayload(hash: string): Scrape | null {
     return {
       text: typeof parsed.text === 'string' ? parsed.text : '',
       links: Array.isArray(parsed.links) ? parsed.links.filter((l) => typeof l === 'string') : [],
+      href: typeof parsed.href === 'string' ? parsed.href : '',
     };
   } catch {
     // Older payloads (and non-JSON pages) carried bare text.
-    return { text: decoded, links: [] };
+    return { text: decoded, links: [], href: '' };
   }
 }
 
 export function looksLikeChallenge(text: string): boolean {
   const head = text.slice(0, 400);
   return CHALLENGE_MARKERS.some((re) => re.test(head));
+}
+
+export function looksCaptcha(text: string): boolean {
+  const head = text.slice(0, 800);
+  return CAPTCHA_MARKERS.some((re) => re.test(head));
+}
+
+export function classifyWall(text: string): ReadChallenge | null {
+  if (looksCaptcha(text)) return 'captcha';
+  if (looksLikeChallenge(text)) return 'cloudflare';
+  if (looksLocked(text)) return 'lock';
+  return null;
+}
+
+/**
+ * Whether an interactive window has reached the state the caller is waiting for.
+ * 'offsite' waits for the person's mirror click, so a cleared captcha alone is
+ * not enough: the window must have left the wall's hosts and rendered content.
+ */
+function settled(sample: Scrape, until: ReadUntil): boolean {
+  if (classifyWall(sample.text) !== null) return false;
+  const text = sample.text.trim();
+  if (until === 'offsite') return sample.href !== '' && !isWallUrl(sample.href) && text.length > 120;
+  return sample.links.length > 0 && text.length > 40;
 }
 
 export function looksLocked(text: string): boolean {
@@ -121,13 +219,15 @@ export class PageReader {
 
   /** Renders `url` offscreen and returns its text and links. Never throws. */
   async read(url: string): Promise<PageRead> {
-    const empty = (error: string, started: number): PageRead => ({
+    const empty = (error: string, started: number, challenge: ReadChallenge | null = null): PageRead => ({
       ok: false,
       url,
       text: null,
       links: [],
       partial: null,
       error,
+      challenge,
+      finalUrl: null,
       ms: Date.now() - started,
     });
     if (!/^https?:\/\//i.test(url)) return empty('not a URL', Date.now());
@@ -150,10 +250,22 @@ export class PageReader {
       const text = sample.text;
       const usable = text.trim().length >= 8 && !looksLikeChallenge(text) && !looksLocked(text);
       if (usable) {
-        return { ok: true, url, text, links: sample.links, partial: null, error: null, ms: Date.now() - started };
+        return {
+          ok: true,
+          url,
+          text,
+          links: sample.links,
+          partial: null,
+          error: null,
+          challenge: null,
+          finalUrl: null,
+          ms: Date.now() - started,
+        };
       }
-      if (looksLikeChallenge(text)) return empty('Cloudflare challenge did not clear in time', started);
-      if (looksLocked(text)) return empty('paste is password protected and the prompt did not clear', started);
+      const wall = classifyWall(text);
+      if (wall === 'captcha') return empty('captcha required: this page needs a click from a person', started, 'captcha');
+      if (wall === 'cloudflare') return empty('Cloudflare challenge did not clear in time', started, 'cloudflare');
+      if (wall === 'lock') return empty('paste is password protected and the prompt did not clear', started, 'lock');
       if (sample.links.length) {
         // A container whose mirrors are buttons rather than links: the hrefs are
         // still the answer, so hand them up with the page's chrome as context.
@@ -164,6 +276,8 @@ export class PageReader {
           links: sample.links,
           partial: null,
           error: null,
+          challenge: null,
+          finalUrl: null,
           ms: Date.now() - started,
         };
       }
@@ -175,6 +289,155 @@ export class PageReader {
       return empty(err instanceof Error ? err.message : String(err), started);
     } finally {
       this.dispose();
+      this.release();
+    }
+  }
+
+  /**
+   * Renders `url` in a window the user can see and interact with, and waits for
+   * them to clear a captcha. The page is handed back as soon as it stops looking
+   * like a wall and carries links or text; a deadline and an early window close
+   * both end the wait with whatever the page holds at that moment.
+   */
+  async readInteractive(
+    url: string,
+    options: { timeoutMs?: number; title?: string; until?: ReadUntil } = {},
+  ): Promise<PageRead> {
+    const started = Date.now();
+    const timeoutMs = options.timeoutMs ?? 300_000;
+    const until = options.until ?? 'usable';
+    const result = (partial: Scrape | null, error: string | null, challenge: ReadChallenge | null): PageRead => ({
+      ok: partial !== null && challenge === null,
+      url,
+      text: partial?.text ?? null,
+      links: partial?.links ?? [],
+      partial: partial && partial.text.length > 0 ? partial.text.slice(0, 8000) : null,
+      error,
+      challenge,
+      finalUrl: partial?.href ?? null,
+      ms: Date.now() - started,
+    });
+    if (!/^https?:\/\//i.test(url)) {
+      return result(null, 'not a URL', null);
+    }
+
+    await this.acquire();
+    try {
+      const win = new BrowserWindow<never>({
+        title: options.title ?? 'Solve the challenge to continue',
+        url,
+        frame: { width: 1366, height: 900 },
+        hidden: false,
+        sandbox: true,
+      });
+      this.win = win;
+
+      const sample = await this.waitForUser(win, timeoutMs, until);
+      if (!sample) return result(null, 'window closed or page never loaded', null);
+      const wall = classifyWall(sample.text);
+      if (wall === 'captcha') return result(sample, 'the captcha is still unanswered', 'captcha');
+      if (wall === 'cloudflare') return result(sample, 'Cloudflare challenge did not clear', 'cloudflare');
+      if (wall === 'lock') return result(sample, 'paste is password protected', 'lock');
+      return result(sample, sample.links.length ? null : 'page cleared but listed no links', null);
+    } catch (err) {
+      return result(null, err instanceof Error ? err.message : String(err), null);
+    } finally {
+      this.dispose();
+      this.release();
+    }
+  }
+
+  /**
+   * Opens a host page in a visible window and returns the URL it starts
+   * downloading. The window is closed the moment the transfer starts: the
+   * download manager takes over from there with its own resume support, and a
+   * webview copy racing it would fetch the same gigabytes twice.
+   */
+  async captureDownload(
+    url: string,
+    options: { timeoutMs?: number; title?: string } = {},
+  ): Promise<CapturedDownload> {
+    const started = Date.now();
+    const timeoutMs = options.timeoutMs ?? 180_000;
+    const done = (partial: Partial<CapturedDownload>): CapturedDownload => ({
+      ok: false,
+      page: url,
+      url: null,
+      filename: null,
+      ms: Date.now() - started,
+      error: null,
+      needsUserAction: true,
+      ...partial,
+    });
+    if (!/^https?:\/\//i.test(url)) return done({ error: 'not a URL' });
+
+    await this.acquire();
+    let win: BrowserWindow<never> | null = null;
+    try {
+      win = new BrowserWindow<never>({
+        title: options.title ?? 'RinDeck — the download starts in this window',
+        url,
+        frame: { width: 1366, height: 900 },
+        hidden: false,
+        sandbox: true,
+      });
+      this.win = win;
+
+      const caught = await new Promise<{ url: string; filename: string | null } | null>((resolve) => {
+        let settled = false;
+        let timer: ReturnType<typeof setTimeout> | null = null;
+        const finish = (value: { url: string; filename: string | null } | null) => {
+          if (settled) return;
+          settled = true;
+          if (timer) clearTimeout(timer);
+          resolve(value);
+        };
+        // The detail arrives as parsed JSON for the download events (native.ts
+        // JSON.parses them), but older builds hand over a bare URL string.
+        const read = (payload: unknown): { url: string; filename: string | null } | null => {
+          let detail: unknown = payload;
+          if (detail && typeof detail === 'object' && 'detail' in (detail as Record<string, unknown>)) {
+            detail = (detail as Record<string, unknown>)['detail'];
+          }
+          if (typeof detail === 'string') {
+            const text = detail.trim();
+            if (/^https?:\/\//i.test(text)) return { url: text, filename: null };
+            return null;
+          }
+          if (detail && typeof detail === 'object') {
+            const row = detail as Record<string, unknown>;
+            const link = row['url'] ?? row['link'] ?? row['href'] ?? row['src'];
+            if (typeof link === 'string' && /^https?:\/\//i.test(link)) {
+              const name = row['filename'] ?? row['name'] ?? row['suggestedFilename'] ?? null;
+              return { url: link, filename: typeof name === 'string' && name ? name : null };
+            }
+          }
+          return null;
+        };
+
+        try {
+          (win as BrowserWindow<never>).webview.on('download-started', (event: unknown) => {
+            const hit = read(event);
+            if (hit) finish(hit);
+          });
+        } catch {
+          // events unavailable: the deadline and the poll below are the exits
+        }
+
+        timer = setTimeout(() => finish(null), timeoutMs);
+      });
+
+      if (!caught) return done({ error: 'no download started before the window timed out' });
+      return done({ ok: true, url: caught.url, filename: caught.filename, needsUserAction: false, error: null });
+    } catch (err) {
+      return done({ error: err instanceof Error ? err.message : String(err) });
+    } finally {
+      // Closing here is the cancel: the transfer the webview began dies with it.
+      try {
+        this.dispose();
+      } catch {
+        // already gone
+      }
       this.release();
     }
   }
@@ -246,6 +509,79 @@ export class PageReader {
       }, RELOAD_AFTER_MS);
 
       deadline = setTimeout(() => finish(latest), DEADLINE_MS);
+    });
+  }
+
+  /**
+   * Polls a visible window until the page is usable, the user closes it, or the
+   * deadline passes. A captcha is expected here: the loop keeps sampling while
+   * the person clicks, which is the whole point of the visible window.
+   */
+  private waitForUser(win: BrowserWindow<never>, timeoutMs: number, until: ReadUntil = 'usable'): Promise<Scrape | null> {
+    return new Promise((resolve) => {
+      let done = false;
+      let attempt = 0;
+      let reloaded = false;
+      let latest: Scrape | null = null;
+      let closed = false;
+      let timer: ReturnType<typeof setInterval> | null = null;
+      let deadline: ReturnType<typeof setTimeout> | null = null;
+      let reloadTimer: ReturnType<typeof setTimeout> | null = null;
+
+      const finish = (value: Scrape | null) => {
+        if (done) return;
+        done = true;
+        if (timer) clearInterval(timer);
+        if (deadline) clearTimeout(deadline);
+        if (reloadTimer) clearTimeout(reloadTimer);
+        resolve(value);
+      };
+
+      const onNavigate = (event: unknown) => {
+        const raw = JSON.stringify(event ?? {});
+        const at = raw.indexOf('RDLINK:');
+        if (at === -1) return;
+        const sample = decodePayload(raw.slice(at));
+        if (!sample) return;
+        latest = sample;
+        if (settled(sample, until)) finish(sample);
+      };
+
+      try {
+        win.on('did-navigate-in-page', onNavigate);
+        win.on('did-navigate', onNavigate);
+        win.on('close', () => {
+          closed = true;
+          setTimeout(() => finish(latest), 250);
+        });
+      } catch {
+        // events unavailable: the deadline is the only exit
+      }
+
+      timer = setInterval(() => {
+        if (closed) return;
+        attempt += 1;
+        try {
+          win.webview.executeJavascript(SCRAPE(attempt, this.password));
+        } catch {
+          // window gone
+        }
+        if (latest && settled(latest, until)) finish(latest);
+      }, POLL_MS);
+
+      reloadTimer = setTimeout(() => {
+        if (done || reloaded || closed) return;
+        if (latest === null || looksLikeChallenge(latest.text)) {
+          reloaded = true;
+          try {
+            win.webview.executeJavascript('location.reload()');
+          } catch {
+            // no reload available
+          }
+        }
+      }, RELOAD_AFTER_MS);
+
+      deadline = setTimeout(() => finish(latest), timeoutMs);
     });
   }
 

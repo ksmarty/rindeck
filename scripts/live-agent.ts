@@ -26,9 +26,18 @@ const client = new AgentClient({ apiKey: API_KEY, model: MODEL });
 // container body whose mirror is a local HTTP server sending a game-shaped
 // filename, so resolve → inspect → download runs for real end to end.
 const STUB_FILE = 'http://127.0.0.1:0/placeholder';
+// The stub server's port, so the simulated host capture can queue a URL that
+// actually resolves inside this harness.
+let stubPort = 0;
+let stubFileUrl = '';
+let stubFileName = '';
 if (process.argv.includes('--stub-browser')) {
   const payload = new Uint8Array(262_144).map((_, i) => (i * 31) % 256);
-  const filename = 'Terran.Dawn.12.12.2026.build.27335879.7z.part1';
+  // The stub has to name the game the agent was asked for, or the agent is
+  // right to refuse the mirror as a different title (which it did, correctly,
+  // when this was a fixed name).
+  const slug = MESSAGE.replace(/[^A-Za-z0-9]+/g, '.').replace(/^\.|\.$/g, '');
+  const filename = `${slug}.2026.build.27335879.7z.part1`;
   const server = Bun.serve({
     port: 0,
     fetch(request) {
@@ -55,13 +64,16 @@ if (process.argv.includes('--stub-browser')) {
       });
     },
   });
-  const mirror = `http://127.0.0.1:${server.port}/${filename}`;
+  stubPort = server.port;
+  stubFileUrl = `http://127.0.0.1:${server.port}/${filename}`;
+  stubFileName = filename;
+  const mirror = stubFileUrl;
   resolver.attachBrowser({
     read: async (url: string) => ({
       ok: true,
       text: [
         'filecrypt.cc',
-        'Terran Dawn [12.12.2026] — Multi Hosts',
+        `${MESSAGE} [12.12.2026] — Multi Hosts`,
         'uploaded by Titeuf — pw: cs.rin.ru',
         'Mirror list',
         `1fichier  ${url}`,
@@ -72,6 +84,23 @@ if (process.argv.includes('--stub-browser')) {
     }),
   });
 }
+
+// The harness has no webview, so the capture step is simulated the same way the
+// page reader is: a host page "starts a download" and the run can be checked end
+// to end. The synthesized URL points at this harness's own server, so the queued
+// file still downloads for real.
+resolver.attachInteractive({
+  readInteractive: async (url: string) => ({ ok: true, text: null, links: [], error: null, finalUrl: url }),
+  captureDownload: async (url: string) => ({
+    ok: true,
+    page: url,
+    url: stubFileUrl,
+    filename: stubFileName,
+    ms: 12,
+    error: null,
+    needsUserAction: false,
+  }),
+});
 
 type Queued = { url: string; filename: string | null; title: string };
 const queued: Queued[] = [];
@@ -153,7 +182,7 @@ if (process.argv.includes('--download') && queued.length > 0) {
   const dir = '/tmp/rindeck-live';
   const manager = new DownloadManager({ stateFile: `${dir}/state.json`, defaultDir: dir });
   await manager.load();
-  const item = manager.add({ url: queued[0].url, title: 'Terran Dawn', dir });
+  const item = manager.add({ url: queued[0].url, title: MESSAGE, dir });
   const done = new Promise((resolve) => {
     manager.once('done', resolve);
     manager.once('error', resolve);
@@ -178,3 +207,6 @@ if (problems.length) {
   process.exit(1);
 }
 console.log('\nlive agent check passed');
+// The agent client keeps its keep-alive sockets and the manager its timers, so
+// the process would otherwise sit there after the check has already printed.
+process.exit(0);

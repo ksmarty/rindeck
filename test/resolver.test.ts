@@ -7,7 +7,9 @@ import {
   hostOf,
   isContainerUrl,
   isFileHost,
+  isMirrorEntry,
   isPasteUrl,
+  isWallHost,
   linksFromText,
   mergeLinks,
 } from '../src/bun/resolver.ts';
@@ -27,6 +29,20 @@ describe('url predicates', () => {
     expect(isContainerUrl('https://filecrypt.cc/Container/A3A2BFCA89.html?x=1')).toBe(true);
     expect(isContainerUrl('https://filecrypt.cc/Container')).toBe(false);
     expect(isContainerUrl('https://example.com/Container/A.html')).toBe(false);
+  });
+
+  test('the wall is told apart from a host', () => {
+    expect(isWallHost('https://filecrypt.cc/Link/805AE78900.html')).toBe(true);
+    expect(isWallHost('https://duckier.com/landing')).toBe(true);
+    expect(isWallHost('https://api.cutcaptcha.net/v1/api.js')).toBe(true);
+    expect(isWallHost('https://pixeldrain.com/u/abc')).toBe(false);
+    expect(isWallHost('https://1fichier.com/?abc')).toBe(false);
+  });
+
+  test('filecrypt mirror entries are recognised and never offered as files', () => {
+    expect(isMirrorEntry('https://filecrypt.cc/Link/805AE78900.html')).toBe(true);
+    expect(isMirrorEntry('https://filecrypt.cc/Container/A3A2BFCA89.html')).toBe(true);
+    expect(isMirrorEntry('https://pixeldrain.com/u/abc')).toBe(false);
   });
 
   test('file hosts are told apart from landing pages', () => {
@@ -176,6 +192,66 @@ describe('inspect over the wire', () => {
     expect(result.links.filter((l) => l.kind === 'file').map((l) => hostOf(l.url))).toContain(
       'pixeldrain.com',
     );
+  });
+
+  test('a rendered container never offers filecrypt mirror buttons as candidates', async () => {
+    const withBrowser = new SourceResolver({ jar: jarStub });
+    withBrowser.attachBrowser({
+      read: async () => ({
+        ok: true,
+        text: 'Filecrypt\nMulti Hosts\nPlease choose a mirror',
+        links: ['https://filecrypt.cc/Link/805AE78900.html', 'https://duckier.com/landing'],
+        error: null,
+      }),
+    });
+    const result = await withBrowser.resolveContainer('https://filecrypt.cc/Container/F610213928.html');
+    expect(result.ok).toBe(false);
+    expect(result.needsUserAction).toBe(true);
+    expect(result.blocked).toBe('captcha');
+    expect(result.error).toContain('click one');
+    expect(result.links).toEqual([]);
+  });
+
+  test('the interactive path returns the host the person clicked through to', async () => {
+    const withBrowser = new SourceResolver({ jar: jarStub });
+    const asked: Array<Record<string, unknown>> = [];
+    withBrowser.attachInteractive({
+      readInteractive: async (_url: string, options?: Record<string, unknown>) => {
+        asked.push(options ?? {});
+        return {
+          ok: true,
+          text: 'pixeldrain — Game.part1.rar — 4.1 GB',
+          links: [],
+          error: null,
+          finalUrl: 'https://pixeldrain.com/u/abc123',
+        };
+      },
+    });
+    const result = await withBrowser.resolveContainerInteractive('https://filecrypt.cc/Container/F610213928.html');
+    expect(asked[0]?.until).toBe('offsite');
+    expect(result.ok).toBe(true);
+    expect(result.via).toBe('manual');
+    expect(result.landedOn).toBe('https://pixeldrain.com/u/abc123');
+    expect(result.links.map((l) => hostOf(l.url))).toEqual(['pixeldrain.com']);
+  });
+
+  test('an unanswered captcha in the interactive path stays a manual step', async () => {
+    const withBrowser = new SourceResolver({ jar: jarStub });
+    withBrowser.attachInteractive({
+      readInteractive: async () => ({
+        ok: false,
+        text: 'Security Check\nTo continue, please confirm you are not a robot.',
+        links: [],
+        error: 'the captcha is still unanswered',
+        challenge: 'captcha' as const,
+        finalUrl: 'https://filecrypt.cc/Container/F610213928.html',
+      }),
+    });
+    const result = await withBrowser.resolveContainerInteractive('https://filecrypt.cc/Container/F610213928.html');
+    expect(result.ok).toBe(false);
+    expect(result.blocked).toBe('captcha');
+    expect(result.needsUserAction).toBe(true);
+    expect(result.links).toEqual([]);
   });
 
   test('a reader that fails produces a manual step, never a crash', async () => {

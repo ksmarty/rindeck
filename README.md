@@ -151,8 +151,9 @@ forum thread (f=10)  ──►  Steam Content Sharing thread (f=22)
 - `src/bun/resolver.ts` — classifies a URL: direct file, paste, container,
   protected host, or "a human has to click". Uses a real HTTP probe first and
   only falls back to a hidden window when the page genuinely needs JavaScript.
-- `src/bun/pageReader.ts` — that hidden window: renders, polls for the rendered
-  text, returns links. Hands its cookies to the HTTP client afterwards.
+- `src/bun/pageReader.ts` — that window: renders, polls for the rendered text,
+  returns links, and catches the file URL a host page starts downloading. Hands
+  its cookies to the HTTP client afterwards.
 - `src/core/agent/` — the endpoint client and the tool loop, with a text-based
   tool protocol fallback for models that reject `tools` in the request.
 - `src/mainview/` — the UI: views, spatial focus engine, gamepad polling, the
@@ -163,9 +164,37 @@ forum thread (f=10)  ──►  Steam Content Sharing thread (f=22)
 - **The free model is inconsistent at native tool calling.** The agent detects
   it, retries in text-prompt mode, and both paths are covered by tests — but a
   small free model still occasionally picks a wrong tool. The panel shows every
-  step, so a bad call is visible rather than silent.
-- **Some hosts are Cloudflare-protected end to end.** The resolver will name the
-  host and stop with a precise instruction instead of pretending it succeeded.
+  step, so a bad call is visible rather than silent. Two guards catch the habits
+  that cost the most: a dead end (`search.php`, the forum index) returns the next
+  call to make instead of only "unsupported", and an answer that arrives before a
+  download, while a thread id or file link is already in a tool result, gets one
+  nudge to use it. Measured on the live forum: SubQ Savant 1.4 Free went 0 → 1
+  queued download on Hades and again on Half-Life 2 (10 steps, 61.8 s);
+  `deepseek-v4.1-flash` queued Cyberpunk 2077 and Elden Ring unprompted. A failed
+  tool call is never memoised, so a captcha cleared in the window can be retried
+  by the same run.
+- **Listings carry the site's housekeeping, and it is filtered out.** The main
+  forum mixes game threads with rules, FAQ, donations and support threads. Sticky
+  rows are dropped, plus a short title list (`isGameTopic` in `src/bun/browse.ts`),
+  because those rows never resolve to art and a grid that opens on "Privacy
+  policy" reads as a page that failed to load. A real listing resolves art for
+  every game row that remains — measured 7/7 on `f=10` page 1.
+- **A container is reduced to one mirror.** filecrypt lists the same archive on
+  several hosts, several parts each; the agent picks one host (preference order,
+  or the one named in `preferredHost`) and queues every part from it, so a game
+  does not arrive six times over.
+- **A host page is caught, not scraped.** vikingfile, rootz, clicknupload and
+  their neighbours never answer with the file: their page runs a countdown and
+  then starts the transfer itself. The agent's `browser_download` opens the page
+  in a real window, listens for the webview's `download-started` event, and hands
+  the URL that transfer is reading to the download manager — which is the only
+  way to get pause, resume and progress on those mirrors. The window closes the
+  moment the transfer starts, so the webview's own copy never races the managed
+  one for the same gigabytes. When no transfer starts, the run says so and hands
+  the link over instead of pretending it succeeded.
+- **A landing page is never saved as an archive.** If a host answers a download
+  with `text/html` under a `.rar` name, the transfer fails with the host's flow
+  named as the cause, rather than leaving a 30 KB error page in the library.
 - **Pastes are read through the app's engine,** which costs a few seconds per
   paste. That is why it runs last, after a cheaper HTTP path.
 - **The library scanner guesses.** It looks for `.exe` files in the install

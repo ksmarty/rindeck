@@ -186,17 +186,23 @@ export function settingsScreen(): Screen {
 
     // ---------------------------------------------------------------- forum
     host.append(el('div', { class: 'block-head' }, [el('h2', { text: 'Forum account' })]));
+    const forumStatus = el('div', { class: 'hint', text: state.forumReady ? `Signed in as ${state.forumUser ?? '?'}` : 'Not signed in' });
+    // Editing either field drops the session the old pair opened, so the status
+    // line has to stop claiming the previous account is still signed in.
     host.append(
       text('Username', settings.forum.username, (value) => {
         settings.forum.username = value;
+        state.forumReady = false;
+        forumStatus.textContent = 'Not signed in';
         persist();
       }),
       text('Password', settings.forum.password, (value) => {
         settings.forum.password = value;
+        state.forumReady = false;
+        forumStatus.textContent = 'Not signed in';
         persist();
       }, { type: 'password' }),
     );
-    const forumStatus = el('div', { class: 'hint', text: state.forumReady ? `Signed in as ${state.forumUser ?? '?'}` : 'Not signed in' });
     host.append(
       el('div', { class: 'actions' }, [
         button('Sign in now', 'primary', async () => {

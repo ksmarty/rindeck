@@ -20,12 +20,14 @@ import type { CookieJar } from '../core/rin/cookiejar.js';
 const store = new SettingsStore(Utils.paths.appData, Utils.paths.downloads);
 let settings = store.get();
 
-const browse = new BrowseService(settings);
+const browse = new BrowseService(settings, { artCachePath: join(Utils.paths.userData, 'steam-art.json') });
+browse.setCredentials(settings.forum.username, settings.forum.password);
 const steam = new SteamService({ rootOverride: settings.steam.rootOverride });
 const forum = new ForumApi(browse.session as never);
 const resolver = new SourceResolver({ jar: (browse.session as unknown as { http: { jar: CookieJar } }).http.jar });
 const pageReader = new PageReader();
 resolver.attachBrowser(pageReader);
+resolver.attachInteractive(pageReader);
 const downloads = new DownloadService({
   stateFile: join(Utils.paths.userData, 'downloads.json'),
   defaultDir: settings.installDir,
@@ -103,6 +105,7 @@ function applySettings(next: Settings): Settings {
   settings = next;
   downloads.setDefaultDir(next.installDir);
   agent.updateSettings(next);
+  browse.setCredentials(next.forum.username, next.forum.password);
   return settings;
 }
 

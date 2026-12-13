@@ -18,7 +18,7 @@ describe('defaults', () => {
     const settings = store.get();
     expect(settings.agent.baseUrl).toBe('https://opencode.ai/inference/go/openai/v1');
     expect(settings.agent.model).toBe('subq-savant-1.4-free');
-    expect(settings.agent.maxSteps).toBe(14);
+    expect(settings.agent.maxSteps).toBe(20);
     expect(settings.ui.fullscreen).toBe(true);
   });
 

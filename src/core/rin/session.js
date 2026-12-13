@@ -5,6 +5,11 @@ import { parseIndex, parseSearchResults, parseTopic, parseTopics } from './parse
 const TOKEN_RE = /securitytoken=([A-Za-z0-9_-]+)/;
 const EXPIRY_RE = /securitytoken_expiration=([0-9]+)/;
 
+// phpBB serves a guest this 13 KB shell instead of the forum, with a 200 and a
+// correct title. Parsed, it is an empty forum — which is how "most games did
+// not load" looked before the caller started treating it as a login prompt.
+const LOGIN_WALL_RE = /Please register or log in to view this forum/i;
+
 export class RinError extends Error {
   constructor(message, details = {}) {
     super(message);
@@ -121,7 +126,7 @@ export class RinSession {
         throw new HttpError(`Forum returned ${res.status} for ${url}`, { status: res.status, url, body: res.body.slice(0, 400) });
       }
 
-      if (method === 'GET' && ttlMs > 0) {
+      if (method === 'GET' && ttlMs > 0 && !LOGIN_WALL_RE.test(res.body)) {
         this.cache.set(cacheKey, { at: Date.now(), res });
         if (this.cache.size > 120) {
           const oldest = [...this.cache.entries()].sort((a, b) => a[1].at - b[1].at)[0];
@@ -187,14 +192,14 @@ export class RinSession {
   }
 
   async whoami() {
-    const res = await this.fetch('/index.php');
-    const m = /mode=logout[^>]*>[\s\S]{0,80}?Logout\s*\[\s*([^\]]+)\s*\]/i.exec(res.body);
-    if (m) {
-      this.loggedIn = true;
-      this.username = m[1].trim();
-      return { loggedIn: true, username: this.username };
-    }
-    return { loggedIn: false, username: null };
+    const res = await this.fetch('/index.php', { ttlMs: 5000 });
+    // phpBB puts the account link behind a 90-odd character <img> inside the
+    // logout anchor, so any bounded gap shorter than that reads as a guest.
+    if (!/mode=logout/i.test(res.body)) return { loggedIn: false, username: null };
+    const m = /Logout\s*\[\s*([^\]]+?)\s*\]/.exec(res.body);
+    this.loggedIn = true;
+    this.username = m ? m[1] : (this.username ?? null);
+    return { loggedIn: true, username: this.username };
   }
 
   async index() {
@@ -204,6 +209,13 @@ export class RinSession {
 
   async forum(forumId, { start = 0 } = {}) {
     const res = await this.fetch(`/viewforum.php?f=${Number(forumId)}${start ? `&start=${Number(start)}` : ''}`);
+    if (LOGIN_WALL_RE.test(res.body)) {
+      throw new RinError('This forum needs a signed-in session', {
+        code: 'login-required',
+        needsLogin: true,
+        url: `${this.base}/viewforum.php?f=${Number(forumId)}`,
+      });
+    }
     const parsed = parseTopics(res.body);
     return { ...parsed, forumId: Number(forumId) };
   }
@@ -213,11 +225,24 @@ export class RinSession {
     if (forumId) q.set('f', String(forumId));
     if (start) q.set('start', String(start));
     const res = await this.fetch(`/viewtopic.php?${q.toString()}`);
+    if (LOGIN_WALL_RE.test(res.body)) {
+      throw new RinError('This topic needs a signed-in session', {
+        code: 'login-required',
+        needsLogin: true,
+        url: `${this.base}/viewtopic.php?${q.toString()}`,
+      });
+    }
     const parsed = parseTopic(res.body);
     return { ...parsed, topicId: Number(topicId), forumId: forumId ? Number(forumId) : null, url: `${this.base}/viewtopic.php?${q.toString()}` };
   }
 
-  async #searchOnce(keywords, terms) {
+  async #searchPause() {
+    const wait = this.lastSearchAt + this.searchGapMs - Date.now();
+    if (wait > 0) await new Promise((r) => setTimeout(r, wait));
+    this.lastSearchAt = Date.now();
+  }
+
+  async #searchOnce(keywords, terms, forumId = null) {
     const q = new URLSearchParams({
       keywords,
       terms,
@@ -231,16 +256,30 @@ export class RinSession {
       ch: '300',
       submit: 'Search',
     });
+    // The forum filters server-side on fid[]; doing it client-side instead
+    // truncates a "Steam Content Sharing" lookup to whatever the global top
+    // page happened to contain.
+    if (forumId) q.append('fid[]', String(Number(forumId)));
     const url = `/search.php?${q.toString()}`;
-    const res = await this.fetch(url, { ttlMs: 600_000 });
-    if (/cannot make another search|flood control/i.test(res.body)) {
-      throw new RinError('the forum is rate-limiting searches', {
-        code: 'search-flood',
-        retryAfterMs: this.searchGapMs,
-        url: this.base + url,
-      });
+
+    let parsed = null;
+    for (let attempt = 0; attempt < 2; attempt += 1) {
+      const res = await this.fetch(url, { ttlMs: attempt === 0 ? 600_000 : 0 });
+      if (/cannot make another search|flood control/i.test(res.body)) {
+        throw new RinError('the forum is rate-limiting searches', {
+          code: 'search-flood',
+          retryAfterMs: this.searchGapMs,
+          url: this.base + url,
+        });
+      }
+      parsed = parseSearchResults(res.body);
+      // phpBB occasionally answers the first query after a login with a stub
+      // page carrying no result block at all. That page is not "no results",
+      // so it must not be cached and must not be believed.
+      const answered = /Search found|No topics or posts met|Topics or posts/i.test(res.body);
+      if (answered || parsed.topics.length) break;
+      if (attempt === 0) await this.#searchPause();
     }
-    const parsed = parseSearchResults(res.body);
     return { ...parsed, keywords, terms, url: this.base + url };
   }
 
@@ -264,10 +303,8 @@ export class RinSession {
 
     let first = null;
     for (const [terms, text] of attempts) {
-      const wait = this.lastSearchAt + this.searchGapMs - Date.now();
-      if (wait > 0) await new Promise((r) => setTimeout(r, wait));
-      this.lastSearchAt = Date.now();
-      const result = await this.#searchOnce(text, terms);
+      await this.#searchPause();
+      const result = await this.#searchOnce(text, terms, forumId);
       first ??= result;
       if (result.topics.length) {
         const filtered = forumId ? result.topics.filter((t) => t.forumId === forumId) : result.topics;

@@ -1,4 +1,7 @@
 // The agent loop: system prompt → tool calls → tool results → final answer.
+const SEARCH_TOOLS = new Set(['search_games', 'search_forum_for_game_files', 'search_forum']);
+const SEARCH_LIMIT = 6;
+
 // Bounded by maxSteps; every step is reported so the TV UI can show what it is
 // doing instead of a spinner.
 //
@@ -18,17 +21,23 @@ export const SYSTEM_PROMPT = `You are the download agent inside RinDeck, a TV ap
 How the forum is laid out:
 - Game threads live in forum 10 (Main Forum) and its subforums. Titles look like "[Info] Game Name".
 - The first post of a game thread usually has a "Downloads:" section linking to a thread in forum 22 (Steam Content Sharing), or straight at a mirror.
-- Forum 22 threads hold one block per game. Two shapes exist:
+- Forum 22 threads hold one block per game, titled "SCS - <Game> [dd.mm.yyyy]". Two shapes exist:
   - newer: "Mirror 1 → filecrypt.cc link" — a container page at filecrypt.cc/Container/<CODE>.html listing one mirror per host;
   - older: "Mirror 1 → privatebin link" — a paste at privatebin.rinuploads.org whose text holds the host links.
-  Both are Cloudflare-protected. Call resolve_source with the container or paste URL: it renders the page in a real browser engine and returns the mirrors it found. If it answers needsUserAction, the user has to open that URL themselves.
+  Every current SCS thread carries exactly one filecrypt container and no direct host link, so the container is the only way in.
+- filecrypt gates the mirror list behind a captcha. resolve_source renders the container headlessly and reports blocked:"captcha" when it hits that wall — it cannot pass it. open_container is the cure: it shows the page in a real window, the user clicks the captcha, and the mirrors come back. Report to the user first ("Click the captcha in the window that opens"), then call open_container.
 - Container and paste contents list file hosts (buzzheavier, 1fichier, pixeldrain, gofile, …), often with the password "cs.rin.ru".
 
 Rules:
 1. Work in small steps and use the tools. Never guess a URL you have not seen in a tool result.
-2. Prefer sources that download over plain HTTP: direct file URLs, forum attachments, pixeldrain/gofile API links. Use inspect_link to check a URL before downloading it.
-3. If a host needs JavaScript, a captcha or an account, do not fight it: call start_download for the page URL only if inspect_source says it is direct, otherwise call resolve_source or report which link the user must open by hand.
+2. Prefer sources that download over plain HTTP: direct file URLs, forum attachments, pixeldrain/gofile API links. Use inspect_source to check a URL before downloading it.
+3. A link is one of three things, and each has one tool:
+   - inspect_source says "direct" → start_download it;
+   - it is a filecrypt container → open_container;
+   - it is a host page (vikingfile, rootz, clicknupload, buzzheavier, 1fichier) → browser_download. That opens the page in a window, catches the file URL the page itself starts, and queues it. Do not report a game as unavailable while browser_download has not been tried on its mirrors.
+3b. A container that resolves but lists no file host links means the captcha was not cleared or the container is dead. Call open_container once, then report the game as unavailable rather than retrying the same URL.
 4. When a tool result carries a "next" field, do exactly that next. Never repeat a tool call with the same arguments — the previous result already answered it.
+4b. The path is: find the SCS thread → resolve_source on its filecrypt container → if blocked:"captcha", report and call open_container → start_download one fileCandidates entry. Do not go back to the forum index between those steps.
 5. Match the game the user asked for. Do not pick a DLC, a soundtrack, a trainer or a different region unless nothing else exists.
 6. When a download has started, stop and summarise: game, source host, filename, destination, and anything the user must do by hand.
 7. Keep replies short — this is read on a TV. No markdown tables, no long paragraphs.
@@ -42,39 +51,89 @@ export const TOOL_PROTOCOL = `Tool protocol for this conversation — read caref
 - The tool's result arrives as the next user message. Then call the next tool, or finish.
 - When you are done, reply in plain prose with no JSON at all. That final message is what the user sees.`;
 
+// Models get JSON wrong in the same four ways every time: a fence around it, a
+// trailing comma, single-quoted strings, or bare keys. Repairing those costs
+// nothing and saves a whole round trip on an endpoint that would otherwise
+// receive `{}` as the tool's arguments.
+export function repairJson(raw) {
+  let text = String(raw ?? '').trim();
+  if (!text) return null;
+  text = text.replace(/^```(?:json)?\s*/i, '').replace(/```$/, '').trim();
+  const candidates = [text];
+  const first = text.indexOf('{');
+  const last = text.lastIndexOf('}');
+  if (first >= 0 && last > first) candidates.push(text.slice(first, last + 1));
+  for (const candidate of candidates) {
+    try {
+      return JSON.parse(candidate);
+    } catch {
+      // fall through to the repairs below
+    }
+    const repaired = candidate
+      .replace(/,\s*([}\]])/g, '$1')
+      .replace(/([{,]\s*)([A-Za-z_][\w-]*)\s*:/g, '$1"$2":')
+      .replace(/'([^'\\]*)'/g, '"$1"')
+      .replace(/\b(None|nil)\b/g, 'null');
+    try {
+      return JSON.parse(repaired);
+    } catch {
+      // not JSON at all
+    }
+  }
+  return null;
+}
+
 function parseArgString(raw) {
+  if (raw && typeof raw === 'object') return raw;
   if (typeof raw !== 'string' || !raw.trim()) return {};
   try {
     return JSON.parse(raw);
   } catch {
-    return null;
+    return repairJson(raw);
   }
 }
 
 // Some models emit the call as text instead of a native tool_calls array.
 // Accept ```json {"tool":"x","arguments":{}}``` and bare JSON of that shape.
 export function extractTextToolCall(content) {
-  if (typeof content !== 'string' || !content.includes('{')) return null;
-  const fenced = [...content.matchAll(/```(?:json)?\s*([\s\S]*?)```/g)].map((m) => m[1]);
-  const candidates = [...fenced, content];
+  if (typeof content !== 'string') return null;
+  const trimmed = content.trim();
+  if (!trimmed) return null;
+
+  // Shape 1: a bare call the model wrote by habit — search_games({"query":"x"}).
+  const callSyntax = /(?:^|\n)\s*([a-z_][a-z0-9_]*)\s*\(\s*(\{[\s\S]*?\})\s*\)/i.exec(trimmed);
+  if (callSyntax) {
+    const args = repairJson(callSyntax[2]);
+    if (args && typeof args === 'object') return { name: callSyntax[1], arguments: args };
+  }
+
+  if (!trimmed.includes('{')) return null;
+  const fenced = [...trimmed.matchAll(/```(?:json)?\s*([\s\S]*?)```/g)].map((m) => m[1]);
+  const candidates = [...fenced, trimmed];
   for (const raw of candidates) {
-    const trimmed = raw.trim();
-    const start = trimmed.indexOf('{');
-    const end = trimmed.lastIndexOf('}');
-    if (start < 0 || end <= start) continue;
-    const slice = trimmed.slice(start, end + 1);
-    try {
-      const obj = JSON.parse(slice);
+    // A single message may hold several objects; the first tool-shaped one wins.
+    for (const obj of jsonObjectsIn(raw)) {
       const name = obj.tool ?? obj.name ?? obj.function?.name;
-      const args = obj.arguments ?? obj.args ?? obj.parameters ?? obj.function?.arguments ?? {};
-      if (typeof name === 'string' && name.length && typeof args === 'object') {
-        return { name, arguments: args };
+      const args = obj.arguments ?? obj.args ?? obj.parameters ?? obj.input ?? obj.function?.arguments ?? {};
+      if (typeof name === 'string' && name.length && typeof args === 'object' && args !== null) {
+        if (!Array.isArray(args)) return { name, arguments: args };
       }
-    } catch {
-      // Not JSON: keep looking.
     }
   }
   return null;
+}
+
+function* jsonObjectsIn(raw) {
+  const text = String(raw ?? '');
+  let index = text.indexOf('{');
+  while (index >= 0) {
+    const slice = text.slice(index);
+    const parsed = repairJson(slice);
+    if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) yield parsed;
+    const next = text.indexOf('{', index + 1);
+    if (next < 0) break;
+    index = next;
+  }
 }
 
 // A 400 that mentions the tool-input schema means the proxy cannot carry a
@@ -96,7 +155,7 @@ export class AgentRunner {
     client,
     tools,
     logger = () => {},
-    maxSteps = 14,
+    maxSteps = 20,
     maxToolResultChars = 6000,
     toolMode = 'auto',
   } = {}) {
@@ -122,6 +181,26 @@ export class AgentRunner {
     // "auto" starts native: it is the format that carries tool structure best.
     // The degrade path below switches to text on the first protocol rejection.
     return 'native';
+  }
+
+  async #summarise(messages, signal) {
+    const turn = await this.client.chat({
+      messages: [
+        ...messages,
+        {
+          role: 'user',
+          content:
+            'Stop using tools. In one short paragraph: the game, the best source you found, the filename if known, and anything the user must do by hand. No JSON, no markdown.',
+        },
+      ],
+      signal,
+      maxTokens: 400,
+    });
+    if (turn.usage) {
+      // Usage still counts toward the run report.
+      this.lastUsage = turn.usage;
+    }
+    return typeof turn.message?.content === 'string' ? turn.message.content : '';
   }
 
   /**
@@ -152,8 +231,25 @@ export class AgentRunner {
     let finalText = '';
     const usageTotal = { prompt_tokens: 0, completion_tokens: 0 };
     const seen = new Map();
+    // A weak model will rephrase the same search instead of using the results it
+    // already has: SubQ Savant ran search_forum_for_game_files six times with
+    // "Witcher", "Wild Hunt", "CD Projekt" and spent its whole budget. The exact
+    // repeated-call guard cannot see those, so the search tools get a shared
+    // budget and the refusal carries the thread ids the model already found.
+    const searchCalls = { count: 0, ids: [] };
+    let nudged = false;
+    let truncated = false;
 
     for (let i = 0; i < this.maxSteps; i += 1) {
+      // The last two steps are for closing out, not for exploring: a wander that
+      // ends at the step limit with no download and no summary helps nobody.
+      if (i === this.maxSteps - 2 && steps.some((s) => s.kind === 'tool')) {
+        messages.push({
+          role: 'user',
+          content:
+            'Two steps left. If a tool result already contains a plausible file URL, call start_download now. Otherwise finish with one short paragraph saying what you checked and what the user must open by hand.',
+        });
+      }
       onEvent({ type: 'thinking', step: i });
       const turn = await this.client.chat({
         messages,
@@ -169,19 +265,66 @@ export class AgentRunner {
 
       const message = turn.message;
       const content = typeof message.content === 'string' ? message.content : '';
+
+      // A reply cut off at the token cap is not an answer: half a JSON call parses
+      // as broken arguments and half a summary reads like a dead end. Ask for the
+      // rest once, then let the normal paths deal with it.
+      if (turn.finishReason === 'length' && !truncated) {
+        truncated = true;
+        messages.push({ role: 'assistant', content: content.trim() || '(cut off)' });
+        messages.push({
+          role: 'user',
+          content:
+            'That reply was cut off by the output limit. Continue from the exact point it stopped and keep it short. If you meant to call a tool, emit the call now instead of prose.',
+        });
+        steps.push({ index: i, kind: 'note', text: 'reply truncated; asked to continue' });
+        onEvent({ type: 'note', text: 'reply hit the output limit; asked the agent to continue', step: i });
+        continue;
+      }
       const nativeCalls = mode === 'native' && Array.isArray(message.tool_calls) ? message.tool_calls : [];
       const fallback = nativeCalls.length ? null : extractTextToolCall(content);
       const calls = nativeCalls.length
-        ? nativeCalls.map((c) => ({
-            id: c.id,
-            name: c.function?.name,
-            args: parseArgString(c.function?.arguments) ?? {},
-          }))
+        ? nativeCalls.map((c) => {
+            const parsed = parseArgString(c.function?.arguments);
+            return {
+              id: c.id,
+              name: c.function?.name,
+              args: parsed ?? {},
+              brokenArgs: parsed === null,
+            };
+          })
         : fallback
-          ? [{ id: `text_${i}`, name: fallback.name, args: fallback.arguments }]
+          ? [{ id: `text_${i}`, name: fallback.name, args: fallback.arguments, brokenArgs: false }]
           : [];
 
       if (!calls.length) {
+        // Weaker models declare defeat while the answer is sitting in a tool
+        // result they have already seen — SubQ Savant did exactly that after one
+        // search, having never opened the thread it was given. One nudge, once,
+        // catches that without letting a stubborn model loop.
+        const queued = steps.some(
+          (step) => step.kind === 'tool' && step.name === 'start_download' &&
+            /"queued":\s*[1-9]/.test(String(step.result ?? '')),
+        );
+        // Only worth a nudge when a tool result actually holds a lead: a topic id,
+        // a file candidate or a link. Otherwise the model already looked and found
+        // nothing, and a second look costs steps without changing the answer.
+        const lead = steps.some(
+          (step) =>
+            step.kind === 'tool' && /"topicId":|"fileCandidates":|"links":\[/.test(String(step.result ?? '')),
+        );
+        if (!queued && lead && !nudged) {
+          nudged = true;
+          messages.push({ role: 'assistant', content: content.trim() || '(no answer yet)' });
+          messages.push({
+            role: 'user',
+            content:
+              'You have not queued a download yet. Do not finish: take the next step on a result you already have — open_thread with a topicId from the search, then resolve_source on the paste or container it lists, then start_download on one file candidate. Use only ids and URLs that appeared in a tool result; never invent a URL. If the results truly contain no thread for this game, reply with plain prose naming what is missing.',
+          });
+          steps.push({ index: i, kind: 'note', text: 'nudged: answer came before a download' });
+          onEvent({ type: 'note', text: 'nudged the agent to keep going', step: i });
+          continue;
+        }
         finalText = content.trim();
         steps.push({ index: i, kind: 'answer', text: finalText });
         onEvent({ type: 'answer', text: finalText, step: i });
@@ -225,7 +368,20 @@ export class AgentRunner {
 
         onEvent({ type: 'tool', name: call.name, args: call.args, step: i });
         let result;
-        if (count > this.repeats) {
+        if (call.brokenArgs) {
+          // Executing with `{}` looks like a tool bug to the model; naming the
+          // real problem gets a corrected call on the next turn.
+          result = {
+            error: 'The arguments were not valid JSON, so nothing ran. Call the tool again with a plain JSON object.',
+          };
+        } else if (SEARCH_TOOLS.has(call.name) && searchCalls.count >= SEARCH_LIMIT) {
+          result = {
+            error: `search budget spent (${SEARCH_LIMIT} searches). Stop searching and use a thread you already opened.`,
+            next: searchCalls.ids.length
+              ? `call open_thread with topicId ${searchCalls.ids[0]}, or browser_download on a mirror inside it`
+              : 'call open_thread on the forum thread from the first search result',
+          };
+        } else if (count > this.repeats) {
           result = { error: 'This exact call was already made and will not be repeated. Use the earlier result, try different arguments, or finish.' };
         } else if (!this.tools.some((t) => t.name === call.name)) {
           result = { error: `Unknown tool "${call.name}". Available: ${this.tools.map((t) => t.name).join(', ')}` };
@@ -235,6 +391,14 @@ export class AgentRunner {
             result = await tool.execute(call.args ?? {}, context);
           } catch (err) {
             result = { error: err?.message ? String(err.message) : String(err) };
+          }
+        }
+
+        if (SEARCH_TOOLS.has(call.name)) {
+          searchCalls.count += 1;
+          const text = JSON.stringify(result ?? null);
+          for (const match of text.matchAll(/"topicId":(\d+)/g)) {
+            if (!searchCalls.ids.includes(match[1])) searchCalls.ids.push(match[1]);
           }
         }
 
@@ -259,10 +423,16 @@ export class AgentRunner {
     }
 
     if (!finalText) {
+      // Out of steps with the tool loop still open: ask for the closing paragraph
+      // without tools. A real answer beats "step limit reached" on a TV.
+      const summary = await this.#summarise(messages, signal).catch(() => '');
       const lastNote = steps.filter((s) => s.kind === 'note').pop();
-      finalText = lastNote?.text
-        ? `${lastNote.text}\n\n(Step limit reached.)`
-        : 'Step limit reached before a source was confirmed.';
+      finalText =
+        summary.trim() ||
+        lastNote?.text ||
+        'I ran out of steps before a download could be confirmed. Open the game thread and pick a mirror by hand.';
+      steps.push({ index: this.maxSteps, kind: 'answer', text: finalText });
+      onEvent({ type: 'answer', text: finalText, step: this.maxSteps });
     }
 
     return { text: finalText, steps, usage: usageTotal, messages, mode };

@@ -1,69 +1,125 @@
-// Installed games found under the install directory. Launching hands the exe to
-// the OS, which is what a non-Steam shortcut would do anyway.
-import type { InstalledGame } from '../../shared/types';
+// Installed games under the install directory, on the same poster wall as
+// Discover: a TV is read from three metres away, so a table of file names is the
+// wrong shape for this screen. Activating a card launches the game; the alt
+// action (gamepad X / right-click) registers it with Steam.
+import type { Artwork, InstalledGame } from '../../shared/types';
 import { call } from '../rpc';
 import { toast } from '../nav';
 import type { Screen } from '../nav';
-import { el, formatBytes } from '../ui/dom';
+import { cleanTitle, el, formatBytes } from '../ui/dom';
+import { posterCard, setCardArt } from './cards';
+import { focusNode, focusables } from '../ui/focus';
+
+// Steam's store lookup is a round trip per unknown title, so the wall paints
+// first and covers fade in over it.
+async function fetchCovers(titles: string[]): Promise<Record<string, Artwork | null>> {
+  if (!titles.length) return {};
+  try {
+    const found = await Promise.race([
+      call('steam.art', { titles }),
+      new Promise<never>((_, reject) => setTimeout(() => reject(new Error('art timeout')), 12_000)),
+    ]);
+    return found ?? {};
+  } catch {
+    return {};
+  }
+}
 
 export function libraryScreen(): Screen {
   let host: HTMLElement | null = null;
+  let games: InstalledGame[] = [];
+
+  const launch = async (game: InstalledGame): Promise<void> => {
+    try {
+      const result = await call('library.launch', { path: game.path });
+      if (!result.ok) toast(result.error ?? 'Could not launch', 'error');
+      else toast(`Launching ${game.name}`, 'good');
+    } catch (error) {
+      toast(error instanceof Error ? error.message : 'Could not launch', 'error');
+    }
+  };
+
+  const addToSteam = async (game: InstalledGame): Promise<void> => {
+    try {
+      const result = await call('steam.add', { path: game.path, name: game.name });
+      toast(
+        result.ok
+          ? `${game.name} added to Steam — restart Steam to see it`
+          : `Steam: ${result.error ?? 'failed'}`,
+        result.ok ? 'good' : 'error',
+      );
+    } catch (error) {
+      toast(error instanceof Error ? error.message : 'Steam failed', 'error');
+    }
+  };
 
   const render = async (incoming: HTMLElement | null): Promise<void> => {
     if (incoming) host = incoming;
     if (!host) return;
     host.replaceChildren();
-    host.append(
-      el('div', { class: 'block-head' }, [
-        el('h1', { text: 'Library' }),
-        el('span', { class: 'muted small', text: 'Scanned from your install folder' }),
-      ]),
-    );
 
-    let games: InstalledGame[] = [];
+    const head = el('div', { class: 'block-head' }, [
+      el('h1', { text: 'Library' }),
+      el('span', {
+        class: 'muted small',
+        text: games.length ? `${games.length} game${games.length === 1 ? '' : 's'} installed` : 'Scanned from your install folder',
+      }),
+    ]);
+    host.append(head);
+
     try {
-      games = (await call('library.list', undefined)).games;
+      games = (await call('library.list', undefined)).games ?? [];
     } catch (error) {
       host.append(el('div', { class: 'muted', text: error instanceof Error ? error.message : 'Scan failed' }));
       return;
     }
+
     if (!games.length) {
       host.append(
-        el('div', { class: 'muted', text: 'No games yet. Ask the agent for a download, then point Settings at the folder.' }),
+        el('div', { class: 'empty-state' }, [
+          el('h2', { text: 'Nothing installed yet' }),
+          el('p', {
+            class: 'muted',
+            text: 'Ask the agent for a game on the Discover screen, or point Settings at a folder that already has your games.',
+          }),
+        ]),
       );
       return;
     }
-    const list = el('div', { class: 'list', 'data-scroll-main': 'true' });
+
+    const grid = el('div', { class: 'grid', 'data-focus-region': 'library' });
+    const cards: Array<{ game: InstalledGame; card: HTMLElement }> = [];
     for (const game of games) {
-      const playBtn = el('button', { class: 'btn primary', type: 'button', 'data-focus': 'on', text: 'Play' });
-      const steamBtn = el('button', { class: 'btn', type: 'button', 'data-focus': 'on', text: 'To Steam' });
-      const row = el('div', { class: 'list-row' }, [
-        el('div', { class: 'grow' }, [
-          el('div', { class: 'name', text: game.name }),
-          el('div', { class: 'hint', text: `${formatBytes(game.sizeBytes)} · ${game.modified?.slice(0, 10) ?? ''}` }),
-        ]),
-        el('div', { class: 'actions' }, [playBtn, steamBtn]),
-      ]);
-      playBtn.addEventListener('click', async () => {
-        const result = await call('library.launch', { path: game.path });
-        if (!result.ok) toast(result.error ?? 'Could not launch', 'error');
-        else toast(`Launching ${game.name}`, 'good');
+      const card = posterCard({
+        title: cleanTitle(game.name) || game.name,
+        sub: `${formatBytes(game.sizeBytes)} · ${game.modified?.slice(0, 10) ?? 'installed'}`,
+        onActivate: () => void launch(game),
+        onAlt: () => void addToSteam(game),
       });
-      steamBtn.addEventListener('click', async () => {
-        steamBtn.textContent = 'Adding…';
-        try {
-          const result = await call('steam.add', { path: game.path, name: game.name });
-          steamBtn.textContent = result.ok ? 'In Steam' : 'To Steam';
-          toast(result.ok ? `${game.name} added to Steam — restart Steam to see it` : `Steam: ${result.error ?? 'failed'}`, result.ok ? 'good' : 'error');
-        } catch (error) {
-          steamBtn.textContent = 'To Steam';
-          toast(error instanceof Error ? error.message : 'Steam failed', 'error');
-        }
-      });
-      list.append(row);
+      cards.push({ game, card });
+      grid.append(card);
     }
-    host.append(list);
+    host.append(grid);
+    focusNode(cards[0]?.card ?? focusables()[0] ?? null, { scroll: false });
+
+    const covers = await fetchCovers(games.map((game) => cleanTitle(game.name) || game.name));
+    for (const { game, card } of cards) {
+      const art = covers[cleanTitle(game.name) || game.name];
+      if (art?.cover) setCardArt(card, art);
+    }
   };
 
-  return { title: 'Library', render };
+  return {
+    title: 'Library',
+    render,
+    onIntent(intent) {
+      if (intent.type !== 'action') return false;
+      const focused = document.querySelector<HTMLElement>('.grid .card[data-focused]');
+      const index = focused ? [...document.querySelectorAll('.grid .card')].indexOf(focused) : -1;
+      const game = games[index];
+      if (!game) return false;
+      void addToSteam(game);
+      return true;
+    },
+  };
 }

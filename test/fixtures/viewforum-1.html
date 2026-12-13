@@ -1,0 +1,2904 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" dir="ltr" lang="en-gb" xml:lang="en-gb">
+<head>
+
+<meta http-equiv="content-type" content="text/html; charset=UTF-8" />
+<meta http-equiv="content-language" content="en-gb" />
+<meta http-equiv="content-style-type" content="text/css" />
+<meta http-equiv="imagetoolbar" content="no" />
+<meta name="resource-type" content="document" />
+<meta name="distribution" content="global" />
+<meta name="keywords" content="" />
+<meta name="description" content="Cracking Steam and coding Steam related tools and emulators since 2003. Get all Steam games you want and play them the way you want to - for free!" />
+<meta name="robots" content="noindex,nofollow" />
+
+<title>CS RIN - Steam Underground &bull; View forum - Общий форум</title>
+
+<link rel="alternate" type="application/atom+xml" title="Feed - CS RIN - Steam Underground" href="https://cs.rin.ru/forum/feed.php" /><link rel="alternate" type="application/atom+xml" title="Feed - All forums" href="https://cs.rin.ru/forum/feed.php?mode=forums" /><link rel="alternate" type="application/atom+xml" title="Feed - New Topics" href="https://cs.rin.ru/forum/feed.php?mode=topics" /><link rel="alternate" type="application/atom+xml" title="Feed - Active Topics" href="https://cs.rin.ru/forum/feed.php?mode=topics_active" /><link rel="alternate" type="application/atom+xml" title="Feed - Forum - Общий форум" href="https://cs.rin.ru/forum/feed.php?f=1" />
+
+<link rel="stylesheet" href="./styles/rinDark/theme/stylesheet.css" type="text/css" />
+<!-- <script type="text/javascript" src="./mobiquo/tapatalkdetect.js"></script> -->
+<script type="text/javascript" src="./styles/subsilver2/template/forum_fn.js"></script>
+<!-- <script type="text/javascript" src="//yandex.st/share/share.js" charset="utf-8"></script>-->
+<script type="text/javascript">
+// <![CDATA[
+
+
+function popup(url, width, height, name)
+{
+	if (!name)
+	{
+		name = '_popup';
+	}
+
+	window.open(url.replace(/&amp;/g, '&'), name, 'height=' + height + ',resizable=yes,scrollbars=yes,width=' + width);
+	return false;
+}
+
+function jumpto()
+{
+	var page = prompt('Enter the page number you wish to go to:', '1');
+	var per_page = '100';
+	var base_url = './viewforum.php?f=1';
+
+	if (page !== null && !isNaN(page) && page == Math.floor(page) && page > 0)
+	{
+		if (base_url.indexOf('?') == -1)
+		{
+			document.location.href = base_url + '?start=' + ((page - 1) * per_page);
+		}
+		else
+		{
+			document.location.href = base_url.replace(/&amp;/g, '&') + '&start=' + ((page - 1) * per_page);
+		}
+	}
+}
+
+/**
+* Find a member
+*/
+function find_username(url)
+{
+	popup(url, 760, 570, '_usersearch');
+	return false;
+}
+
+/**
+* Mark/unmark checklist
+* id = ID of parent container, name = name prefix, state = state [true/false]
+*/
+function marklist(id, name, state)
+{
+	var parent = document.getElementById(id);
+	if (!parent)
+	{
+		eval('parent = document.' + id);
+	}
+
+	if (!parent)
+	{
+		return;
+	}
+
+	var rb = parent.getElementsByTagName('input');
+	
+	for (var r = 0; r < rb.length; r++)
+	{
+		if (rb[r].name.substr(0, name.length) == name)
+		{
+			rb[r].checked = state;
+		}
+	}
+}
+
+
+
+// ]]>
+
+// RIN donation overlay
+//subsilver2
+window.onload = onloadFunction;
+//proSilver
+if (!(typeof onload_functions === 'undefined')) {
+	onload_functions.push('onloadFunction();');
+} 
+
+function overlayconfirm() {
+  document.getElementById("overlay").style.display = "none";
+  document.cookie = "csrin_overlay=0; path=/forum; max-age=31536000";
+}
+
+function onloadFunction()
+{
+    // RIN donation overlay
+    // if cookie NOT set, display
+    var decodedCookie = decodeURIComponent(document.cookie);
+    if (decodedCookie.search("csrin_overlay=0") === -1)
+    {
+        //document.getElementById("overlay").style.display = "block";
+    }
+}
+
+// RIN: load page in the background
+function loadAsync(page, returnTarget, returnText, returnClass) {
+    var xhttp = new XMLHttpRequest();
+    xhttp.onload = () => {
+        if (xhttp.readyState === XMLHttpRequest.DONE) {
+            if (xhttp.status === 200) {
+                console.log("yay");
+                var successText = document.createElement("span");
+                successText.innerHTML = returnText;
+                successText.className = returnClass;
+                returnTarget.replaceWith(successText);
+            } else {
+                console.error(xhttp.statusText);
+            }
+        }
+    };
+    xhttp.open("GET", page, true);
+    xhttp.send();
+}
+
+// RIN image resizer
+function resizeimg(img)
+{
+    if (img.style.maxHeight == 'none')
+        img.style.maxHeight = '250px';
+    else
+        img.style.maxHeight = 'none';
+}
+</script>
+
+<!-- Malicious filehosts -->
+<script type="text/javascript">
+function reveal_unsafe(e) {
+  e.style.display = "none";
+  e.parentElement.getElementsByClassName('link_unsafe')[0].style.display = "inline";
+}
+</script>
+<style></style>
+<style>
+.link_unsafe_overlay {
+  --warning-color: red;
+  border-style:dashed;
+  border-color: var(--warning-color);
+  border-width: thin;
+  width: fit-content;
+  display: inline-block;
+  color: var(--warning-color);
+}
+
+.link_unsafe_overlay2 {
+  --warning-color: orange;
+  border-style:dashed;
+  border-color: var(--warning-color);
+  border-width: thin;
+  width: fit-content;
+  display: inline-block;
+  color: var(--warning-color);
+}
+
+.link_unsafe_reveal {
+  cursor: pointer;
+  color: #AAAAAA;
+}
+
+.link_unsafe {
+  display: none;
+}
+
+.link_unsafe_note {
+  font-size: 0.8em;
+  vertical-align: super;
+  position: relative;
+}
+
+.tooltip {
+  border-bottom: 1px dotted green;
+  color: green;
+  cursor: pointer;
+}
+
+.tooltiptext {
+  visibility: hidden;
+  font-size: 1.3em;
+  width: 22em;
+  color: var(--warning-color);
+  background-color: black;
+  text-align: center;
+  padding: 0.5em 0.5em;
+  border-radius: 6px;
+  position: absolute;
+  cursor: default;
+  z-index: 1;
+  top: 100%;
+  left: -13em;
+}
+
+.tooltip:hover .tooltiptext {
+  visibility: visible;
+}
+</style>
+
+<!-- Donation overlay --><!-- duplicated here because of caching issues -->
+<style>
+#overlay {
+  position: fixed;
+  width: 40%;
+  height: 40%;
+  top: 50%;
+  left: 50%;
+  margin-right: -50%; 
+  right: 0;
+  bottom: 0;
+  min-width: 300px;
+  min-height: 300px;
+  background-color: rgba(0,0,0,0.9);
+  z-index: 2;
+  transform: translate(-50%, -50%);
+  border: 1px solid #777777;
+  display: none;
+}
+
+#overlaytext {
+  position: absolute;
+  top: 10%;
+  left: 10%;
+  font-size: 1.2em;
+  color: white;
+  transform: translate(-5%,-5%);
+  -ms-transform: translate(-5%,-5%);
+}
+
+#overlayconfirmbtn {
+  position: absolute;
+  left: 50%;
+  transform: translate(-50%, -50%); 
+  bottom: 0px;
+  font-size: 1.2em;
+  padding: 1px 5px;
+}
+</style>
+<!-- RIN: image resize and page stretch fix -->
+<style>
+.postbody img,
+.postbody ~ table img {
+  max-width: 95%;
+  max-height: 250px;
+}
+</style>
+
+</head>
+<body class="ltr">
+
+<!-- Donation overlay -->
+<div id="overlay">
+  <div id="overlaytext">
+  <p align="center">We need your help!</p>
+  <br /><br />
+  <p>For 17 years, this forum has served us as a platform for sharing games with each other, graciously hosted by the owner of RIN for all this time. Sadly, he can no longer afford our server.</p>
+  <br /><br />
+  <p>To keep this forum alive, we need your help with covering the hosting expenses.</p>
+  <br /><br />
+  <p>For more information, click <a href="../donate" target="_blank" onclick="overlayconfirm()">here</a>.</p>
+  
+  </div>
+  <a id="overlayconfirmbtn" onclick="overlayconfirm()" href="javascript:overlayconfirm();">Close</a>
+</div>
+
+<table align="center" width="100%" class="bodyline">
+	<tr>
+		<td>
+<a name="top"></a>		
+<div id="wrapheader">
+
+	<div id="logodesc">
+		<table width="100%" cellspacing="0">
+		<tr>
+			<td><a href="./index.php"><img src="./styles/rinDark/imageset/site_logo-2.png" alt="Logo" title="Logo" /></a></td>
+			<td width="100%" align="center"><h1>CS RIN - Steam Underground</h1><span class="gen">cs.rin.ru | csrin.org | The password is usually one of these.</span></td>
+		</tr>
+		</table>
+	</div>
+
+	<div id="menubar">
+		<table width="100%" cellspacing="0">
+		<tr>
+			<td class="genmed">
+				<a href="../rules"><img src="./styles/rinDark/theme/images/icon_mini_rules.gif" width="14" height="14" alt="*" /> Forum rules</a>
+                &nbsp;:: &nbsp;<a href="../donate"><img src="./styles/rinDark/theme/images/icon_donate.gif" width="14" height="14" alt="*" /> Donate</a>
+			</td>
+			<td class="genmed" align="right">
+                <a href="chat.php"><img src="./styles/rinDark/theme/images/icon_mini_irc.gif" width="14" height="14" alt="*" /> Chat</a>
+				&nbsp;:: &nbsp;<a href="./viewtopic.php?f=43&amp;t=98158"><img src="./styles/rinDark/theme/images/icon_mini_faq.gif" width="12" height="13" alt="*" /> FAQ</a><!--<sup style="color:#FF0000;"> new!</sup>-->
+				
+			</td>
+		</tr>
+		</table>
+		<br>
+		<table width="100%" cellspacing="0">
+		<tr>
+			<td class="genmed">
+				 &nbsp;<a href="./ucp.php?mode=register"><img src="./styles/rinDark/theme/images/icon_mini_register.gif" width="12" height="13" alt="*" /> Register</a>
+					
+			</td>
+			<td class="genmed" align="right">
+				<a href="./search.php"><img src="./styles/rinDark/theme/images/icon_mini_search.gif" width="12" height="13" alt="*" /> Search</a>
+                        &nbsp;:: &nbsp;<a href="./ucp.php?mode=login"><img src="./styles/rinDark/theme/images/icon_mini_login.gif" width="12" height="13" alt="*" /> Login</a>
+				
+			</td>
+		</tr>
+		</table>
+		
+		<table width="100%" cellspacing="0">
+		<tr>
+			<td class="genmed">
+				
+			</td>
+		</tr>
+		</table>
+	</div>
+
+	<div id="datebar">
+		<table width="100%" cellspacing="0">
+			<td class="gensmall"></td>
+            
+			<td class="gensmall" align="right">It is currently Sunday, 13 Dec 2026, 21:22<br /></td>
+		</tr>
+		</table>
+	</div>
+
+	<div>
+		<table width="100%" cellspacing="0">
+		<br>
+		<tr>
+			<td class="genmed" align="right"><a href="index.php?lang=en"><img src="./styles/rinDark/theme/images/uk.png" width="16" height="11" alt="English" /></a> | <a href="index.php?lang=ru"><img src="./styles/rinDark/theme/images/ru.png" width="16" height="11" alt="Русский" /></a></td>
+		</tr>
+		</table>
+</div>
+</div>
+
+<div id="wrapcentre">
+
+	
+	<p class="searchbar">
+		<span style="float: left;"><a href="./search.php?search_id=unanswered">View unanswered posts</a> | <a href="./search.php?search_id=active_topics">View active topics</a></span>
+		
+	</p>
+	
+
+	<br style="clear: both;" />
+
+	<table class="tablebg" width="100%" cellspacing="1" cellpadding="0" style="margin-top: 5px;">
+	<tr>
+		<td class="row5">
+			<p class="breadcrumbs"><a class="breadcrumbs" href="./index.php">Board index</a> &#187; <a class="breadcrumbs" href="./viewforum.php?f=26">Russian Forums (Форумы)</a> &#187; <a class="breadcrumbs" href="./viewforum.php?f=1">Общий форум</a></p>
+			
+		<div id="search-box">
+			<form method="post" id="forum-search" action="./search.php">	
+				<input class="inputbox search tiny" type="text" name="keywords" id="search_keywords" size="22" value="Search this forum…" onclick="if (this.value == 'Search this forum…') this.value = '';" onblur="if (this.value == '') this.value = 'Search this forum…';" />
+				<input class="button1" type="submit" value="Search" />	
+				<input type="hidden" value="1" name="fid[]" />
+				<input type="hidden" name="sr" value="topics" />
+				<input type="hidden" value="titleonly" name="sf" />
+			</form>
+		</div>
+
+
+		</td>
+	</tr>
+	</table>
+
+	<br />
+	<div id="pageheader">
+		<h2><a class="titles" href="./viewforum.php?f=1">Общий форум</a></h2>
+		<br>
+		
+	</div>
+
+	<br clear="all" /><br />
+
+
+<div id="pagecontent">
+
+
+		<table width="100%" cellspacing="1">
+		<tr>
+			
+				<td align="left" valign="middle"><a href="./posting.php?mode=post&amp;f=1"><img src="./styles/rinDark/imageset/en/button_topic_new.gif" alt="Post new topic" title="Post new topic" /></a></td>
+			
+				<td class="nav" valign="middle" nowrap="nowrap">&nbsp;Page <strong>1</strong> of <strong>10</strong><br /></td>
+				<td class="gensmall" nowrap="nowrap">&nbsp;[ 941 topics ]&nbsp;</td>
+				<td class="gensmall" width="100%" align="right" nowrap="nowrap"><b><a href="#" onclick="jumpto(); return false;" title="Click to jump to page…">Go to page</a> <strong>1</strong><span class="page-sep">, </span><a href="./viewforum.php?f=1&amp;start=100">2</a><span class="page-sep">, </span><a href="./viewforum.php?f=1&amp;start=200">3</a><span class="page-sep">, </span><a href="./viewforum.php?f=1&amp;start=300">4</a><span class="page-sep">, </span><a href="./viewforum.php?f=1&amp;start=400">5</a><span class="page-dots"> ... </span><a href="./viewforum.php?f=1&amp;start=900">10</a> &nbsp;<a href="./viewforum.php?f=1&amp;start=100">Next</a></b></td>
+			
+		</tr>
+		</table>
+	
+		<table class="tablebg" width="100%" cellspacing="1">
+		<tr>
+			<td class="cat" colspan="6">
+				<table width="100%" cellspacing="0">
+				<tr class="nav">
+					<td valign="middle">&nbsp;</td>
+					<td align="right" valign="middle">&nbsp;</td>
+				</tr>
+				</table>
+			</td>
+		</tr>
+
+		<tr>
+			
+				<th colspan="2">&nbsp;Topics&nbsp;</th>
+			
+			<th>&nbsp;Replies&nbsp;</th>
+			<th>&nbsp;Author&nbsp;</th>
+			<th>&nbsp;Views&nbsp;</th>
+			<th>&nbsp;Last post&nbsp;</th>
+		</tr>
+
+		
+				<tr>
+						<td class="row3" colspan="6"><b class="genmed">Global Announcements</b></td>
+				</tr>
+				
+
+
+			<tr>
+				<td class="row4" width="25" align="center"><img src="./styles/rinDark/imageset/global_read.png" width="31" height="27" alt="No unread posts" title="No unread posts" /></td>
+				
+				<td class="row1">
+					<!--  --><a title="Posted: Monday, 24 Jun 2019, 13:44" href="./viewtopic.php?f=1&amp;t=98066" class="topictitle"><span style="color:#BF0000;">[</span><span style="color:#BF0000;font-size: 0.9em;">Important</span><span style="color:#BF0000;">]</span> Tech support (account recovery, posting restrictions, bugs)</a>
+					
+						<p class="gensmall"> [ <img src="./styles/rinDark/imageset/icon_post_target.gif" width="12" height="9" alt="Go to page" title="Go to page" />Go to page: <a href="./viewtopic.php?f=1&amp;t=98066">1</a><span class="page-dots"> ... </span><a href="./viewtopic.php?f=1&amp;t=98066&amp;start=450">31</a><span class="page-sep">, </span><a href="./viewtopic.php?f=1&amp;t=98066&amp;start=465">32</a><span class="page-sep">, </span><a href="./viewtopic.php?f=1&amp;t=98066&amp;start=480">33</a> ] </p>
+					
+				</td>
+				<td class="row2" width="50" align="center"><p class="topicdetails">493</p></td>
+				<td class="row1" width="130" align="center"><p class="topicauthor"><a href="./memberlist.php?mode=viewprofile&amp;u=217703" style="color: #BF0000;" class="username-coloured">RessourectoR</a></p></td>
+				<td class="row2" width="50" align="center"><p class="topicdetails">176865</p></td>
+				<td class="row1" width="140" align="center">
+					<p class="topicdetails" style="white-space: nowrap;">Monday, 07 Dec 2026, 11:17</p>
+					<p class="topicdetails"><a href="./memberlist.php?mode=viewprofile&amp;u=1662498">tymczas5</a>
+						<a href="./viewtopic.php?f=1&amp;t=98066&amp;p=3639730#p3639730"><img src="./styles/rinDark/imageset/icon_topic_latest.gif" width="18" height="9" alt="View the latest post" title="View the latest post" /></a>
+					</p>
+				</td>
+			</tr>
+
+		
+
+
+			<tr>
+				<td class="row4" width="25" align="center"><img src="./styles/rinDark/imageset/global_read.png" width="31" height="27" alt="No unread posts" title="No unread posts" /></td>
+				
+				<td class="row1">
+					<!--  --><a title="Posted: Saturday, 29 Jun 2019, 12:32" href="./viewtopic.php?f=1&amp;t=98158" class="topictitle"><span style="color:#BF0000;">[</span><span style="color:#BF0000;font-size: 0.9em;">Important</span><span style="color:#BF0000;">]</span> FAQ - Frequently Asked Questions [last updated: 14.02.26]</a>
+					
+						<p class="gensmall"> [ <img src="./styles/rinDark/imageset/icon_post_target.gif" width="12" height="9" alt="Go to page" title="Go to page" />Go to page: <a href="./viewtopic.php?f=1&amp;t=98158">1</a><span class="page-dots"> ... </span><a href="./viewtopic.php?f=1&amp;t=98158&amp;start=525">36</a><span class="page-sep">, </span><a href="./viewtopic.php?f=1&amp;t=98158&amp;start=540">37</a><span class="page-sep">, </span><a href="./viewtopic.php?f=1&amp;t=98158&amp;start=555">38</a> ] </p>
+					
+				</td>
+				<td class="row2" width="50" align="center"><p class="topicdetails">569</p></td>
+				<td class="row1" width="130" align="center"><p class="topicauthor"><a href="./memberlist.php?mode=viewprofile&amp;u=217703" style="color: #BF0000;" class="username-coloured">RessourectoR</a></p></td>
+				<td class="row2" width="50" align="center"><p class="topicdetails">2187517</p></td>
+				<td class="row1" width="140" align="center">
+					<p class="topicdetails" style="white-space: nowrap;">Saturday, 05 Dec 2026, 09:26</p>
+					<p class="topicdetails"><a href="./memberlist.php?mode=viewprofile&amp;u=916835" style="color: #00BF00;" class="username-coloured">Valentine</a>
+						<a href="./viewtopic.php?f=1&amp;t=98158&amp;p=3638677#p3638677"><img src="./styles/rinDark/imageset/icon_topic_latest.gif" width="18" height="9" alt="View the latest post" title="View the latest post" /></a>
+					</p>
+				</td>
+			</tr>
+
+		
+
+
+			<tr>
+				<td class="row4" width="25" align="center"><img src="./styles/rinDark/imageset/global_read_locked.png" width="31" height="27" alt="This topic is locked, you cannot edit posts or make further replies." title="This topic is locked, you cannot edit posts or make further replies." /></td>
+				
+				<td class="row1">
+					<!--  --><a title="Posted: Wednesday, 17 Jun 2026, 18:44" href="./viewtopic.php?f=1&amp;t=159345" class="topictitle"><span style="color:#BF0000;">[</span><span style="color:#BF0000;font-size: 0.9em;">Important</span><span style="color:#BF0000;">]</span> How to protect against malicious filehosters [01.12.26]</a>
+					
+				</td>
+				<td class="row2" width="50" align="center"><p class="topicdetails">0</p></td>
+				<td class="row1" width="130" align="center"><p class="topicauthor"><a href="./memberlist.php?mode=viewprofile&amp;u=217703" style="color: #BF0000;" class="username-coloured">RessourectoR</a></p></td>
+				<td class="row2" width="50" align="center"><p class="topicdetails">269213</p></td>
+				<td class="row1" width="140" align="center">
+					<p class="topicdetails" style="white-space: nowrap;">Tuesday, 01 Dec 2026, 18:50</p>
+					<p class="topicdetails"><a href="./memberlist.php?mode=viewprofile&amp;u=217703" style="color: #BF0000;" class="username-coloured">RessourectoR</a>
+						<a href="./viewtopic.php?f=1&amp;t=159345&amp;p=3532495#p3532495"><img src="./styles/rinDark/imageset/icon_topic_latest.gif" width="18" height="9" alt="View the latest post" title="View the latest post" /></a>
+					</p>
+				</td>
+			</tr>
+
+		
+
+
+			<tr>
+				<td class="row4" width="25" align="center"><img src="./styles/rinDark/imageset/global_read_locked.png" width="31" height="27" alt="This topic is locked, you cannot edit posts or make further replies." title="This topic is locked, you cannot edit posts or make further replies." /></td>
+				
+				<td class="row1">
+					<!--  --><a title="Posted: Tuesday, 03 Mar 2026, 19:14" href="./viewtopic.php?f=1&amp;t=44034" class="topictitle"><span style="color:#BF0000;">[</span><span style="color:#BF0000;font-size: 0.9em;">Important</span><span style="color:#BF0000;">]</span> Forum rules [last updated: 01.12.26]</a>
+					
+				</td>
+				<td class="row2" width="50" align="center"><p class="topicdetails">0</p></td>
+				<td class="row1" width="130" align="center"><p class="topicauthor"><a href="./memberlist.php?mode=viewprofile&amp;u=217703" style="color: #BF0000;" class="username-coloured">RessourectoR</a></p></td>
+				<td class="row2" width="50" align="center"><p class="topicdetails">3284431</p></td>
+				<td class="row1" width="140" align="center">
+					<p class="topicdetails" style="white-space: nowrap;">Tuesday, 01 Dec 2026, 02:19</p>
+					<p class="topicdetails"><a href="./memberlist.php?mode=viewprofile&amp;u=217703" style="color: #BF0000;" class="username-coloured">RessourectoR</a>
+						<a href="./viewtopic.php?f=1&amp;t=44034&amp;p=459847#p459847"><img src="./styles/rinDark/imageset/icon_topic_latest.gif" width="18" height="9" alt="View the latest post" title="View the latest post" /></a>
+					</p>
+				</td>
+			</tr>
+
+		
+
+
+			<tr>
+				<td class="row4" width="25" align="center"><img src="./styles/rinDark/imageset/global_read.png" width="31" height="27" alt="No unread posts" title="No unread posts" /></td>
+				
+				<td class="row1">
+					<!--  --><a title="Posted: Wednesday, 15 Apr 2020, 02:10" href="./viewtopic.php?f=1&amp;t=104887" class="topictitle"><span style="color:#BF0000;">[</span><span style="color:#BF0000;font-size: 0.9em;">Important</span><span style="color:#BF0000;">]</span> Donations for hosting expenses</a>
+					
+						<p class="gensmall"> [ <img src="./styles/rinDark/imageset/icon_post_target.gif" width="12" height="9" alt="Go to page" title="Go to page" />Go to page: <a href="./viewtopic.php?f=1&amp;t=104887">1</a><span class="page-dots"> ... </span><a href="./viewtopic.php?f=1&amp;t=104887&amp;start=615">42</a><span class="page-sep">, </span><a href="./viewtopic.php?f=1&amp;t=104887&amp;start=630">43</a><span class="page-sep">, </span><a href="./viewtopic.php?f=1&amp;t=104887&amp;start=645">44</a> ] </p>
+					
+				</td>
+				<td class="row2" width="50" align="center"><p class="topicdetails">648</p></td>
+				<td class="row1" width="130" align="center"><p class="topicauthor"><a href="./memberlist.php?mode=viewprofile&amp;u=217703" style="color: #BF0000;" class="username-coloured">RessourectoR</a></p></td>
+				<td class="row2" width="50" align="center"><p class="topicdetails">374541</p></td>
+				<td class="row1" width="140" align="center">
+					<p class="topicdetails" style="white-space: nowrap;">Wednesday, 30 Sep 2026, 19:29</p>
+					<p class="topicdetails"><a href="./memberlist.php?mode=viewprofile&amp;u=217703" style="color: #BF0000;" class="username-coloured">RessourectoR</a>
+						<a href="./viewtopic.php?f=1&amp;t=104887&amp;p=3599292#p3599292"><img src="./styles/rinDark/imageset/icon_topic_latest.gif" width="18" height="9" alt="View the latest post" title="View the latest post" /></a>
+					</p>
+				</td>
+			</tr>
+
+		
+
+
+			<tr>
+				<td class="row4" width="25" align="center"><img src="./styles/rinDark/imageset/global_read.png" width="31" height="27" alt="No unread posts" title="No unread posts" /></td>
+				
+				<td class="row1">
+					<!--  --><a title="Posted: Thursday, 18 Oct 2018, 09:30" href="./viewtopic.php?f=1&amp;t=93439" class="topictitle"><span style="color:#BF0000;">[</span><span style="color:#BF0000;font-size: 0.9em;">Important</span><span style="color:#BF0000;">]</span> Downtime information, alternative domains and Tor support</a>
+					
+						<p class="gensmall"> [ <img src="./styles/rinDark/imageset/icon_post_target.gif" width="12" height="9" alt="Go to page" title="Go to page" />Go to page: <a href="./viewtopic.php?f=1&amp;t=93439">1</a><span class="page-dots"> ... </span><a href="./viewtopic.php?f=1&amp;t=93439&amp;start=105">8</a><span class="page-sep">, </span><a href="./viewtopic.php?f=1&amp;t=93439&amp;start=120">9</a><span class="page-sep">, </span><a href="./viewtopic.php?f=1&amp;t=93439&amp;start=135">10</a> ] </p>
+					
+				</td>
+				<td class="row2" width="50" align="center"><p class="topicdetails">135</p></td>
+				<td class="row1" width="130" align="center"><p class="topicauthor"><a href="./memberlist.php?mode=viewprofile&amp;u=217703" style="color: #BF0000;" class="username-coloured">RessourectoR</a></p></td>
+				<td class="row2" width="50" align="center"><p class="topicdetails">129105</p></td>
+				<td class="row1" width="140" align="center">
+					<p class="topicdetails" style="white-space: nowrap;">Sunday, 19 Jul 2026, 16:53</p>
+					<p class="topicdetails"><a href="./memberlist.php?mode=viewprofile&amp;u=3795921">user807</a>
+						<a href="./viewtopic.php?f=1&amp;t=93439&amp;p=3553138#p3553138"><img src="./styles/rinDark/imageset/icon_topic_latest.gif" width="18" height="9" alt="View the latest post" title="View the latest post" /></a>
+					</p>
+				</td>
+			</tr>
+
+		
+
+
+			<tr>
+				<td class="row4" width="25" align="center"><img src="./styles/rinDark/imageset/global_read_locked.png" width="31" height="27" alt="This topic is locked, you cannot edit posts or make further replies." title="This topic is locked, you cannot edit posts or make further replies." /></td>
+				
+				<td class="row1">
+					<!--  --><a title="Posted: Friday, 31 Jan 2025, 02:48" href="./viewtopic.php?f=1&amp;t=76947" class="topictitle"><span style="color:#BF0000;">[</span><span style="color:#BF0000;font-size: 0.9em;">Important</span><span style="color:#BF0000;">]</span> Privacy policy [last updated: 31.01.25]</a>
+					
+				</td>
+				<td class="row2" width="50" align="center"><p class="topicdetails">0</p></td>
+				<td class="row1" width="130" align="center"><p class="topicauthor"><a href="./memberlist.php?mode=viewprofile&amp;u=217703" style="color: #BF0000;" class="username-coloured">RessourectoR</a></p></td>
+				<td class="row2" width="50" align="center"><p class="topicdetails">147981</p></td>
+				<td class="row1" width="140" align="center">
+					<p class="topicdetails" style="white-space: nowrap;">Friday, 31 Jan 2025, 02:48</p>
+					<p class="topicdetails"><a href="./memberlist.php?mode=viewprofile&amp;u=217703" style="color: #BF0000;" class="username-coloured">RessourectoR</a>
+						<a href="./viewtopic.php?f=1&amp;t=76947&amp;p=1379164#p1379164"><img src="./styles/rinDark/imageset/icon_topic_latest.gif" width="18" height="9" alt="View the latest post" title="View the latest post" /></a>
+					</p>
+				</td>
+			</tr>
+
+		
+					<tr>
+						<td class="row3" colspan="6"><b class="genmed">Stickies</b></td>
+					</tr>
+				
+
+
+			<tr>
+				<td class="row4" width="25" align="center"><img src="./styles/rinDark/imageset/sticky_read.png" width="31" height="27" alt="No unread posts" title="No unread posts" /></td>
+				
+				<td class="row1">
+					<!--  --><a title="Posted: Tuesday, 29 Sep 2009, 22:34" href="./viewtopic.php?f=1&amp;t=53880" class="topictitle"><span style="color:#25BCBC;">[</span><span style="color:#25BCBC;font-size: 0.9em;">Release</span><span style="color:#25BCBC;">]</span> Взломанный Steam клиент - программа установки</a>
+					
+						<p class="gensmall"> [ <img src="./styles/rinDark/imageset/icon_post_target.gif" width="12" height="9" alt="Go to page" title="Go to page" />Go to page: <a href="./viewtopic.php?f=1&amp;t=53880">1</a><span class="page-dots"> ... </span><a href="./viewtopic.php?f=1&amp;t=53880&amp;start=45">4</a><span class="page-sep">, </span><a href="./viewtopic.php?f=1&amp;t=53880&amp;start=60">5</a><span class="page-sep">, </span><a href="./viewtopic.php?f=1&amp;t=53880&amp;start=75">6</a> ] </p>
+					
+				</td>
+				<td class="row2" width="50" align="center"><p class="topicdetails">78</p></td>
+				<td class="row1" width="130" align="center"><p class="topicauthor"><a href="./memberlist.php?mode=viewprofile&amp;u=374898">Anti-Steam</a></p></td>
+				<td class="row2" width="50" align="center"><p class="topicdetails">189637</p></td>
+				<td class="row1" width="140" align="center">
+					<p class="topicdetails" style="white-space: nowrap;">Thursday, 05 Sep 2024, 19:29</p>
+					<p class="topicdetails"><a href="./memberlist.php?mode=viewprofile&amp;u=1894818">FoxAndy</a>
+						<a href="./viewtopic.php?f=1&amp;t=53880&amp;p=3119397#p3119397"><img src="./styles/rinDark/imageset/icon_topic_latest.gif" width="18" height="9" alt="View the latest post" title="View the latest post" /></a>
+					</p>
+				</td>
+			</tr>
+
+		
+
+
+			<tr>
+				<td class="row4" width="25" align="center"><img src="./styles/rinDark/imageset/sticky_read.png" width="31" height="27" alt="No unread posts" title="No unread posts" /></td>
+				
+				<td class="row1">
+					<!--  --><a title="Posted: Wednesday, 27 Jan 2010, 00:57" href="./viewtopic.php?f=1&amp;t=55174" class="topictitle"> Ventrillo</a>
+					
+				</td>
+				<td class="row2" width="50" align="center"><p class="topicdetails">12</p></td>
+				<td class="row1" width="130" align="center"><p class="topicauthor"><a href="./memberlist.php?mode=viewprofile&amp;u=430386">anril</a></p></td>
+				<td class="row2" width="50" align="center"><p class="topicdetails">14351</p></td>
+				<td class="row1" width="140" align="center">
+					<p class="topicdetails" style="white-space: nowrap;">Wednesday, 16 Aug 2023, 04:35</p>
+					<p class="topicdetails"><a href="./memberlist.php?mode=viewprofile&amp;u=1061508">Ryouge</a>
+						<a href="./viewtopic.php?f=1&amp;t=55174&amp;p=2880261#p2880261"><img src="./styles/rinDark/imageset/icon_topic_latest.gif" width="18" height="9" alt="View the latest post" title="View the latest post" /></a>
+					</p>
+				</td>
+			</tr>
+
+		
+
+
+			<tr>
+				<td class="row4" width="25" align="center"><img src="./styles/rinDark/imageset/sticky_read.png" width="31" height="27" alt="No unread posts" title="No unread posts" /></td>
+				
+				<td class="row1">
+					<!--  --><a title="Posted: Saturday, 11 Sep 2010, 08:49" href="./viewtopic.php?f=1&amp;t=57430" class="topictitle"><span style="color:#25BCBC;">[</span><span style="color:#25BCBC;font-size: 0.9em;">Release</span><span style="color:#25BCBC;">]</span> [Скачать] Лицензионный Steam клиент - программа установки</a>
+					
+				</td>
+				<td class="row2" width="50" align="center"><p class="topicdetails">2</p></td>
+				<td class="row1" width="130" align="center"><p class="topicauthor"><a href="./memberlist.php?mode=viewprofile&amp;u=374898">Anti-Steam</a></p></td>
+				<td class="row2" width="50" align="center"><p class="topicdetails">13945</p></td>
+				<td class="row1" width="140" align="center">
+					<p class="topicdetails" style="white-space: nowrap;">Thursday, 23 Dec 2010, 08:27</p>
+					<p class="topicdetails"><a href="./memberlist.php?mode=viewprofile&amp;u=374898">Anti-Steam</a>
+						<a href="./viewtopic.php?f=1&amp;t=57430&amp;p=725028#p725028"><img src="./styles/rinDark/imageset/icon_topic_latest.gif" width="18" height="9" alt="View the latest post" title="View the latest post" /></a>
+					</p>
+				</td>
+			</tr>
+
+		
+
+
+			<tr>
+				<td class="row4" width="25" align="center"><img src="./styles/rinDark/imageset/sticky_read_locked.png" width="31" height="27" alt="This topic is locked, you cannot edit posts or make further replies." title="This topic is locked, you cannot edit posts or make further replies." /></td>
+				
+				<td class="row1">
+					<!--  --><a title="Posted: Thursday, 15 Jan 2004, 21:01" href="./viewtopic.php?f=1&amp;t=580" class="topictitle"> Всем желающим стать админами посвящается!</a>
+					
+				</td>
+				<td class="row2" width="50" align="center"><p class="topicdetails">1</p></td>
+				<td class="row1" width="130" align="center"><p class="topicauthor"><a href="./memberlist.php?mode=viewprofile&amp;u=45">AZTEC</a></p></td>
+				<td class="row2" width="50" align="center"><p class="topicdetails">27168</p></td>
+				<td class="row1" width="140" align="center">
+					<p class="topicdetails" style="white-space: nowrap;">Friday, 18 Jan 2008, 18:11</p>
+					<p class="topicdetails"><a href="./memberlist.php?mode=viewprofile&amp;u=130724" style="color: #ACBFAC;" class="username-coloured">JOOP !™</a>
+						<a href="./viewtopic.php?f=1&amp;t=580&amp;p=506578#p506578"><img src="./styles/rinDark/imageset/icon_topic_latest.gif" width="18" height="9" alt="View the latest post" title="View the latest post" /></a>
+					</p>
+				</td>
+			</tr>
+
+		
+					<tr>
+						<td class="row3" colspan="6"><b class="genmed">Topics</b></td>
+				</tr>
+			
+
+
+			<tr>
+				<td class="row4" width="25" align="center"><img src="./styles/rinDark/imageset/topic_read.png" width="31" height="27" alt="No unread posts" title="No unread posts" /></td>
+				
+				<td class="row1">
+					<!--  --><a title="Posted: Tuesday, 23 Jul 2019, 05:15" href="./viewtopic.php?f=1&amp;t=98662" class="topictitle"> Здравствуйте, новый здесь</a>
+					
+						<p class="gensmall"> [ <img src="./styles/rinDark/imageset/icon_post_target.gif" width="12" height="9" alt="Go to page" title="Go to page" />Go to page: <a href="./viewtopic.php?f=1&amp;t=98662">1</a><span class="page-sep">, </span><a href="./viewtopic.php?f=1&amp;t=98662&amp;start=15">2</a> ] </p>
+					
+				</td>
+				<td class="row2" width="50" align="center"><p class="topicdetails">28</p></td>
+				<td class="row1" width="130" align="center"><p class="topicauthor"><a href="./memberlist.php?mode=viewprofile&amp;u=1028592">la_rusa</a></p></td>
+				<td class="row2" width="50" align="center"><p class="topicdetails">6594</p></td>
+				<td class="row1" width="140" align="center">
+					<p class="topicdetails" style="white-space: nowrap;">Saturday, 28 Nov 2026, 19:29</p>
+					<p class="topicdetails"><a href="./memberlist.php?mode=viewprofile&amp;u=3585373">russel5</a>
+						<a href="./viewtopic.php?f=1&amp;t=98662&amp;p=3634927#p3634927"><img src="./styles/rinDark/imageset/icon_topic_latest.gif" width="18" height="9" alt="View the latest post" title="View the latest post" /></a>
+					</p>
+				</td>
+			</tr>
+
+		
+
+
+			<tr>
+				<td class="row4" width="25" align="center"><img src="./styles/rinDark/imageset/topic_read.png" width="31" height="27" alt="No unread posts" title="No unread posts" /></td>
+				
+				<td class="row1">
+					<!--  --><a title="Posted: Monday, 08 Apr 2024, 09:38" href="./viewtopic.php?f=1&amp;t=139960" class="topictitle"> SkyForge</a>
+					
+				</td>
+				<td class="row2" width="50" align="center"><p class="topicdetails">2</p></td>
+				<td class="row1" width="130" align="center"><p class="topicauthor"><a href="./memberlist.php?mode=viewprofile&amp;u=2678793">sweetlemon221</a></p></td>
+				<td class="row2" width="50" align="center"><p class="topicdetails">1739</p></td>
+				<td class="row1" width="140" align="center">
+					<p class="topicdetails" style="white-space: nowrap;">Wednesday, 28 Jan 2026, 11:32</p>
+					<p class="topicdetails"><a href="./memberlist.php?mode=viewprofile&amp;u=1723083">Babarrossa</a>
+						<a href="./viewtopic.php?f=1&amp;t=139960&amp;p=3440999#p3440999"><img src="./styles/rinDark/imageset/icon_topic_latest.gif" width="18" height="9" alt="View the latest post" title="View the latest post" /></a>
+					</p>
+				</td>
+			</tr>
+
+		
+
+
+			<tr>
+				<td class="row4" width="25" align="center"><img src="./styles/rinDark/imageset/topic_read.png" width="31" height="27" alt="No unread posts" title="No unread posts" /></td>
+				
+				<td class="row1">
+					<!--  --><a title="Posted: Sunday, 28 Sep 2025, 12:22" href="./viewtopic.php?f=1&amp;t=151879" class="topictitle"> windows defender crack version</a>
+					
+				</td>
+				<td class="row2" width="50" align="center"><p class="topicdetails">1</p></td>
+				<td class="row1" width="130" align="center"><p class="topicauthor"><a href="./memberlist.php?mode=viewprofile&amp;u=1122670">puvin2538</a></p></td>
+				<td class="row2" width="50" align="center"><p class="topicdetails">730</p></td>
+				<td class="row1" width="140" align="center">
+					<p class="topicdetails" style="white-space: nowrap;">Sunday, 28 Sep 2025, 13:03</p>
+					<p class="topicdetails"><a href="./memberlist.php?mode=viewprofile&amp;u=981381" style="color: #BF9F00;" class="username-coloured">PickityWickity5642</a>
+						<a href="./viewtopic.php?f=1&amp;t=151879&amp;p=3366224#p3366224"><img src="./styles/rinDark/imageset/icon_topic_latest.gif" width="18" height="9" alt="View the latest post" title="View the latest post" /></a>
+					</p>
+				</td>
+			</tr>
+
+		
+
+
+			<tr>
+				<td class="row4" width="25" align="center"><img src="./styles/rinDark/imageset/topic_read.png" width="31" height="27" alt="No unread posts" title="No unread posts" /></td>
+				
+				<td class="row1">
+					<!--  --><a title="Posted: Monday, 02 Aug 2021, 10:04" href="./viewtopic.php?f=1&amp;t=114907" class="topictitle"> Portal 2 Educational Version</a>
+					
+				</td>
+				<td class="row2" width="50" align="center"><p class="topicdetails">3</p></td>
+				<td class="row1" width="130" align="center"><p class="topicauthor"><a href="./memberlist.php?mode=viewprofile&amp;u=1193731">Universal_Union</a></p></td>
+				<td class="row2" width="50" align="center"><p class="topicdetails">3742</p></td>
+				<td class="row1" width="140" align="center">
+					<p class="topicdetails" style="white-space: nowrap;">Thursday, 15 May 2025, 23:03</p>
+					<p class="topicdetails"><a href="./memberlist.php?mode=viewprofile&amp;u=1640471">nocss</a>
+						<a href="./viewtopic.php?f=1&amp;t=114907&amp;p=3281108#p3281108"><img src="./styles/rinDark/imageset/icon_topic_latest.gif" width="18" height="9" alt="View the latest post" title="View the latest post" /></a>
+					</p>
+				</td>
+			</tr>
+
+		
+
+
+			<tr>
+				<td class="row4" width="25" align="center"><img src="./styles/rinDark/imageset/topic_read.png" width="31" height="27" alt="No unread posts" title="No unread posts" /></td>
+				
+				<td class="row1">
+					<!--  --><a title="Posted: Monday, 11 Nov 2019, 11:01" href="./viewtopic.php?f=1&amp;t=102059" class="topictitle"> Ребята дайте Coop-Land Sniper Elite 4 по сети.</a>
+					
+				</td>
+				<td class="row2" width="50" align="center"><p class="topicdetails">2</p></td>
+				<td class="row1" width="130" align="center"><p class="topicauthor"><a href="./memberlist.php?mode=viewprofile&amp;u=1084435">prostochyvak1995</a></p></td>
+				<td class="row2" width="50" align="center"><p class="topicdetails">1655</p></td>
+				<td class="row1" width="140" align="center">
+					<p class="topicdetails" style="white-space: nowrap;">Saturday, 05 Apr 2025, 14:21</p>
+					<p class="topicdetails"><a href="./memberlist.php?mode=viewprofile&amp;u=2493096">luckyylukee</a>
+						<a href="./viewtopic.php?f=1&amp;t=102059&amp;p=3253349#p3253349"><img src="./styles/rinDark/imageset/icon_topic_latest.gif" width="18" height="9" alt="View the latest post" title="View the latest post" /></a>
+					</p>
+				</td>
+			</tr>
+
+		
+
+
+			<tr>
+				<td class="row4" width="25" align="center"><img src="./styles/rinDark/imageset/topic_read.png" width="31" height="27" alt="No unread posts" title="No unread posts" /></td>
+				
+				<td class="row1">
+					<!--  --><a title="Posted: Wednesday, 11 Dec 2024, 10:03" href="./viewtopic.php?f=1&amp;t=145096" class="topictitle"> Не поможете с анлоком DLC для Marvel's Midnight Suns?</a>
+					
+				</td>
+				<td class="row2" width="50" align="center"><p class="topicdetails">0</p></td>
+				<td class="row1" width="130" align="center"><p class="topicauthor"><a href="./memberlist.php?mode=viewprofile&amp;u=3037593">r3dok</a></p></td>
+				<td class="row2" width="50" align="center"><p class="topicdetails">899</p></td>
+				<td class="row1" width="140" align="center">
+					<p class="topicdetails" style="white-space: nowrap;">Wednesday, 11 Dec 2024, 10:03</p>
+					<p class="topicdetails"><a href="./memberlist.php?mode=viewprofile&amp;u=3037593">r3dok</a>
+						<a href="./viewtopic.php?f=1&amp;t=145096&amp;p=3183517#p3183517"><img src="./styles/rinDark/imageset/icon_topic_latest.gif" width="18" height="9" alt="View the latest post" title="View the latest post" /></a>
+					</p>
+				</td>
+			</tr>
+
+		
+
+
+			<tr>
+				<td class="row4" width="25" align="center"><img src="./styles/rinDark/imageset/topic_read.png" width="31" height="27" alt="No unread posts" title="No unread posts" /></td>
+				
+				<td class="row1">
+					<!--  --><a title="Posted: Wednesday, 19 Jun 2013, 11:52" href="./viewtopic.php?f=1&amp;t=63182" class="topictitle"> Взлом Steam</a>
+					
+				</td>
+				<td class="row2" width="50" align="center"><p class="topicdetails">3</p></td>
+				<td class="row1" width="130" align="center"><p class="topicauthor"><a href="./memberlist.php?mode=viewprofile&amp;u=507010">Domino1927</a></p></td>
+				<td class="row2" width="50" align="center"><p class="topicdetails">9302</p></td>
+				<td class="row1" width="140" align="center">
+					<p class="topicdetails" style="white-space: nowrap;">Tuesday, 10 Sep 2024, 04:48</p>
+					<p class="topicdetails"><a href="./memberlist.php?mode=viewprofile&amp;u=1894818">FoxAndy</a>
+						<a href="./viewtopic.php?f=1&amp;t=63182&amp;p=3119790#p3119790"><img src="./styles/rinDark/imageset/icon_topic_latest.gif" width="18" height="9" alt="View the latest post" title="View the latest post" /></a>
+					</p>
+				</td>
+			</tr>
+
+		
+
+
+			<tr>
+				<td class="row4" width="25" align="center"><img src="./styles/rinDark/imageset/topic_read.png" width="31" height="27" alt="No unread posts" title="No unread posts" /></td>
+				
+				<td class="row1">
+					<!--  --><a title="Posted: Thursday, 04 Apr 2024, 22:54" href="./viewtopic.php?f=1&amp;t=139915" class="topictitle"> VK Play</a>
+					
+				</td>
+				<td class="row2" width="50" align="center"><p class="topicdetails">0</p></td>
+				<td class="row1" width="130" align="center"><p class="topicauthor"><a href="./memberlist.php?mode=viewprofile&amp;u=2045259">inkstop1</a></p></td>
+				<td class="row2" width="50" align="center"><p class="topicdetails">1221</p></td>
+				<td class="row1" width="140" align="center">
+					<p class="topicdetails" style="white-space: nowrap;">Thursday, 04 Apr 2024, 22:54</p>
+					<p class="topicdetails"><a href="./memberlist.php?mode=viewprofile&amp;u=2045259">inkstop1</a>
+						<a href="./viewtopic.php?f=1&amp;t=139915&amp;p=3027382#p3027382"><img src="./styles/rinDark/imageset/icon_topic_latest.gif" width="18" height="9" alt="View the latest post" title="View the latest post" /></a>
+					</p>
+				</td>
+			</tr>
+
+		
+
+
+			<tr>
+				<td class="row4" width="25" align="center"><img src="./styles/rinDark/imageset/topic_read.png" width="31" height="27" alt="No unread posts" title="No unread posts" /></td>
+				
+				<td class="row1">
+					<!--  --><a title="Posted: Sunday, 17 Mar 2024, 17:51" href="./viewtopic.php?f=1&amp;t=139433" class="topictitle"><span style="color:#BFBFBF;">[</span><span style="color:#BFBFBF;font-size: 0.9em;">Question</span><span style="color:#BFBFBF;">]</span> Ищу NoCD для Dark Messiah of Might &amp; Magic</a>
+					
+				</td>
+				<td class="row2" width="50" align="center"><p class="topicdetails">0</p></td>
+				<td class="row1" width="130" align="center"><p class="topicauthor"><a href="./memberlist.php?mode=viewprofile&amp;u=1620444">QweSteR</a></p></td>
+				<td class="row2" width="50" align="center"><p class="topicdetails">651</p></td>
+				<td class="row1" width="140" align="center">
+					<p class="topicdetails" style="white-space: nowrap;">Sunday, 17 Mar 2024, 17:51</p>
+					<p class="topicdetails"><a href="./memberlist.php?mode=viewprofile&amp;u=1620444">QweSteR</a>
+						<a href="./viewtopic.php?f=1&amp;t=139433&amp;p=3015769#p3015769"><img src="./styles/rinDark/imageset/icon_topic_latest.gif" width="18" height="9" alt="View the latest post" title="View the latest post" /></a>
+					</p>
+				</td>
+			</tr>
+
+		
+
+
+			<tr>
+				<td class="row4" width="25" align="center"><img src="./styles/rinDark/imageset/topic_read.png" width="31" height="27" alt="No unread posts" title="No unread posts" /></td>
+				
+				<td class="row1">
+					<!--  --><a title="Posted: Tuesday, 28 Feb 2023, 11:45" href="./viewtopic.php?f=1&amp;t=130373" class="topictitle"> Rin uploads, что туда вводить?</a>
+					
+				</td>
+				<td class="row2" width="50" align="center"><p class="topicdetails">1</p></td>
+				<td class="row1" width="130" align="center"><p class="topicauthor"><a href="./memberlist.php?mode=viewprofile&amp;u=2187936">legend322</a></p></td>
+				<td class="row2" width="50" align="center"><p class="topicdetails">1311</p></td>
+				<td class="row1" width="140" align="center">
+					<p class="topicdetails" style="white-space: nowrap;">Wednesday, 01 Mar 2023, 22:50</p>
+					<p class="topicdetails"><a href="./memberlist.php?mode=viewprofile&amp;u=496875" style="color: #ACBFAC;" class="username-coloured">Rui</a>
+						<a href="./viewtopic.php?f=1&amp;t=130373&amp;p=2782146#p2782146"><img src="./styles/rinDark/imageset/icon_topic_latest.gif" width="18" height="9" alt="View the latest post" title="View the latest post" /></a>
+					</p>
+				</td>
+			</tr>
+
+		
+
+
+			<tr>
+				<td class="row4" width="25" align="center"><img src="./styles/rinDark/imageset/topic_read.png" width="31" height="27" alt="No unread posts" title="No unread posts" /></td>
+				
+				<td class="row1">
+					<!--  --><a title="Posted: Wednesday, 03 Aug 2016, 22:32" href="./viewtopic.php?f=1&amp;t=73022" class="topictitle"> Не могу скачать файл с файлообменники, помогите!</a>
+					
+				</td>
+				<td class="row2" width="50" align="center"><p class="topicdetails">3</p></td>
+				<td class="row1" width="130" align="center"><p class="topicauthor"><a href="./memberlist.php?mode=viewprofile&amp;u=620614">Dink123</a></p></td>
+				<td class="row2" width="50" align="center"><p class="topicdetails">4807</p></td>
+				<td class="row1" width="140" align="center">
+					<p class="topicdetails" style="white-space: nowrap;">Tuesday, 10 Jan 2023, 05:34</p>
+					<p class="topicdetails"><a href="./memberlist.php?mode=viewprofile&amp;u=473298">MrGreenka</a>
+						<a href="./viewtopic.php?f=1&amp;t=73022&amp;p=2749229#p2749229"><img src="./styles/rinDark/imageset/icon_topic_latest.gif" width="18" height="9" alt="View the latest post" title="View the latest post" /></a>
+					</p>
+				</td>
+			</tr>
+
+		
+
+
+			<tr>
+				<td class="row4" width="25" align="center"><img src="./styles/rinDark/imageset/topic_read.png" width="31" height="27" alt="No unread posts" title="No unread posts" /></td>
+				
+				<td class="row1">
+					<!--  --><a title="Posted: Saturday, 20 Mar 2021, 23:35" href="./viewtopic.php?f=1&amp;t=112144" class="topictitle"><span style="color:#BC2525;">[</span><span style="color:#BC2525;font-size: 0.9em;">Problem</span><span style="color:#BC2525;">]</span> Некоторые аддоны для Garry's Mod не скачиваются</a>
+					
+				</td>
+				<td class="row2" width="50" align="center"><p class="topicdetails">0</p></td>
+				<td class="row1" width="130" align="center"><p class="topicauthor"><a href="./memberlist.php?mode=viewprofile&amp;u=616436">NAKADZI</a></p></td>
+				<td class="row2" width="50" align="center"><p class="topicdetails">1967</p></td>
+				<td class="row1" width="140" align="center">
+					<p class="topicdetails" style="white-space: nowrap;">Saturday, 20 Mar 2021, 23:35</p>
+					<p class="topicdetails"><a href="./memberlist.php?mode=viewprofile&amp;u=616436">NAKADZI</a>
+						<a href="./viewtopic.php?f=1&amp;t=112144&amp;p=2337030#p2337030"><img src="./styles/rinDark/imageset/icon_topic_latest.gif" width="18" height="9" alt="View the latest post" title="View the latest post" /></a>
+					</p>
+				</td>
+			</tr>
+
+		
+
+
+			<tr>
+				<td class="row4" width="25" align="center"><img src="./styles/rinDark/imageset/topic_read.png" width="31" height="27" alt="No unread posts" title="No unread posts" /></td>
+				
+				<td class="row1">
+					<!--  --><a title="Posted: Monday, 22 Jul 2019, 15:49" href="./viewtopic.php?f=1&amp;t=98650" class="topictitle"> Игровой телефон</a>
+					
+				</td>
+				<td class="row2" width="50" align="center"><p class="topicdetails">1</p></td>
+				<td class="row1" width="130" align="center"><p class="topicauthor"><a href="./memberlist.php?mode=viewprofile&amp;u=1028606">gavrilova_fan</a></p></td>
+				<td class="row2" width="50" align="center"><p class="topicdetails">1433</p></td>
+				<td class="row1" width="140" align="center">
+					<p class="topicdetails" style="white-space: nowrap;">Wednesday, 28 Oct 2020, 16:00</p>
+					<p class="topicdetails"><a href="./memberlist.php?mode=viewprofile&amp;u=1364032">Valtuoen</a>
+						<a href="./viewtopic.php?f=1&amp;t=98650&amp;p=2245080#p2245080"><img src="./styles/rinDark/imageset/icon_topic_latest.gif" width="18" height="9" alt="View the latest post" title="View the latest post" /></a>
+					</p>
+				</td>
+			</tr>
+
+		
+
+
+			<tr>
+				<td class="row4" width="25" align="center"><img src="./styles/rinDark/imageset/topic_read.png" width="31" height="27" alt="No unread posts" title="No unread posts" /></td>
+				
+				<td class="row1">
+					<!--  --><a title="Posted: Saturday, 30 Nov 2019, 13:37" href="./viewtopic.php?f=1&amp;t=102436" class="topictitle"> Помогите со скачиванием</a>
+					
+				</td>
+				<td class="row2" width="50" align="center"><p class="topicdetails">2</p></td>
+				<td class="row1" width="130" align="center"><p class="topicauthor"><a href="./memberlist.php?mode=viewprofile&amp;u=1077144">Almer-</a></p></td>
+				<td class="row2" width="50" align="center"><p class="topicdetails">2255</p></td>
+				<td class="row1" width="140" align="center">
+					<p class="topicdetails" style="white-space: nowrap;">Saturday, 29 Aug 2020, 16:33</p>
+					<p class="topicdetails"><a href="./memberlist.php?mode=viewprofile&amp;u=1310151">Russian_Bad_Boy</a>
+						<a href="./viewtopic.php?f=1&amp;t=102436&amp;p=2197417#p2197417"><img src="./styles/rinDark/imageset/icon_topic_latest.gif" width="18" height="9" alt="View the latest post" title="View the latest post" /></a>
+					</p>
+				</td>
+			</tr>
+
+		
+
+
+			<tr>
+				<td class="row4" width="25" align="center"><img src="./styles/rinDark/imageset/topic_read_hot.png" width="31" height="27" alt="No unread posts" title="No unread posts" /></td>
+				
+				<td class="row1">
+					<!--  --><b>Poll: </b> <a title="Posted: Saturday, 24 Apr 2004, 01:34" href="./viewtopic.php?f=1&amp;t=2698" class="topictitle"> Возраст ботов и пап.</a>
+					
+						<p class="gensmall"> [ <img src="./styles/rinDark/imageset/icon_post_target.gif" width="12" height="9" alt="Go to page" title="Go to page" />Go to page: <a href="./viewtopic.php?f=1&amp;t=2698">1</a><span class="page-dots"> ... </span><a href="./viewtopic.php?f=1&amp;t=2698&amp;start=75">6</a><span class="page-sep">, </span><a href="./viewtopic.php?f=1&amp;t=2698&amp;start=90">7</a><span class="page-sep">, </span><a href="./viewtopic.php?f=1&amp;t=2698&amp;start=105">8</a> ] </p>
+					
+				</td>
+				<td class="row2" width="50" align="center"><p class="topicdetails">114</p></td>
+				<td class="row1" width="130" align="center"><p class="topicauthor"><a href="./memberlist.php?mode=viewprofile&amp;u=21507">[TpygPe3epB] Brigadir</a></p></td>
+				<td class="row2" width="50" align="center"><p class="topicdetails">33553</p></td>
+				<td class="row1" width="140" align="center">
+					<p class="topicdetails" style="white-space: nowrap;">Wednesday, 24 Jun 2020, 09:41</p>
+					<p class="topicdetails"><a href="./memberlist.php?mode=viewprofile&amp;u=78492">TrIpPiN.rU</a>
+						<a href="./viewtopic.php?f=1&amp;t=2698&amp;p=2155866#p2155866"><img src="./styles/rinDark/imageset/icon_topic_latest.gif" width="18" height="9" alt="View the latest post" title="View the latest post" /></a>
+					</p>
+				</td>
+			</tr>
+
+		
+
+
+			<tr>
+				<td class="row4" width="25" align="center"><img src="./styles/rinDark/imageset/topic_read.png" width="31" height="27" alt="No unread posts" title="No unread posts" /></td>
+				
+				<td class="row1">
+					<!--  --><a title="Posted: Sunday, 07 Jun 2020, 18:12" href="./viewtopic.php?f=1&amp;t=105887" class="topictitle"> Steam Old UI не работает...</a>
+					
+				</td>
+				<td class="row2" width="50" align="center"><p class="topicdetails">0</p></td>
+				<td class="row1" width="130" align="center"><p class="topicauthor"><a href="./memberlist.php?mode=viewprofile&amp;u=939884">paul_nevada_1983</a></p></td>
+				<td class="row2" width="50" align="center"><p class="topicdetails">1306</p></td>
+				<td class="row1" width="140" align="center">
+					<p class="topicdetails" style="white-space: nowrap;">Sunday, 07 Jun 2020, 18:12</p>
+					<p class="topicdetails"><a href="./memberlist.php?mode=viewprofile&amp;u=939884">paul_nevada_1983</a>
+						<a href="./viewtopic.php?f=1&amp;t=105887&amp;p=2145381#p2145381"><img src="./styles/rinDark/imageset/icon_topic_latest.gif" width="18" height="9" alt="View the latest post" title="View the latest post" /></a>
+					</p>
+				</td>
+			</tr>
+
+		
+
+
+			<tr>
+				<td class="row4" width="25" align="center"><img src="./styles/rinDark/imageset/topic_read.png" width="31" height="27" alt="No unread posts" title="No unread posts" /></td>
+				
+				<td class="row1">
+					<!--  --><a title="Posted: Saturday, 18 Jan 2020, 15:02" href="./viewtopic.php?f=1&amp;t=103154" class="topictitle"> Left 4 Dead 1 Authoring Tools</a>
+					
+				</td>
+				<td class="row2" width="50" align="center"><p class="topicdetails">0</p></td>
+				<td class="row1" width="130" align="center"><p class="topicauthor"><a href="./memberlist.php?mode=viewprofile&amp;u=949019">NoNameUserDev</a></p></td>
+				<td class="row2" width="50" align="center"><p class="topicdetails">1228</p></td>
+				<td class="row1" width="140" align="center">
+					<p class="topicdetails" style="white-space: nowrap;">Saturday, 18 Jan 2020, 15:02</p>
+					<p class="topicdetails"><a href="./memberlist.php?mode=viewprofile&amp;u=949019">NoNameUserDev</a>
+						<a href="./viewtopic.php?f=1&amp;t=103154&amp;p=2048891#p2048891"><img src="./styles/rinDark/imageset/icon_topic_latest.gif" width="18" height="9" alt="View the latest post" title="View the latest post" /></a>
+					</p>
+				</td>
+			</tr>
+
+		
+
+
+			<tr>
+				<td class="row4" width="25" align="center"><img src="./styles/rinDark/imageset/topic_read.png" width="31" height="27" alt="No unread posts" title="No unread posts" /></td>
+				
+				<td class="row1">
+					<!--  --><a title="Posted: Monday, 11 Nov 2019, 19:42" href="./viewtopic.php?f=1&amp;t=102073" class="topictitle"> Проверка постов модератором</a>
+					
+				</td>
+				<td class="row2" width="50" align="center"><p class="topicdetails">0</p></td>
+				<td class="row1" width="130" align="center"><p class="topicauthor"><a href="./memberlist.php?mode=viewprofile&amp;u=792417">ChristophWaltz</a></p></td>
+				<td class="row2" width="50" align="center"><p class="topicdetails">1091</p></td>
+				<td class="row1" width="140" align="center">
+					<p class="topicdetails" style="white-space: nowrap;">Monday, 11 Nov 2019, 19:42</p>
+					<p class="topicdetails"><a href="./memberlist.php?mode=viewprofile&amp;u=792417">ChristophWaltz</a>
+						<a href="./viewtopic.php?f=1&amp;t=102073&amp;p=2010965#p2010965"><img src="./styles/rinDark/imageset/icon_topic_latest.gif" width="18" height="9" alt="View the latest post" title="View the latest post" /></a>
+					</p>
+				</td>
+			</tr>
+
+		
+
+
+			<tr>
+				<td class="row4" width="25" align="center"><img src="./styles/rinDark/imageset/topic_read.png" width="31" height="27" alt="No unread posts" title="No unread posts" /></td>
+				
+				<td class="row1">
+					<!--  --><a title="Posted: Wednesday, 21 Aug 2019, 18:38" href="./viewtopic.php?f=1&amp;t=99473" class="topictitle"> Привет помогите ответом, советом. Remnant: From the Ashes.</a>
+					
+				</td>
+				<td class="row2" width="50" align="center"><p class="topicdetails">0</p></td>
+				<td class="row1" width="130" align="center"><p class="topicauthor"><a href="./memberlist.php?mode=viewprofile&amp;u=1040654">srgdemen</a></p></td>
+				<td class="row2" width="50" align="center"><p class="topicdetails">1170</p></td>
+				<td class="row1" width="140" align="center">
+					<p class="topicdetails" style="white-space: nowrap;">Wednesday, 21 Aug 2019, 18:38</p>
+					<p class="topicdetails"><a href="./memberlist.php?mode=viewprofile&amp;u=1040654">srgdemen</a>
+						<a href="./viewtopic.php?f=1&amp;t=99473&amp;p=1955129#p1955129"><img src="./styles/rinDark/imageset/icon_topic_latest.gif" width="18" height="9" alt="View the latest post" title="View the latest post" /></a>
+					</p>
+				</td>
+			</tr>
+
+		
+
+
+			<tr>
+				<td class="row4" width="25" align="center"><img src="./styles/rinDark/imageset/topic_read.png" width="31" height="27" alt="No unread posts" title="No unread posts" /></td>
+				
+				<td class="row1">
+					<!--  --><a title="Posted: Saturday, 25 May 2019, 06:37" href="./viewtopic.php?f=1&amp;t=97330" class="topictitle"> Как обновить и поставить все DLC на Call of Duty: WW2?</a>
+					
+				</td>
+				<td class="row2" width="50" align="center"><p class="topicdetails">1</p></td>
+				<td class="row1" width="130" align="center"><p class="topicauthor"><a href="./memberlist.php?mode=viewprofile&amp;u=1004506">megalomaniac</a></p></td>
+				<td class="row2" width="50" align="center"><p class="topicdetails">1644</p></td>
+				<td class="row1" width="140" align="center">
+					<p class="topicdetails" style="white-space: nowrap;">Tuesday, 23 Jul 2019, 03:35</p>
+					<p class="topicdetails"><a href="./memberlist.php?mode=viewprofile&amp;u=1028592">la_rusa</a>
+						<a href="./viewtopic.php?f=1&amp;t=97330&amp;p=1938175#p1938175"><img src="./styles/rinDark/imageset/icon_topic_latest.gif" width="18" height="9" alt="View the latest post" title="View the latest post" /></a>
+					</p>
+				</td>
+			</tr>
+
+		
+
+
+			<tr>
+				<td class="row4" width="25" align="center"><img src="./styles/rinDark/imageset/topic_read.png" width="31" height="27" alt="No unread posts" title="No unread posts" /></td>
+				
+				<td class="row1">
+					<!--  --><a title="Posted: Monday, 22 Jul 2019, 15:13" href="./viewtopic.php?f=1&amp;t=98649" class="topictitle"> Игры играют...</a>
+					
+				</td>
+				<td class="row2" width="50" align="center"><p class="topicdetails">0</p></td>
+				<td class="row1" width="130" align="center"><p class="topicauthor"><a href="./memberlist.php?mode=viewprofile&amp;u=1028592">la_rusa</a></p></td>
+				<td class="row2" width="50" align="center"><p class="topicdetails">1198</p></td>
+				<td class="row1" width="140" align="center">
+					<p class="topicdetails" style="white-space: nowrap;">Monday, 22 Jul 2019, 15:13</p>
+					<p class="topicdetails"><a href="./memberlist.php?mode=viewprofile&amp;u=1028592">la_rusa</a>
+						<a href="./viewtopic.php?f=1&amp;t=98649&amp;p=1937936#p1937936"><img src="./styles/rinDark/imageset/icon_topic_latest.gif" width="18" height="9" alt="View the latest post" title="View the latest post" /></a>
+					</p>
+				</td>
+			</tr>
+
+		
+
+
+			<tr>
+				<td class="row4" width="25" align="center"><img src="./styles/rinDark/imageset/topic_read.png" width="31" height="27" alt="No unread posts" title="No unread posts" /></td>
+				
+				<td class="row1">
+					<!--  --><a title="Posted: Monday, 11 Feb 2019, 07:56" href="./viewtopic.php?f=1&amp;t=95074" class="topictitle"><span style="color:#BC2525;">[</span><span style="color:#BC2525;font-size: 0.9em;">Error</span><span style="color:#BC2525;">]</span> Проблемы с запуском Hunt Down The Freeman [FitGirl Repack]</a>
+					
+				</td>
+				<td class="row2" width="50" align="center"><p class="topicdetails">0</p></td>
+				<td class="row1" width="130" align="center"><p class="topicauthor"><a href="./memberlist.php?mode=viewprofile&amp;u=957235">К0T</a></p></td>
+				<td class="row2" width="50" align="center"><p class="topicdetails">17183</p></td>
+				<td class="row1" width="140" align="center">
+					<p class="topicdetails" style="white-space: nowrap;">Monday, 11 Feb 2019, 07:56</p>
+					<p class="topicdetails"><a href="./memberlist.php?mode=viewprofile&amp;u=957235">К0T</a>
+						<a href="./viewtopic.php?f=1&amp;t=95074&amp;p=1837349#p1837349"><img src="./styles/rinDark/imageset/icon_topic_latest.gif" width="18" height="9" alt="View the latest post" title="View the latest post" /></a>
+					</p>
+				</td>
+			</tr>
+
+		
+
+
+			<tr>
+				<td class="row4" width="25" align="center"><img src="./styles/rinDark/imageset/topic_read.png" width="31" height="27" alt="No unread posts" title="No unread posts" /></td>
+				
+				<td class="row1">
+					<!--  --><a title="Posted: Sunday, 03 Feb 2019, 09:48" href="./viewtopic.php?f=1&amp;t=94954" class="topictitle"><span style="color:#BC2525;">[</span><span style="color:#BC2525;font-size: 0.9em;">Problem</span><span style="color:#BC2525;">]</span> Ребятки помогите пж с RE2</a>
+					
+				</td>
+				<td class="row2" width="50" align="center"><p class="topicdetails">1</p></td>
+				<td class="row1" width="130" align="center"><p class="topicauthor"><a href="./memberlist.php?mode=viewprofile&amp;u=953844">rom4ik454</a></p></td>
+				<td class="row2" width="50" align="center"><p class="topicdetails">3330</p></td>
+				<td class="row1" width="140" align="center">
+					<p class="topicdetails" style="white-space: nowrap;">Sunday, 03 Feb 2019, 10:22</p>
+					<p class="topicdetails"><a href="./memberlist.php?mode=viewprofile&amp;u=740751">~Joker~</a>
+						<a href="./viewtopic.php?f=1&amp;t=94954&amp;p=1832992#p1832992"><img src="./styles/rinDark/imageset/icon_topic_latest.gif" width="18" height="9" alt="View the latest post" title="View the latest post" /></a>
+					</p>
+				</td>
+			</tr>
+
+		
+
+
+			<tr>
+				<td class="row4" width="25" align="center"><img src="./styles/rinDark/imageset/topic_read.png" width="31" height="27" alt="No unread posts" title="No unread posts" /></td>
+				
+				<td class="row1">
+					<!--  --><a title="Posted: Wednesday, 12 Sep 2018, 22:17" href="./viewtopic.php?f=1&amp;t=92528" class="topictitle"><span style="color:#BFBFBF;">[</span><span style="color:#BFBFBF;font-size: 0.9em;">Question</span><span style="color:#BFBFBF;">]</span> О Adobe Photoshop CS6 [вопрос]</a>
+					
+				</td>
+				<td class="row2" width="50" align="center"><p class="topicdetails">0</p></td>
+				<td class="row1" width="130" align="center"><p class="topicauthor"><a href="./memberlist.php?mode=viewprofile&amp;u=902838">JojeeLeemnk</a></p></td>
+				<td class="row2" width="50" align="center"><p class="topicdetails">6880</p></td>
+				<td class="row1" width="140" align="center">
+					<p class="topicdetails" style="white-space: nowrap;">Wednesday, 12 Sep 2018, 22:17</p>
+					<p class="topicdetails"><a href="./memberlist.php?mode=viewprofile&amp;u=902838">JojeeLeemnk</a>
+						<a href="./viewtopic.php?f=1&amp;t=92528&amp;p=1765140#p1765140"><img src="./styles/rinDark/imageset/icon_topic_latest.gif" width="18" height="9" alt="View the latest post" title="View the latest post" /></a>
+					</p>
+				</td>
+			</tr>
+
+		
+
+
+			<tr>
+				<td class="row4" width="25" align="center"><img src="./styles/rinDark/imageset/topic_read.png" width="31" height="27" alt="No unread posts" title="No unread posts" /></td>
+				
+				<td class="row1">
+					<!--  --><a title="Posted: Friday, 24 Aug 2018, 18:50" href="./viewtopic.php?f=1&amp;t=91937" class="topictitle"> Админы, подтвердите акк, плз, не присылает письмо на емейл</a>
+					
+				</td>
+				<td class="row2" width="50" align="center"><p class="topicdetails">0</p></td>
+				<td class="row1" width="130" align="center"><p class="topicauthor"><a href="./memberlist.php?mode=viewprofile&amp;u=895642">WAZAAAAA0</a></p></td>
+				<td class="row2" width="50" align="center"><p class="topicdetails">3240</p></td>
+				<td class="row1" width="140" align="center">
+					<p class="topicdetails" style="white-space: nowrap;">Friday, 24 Aug 2018, 18:50</p>
+					<p class="topicdetails"><a href="./memberlist.php?mode=viewprofile&amp;u=895642">WAZAAAAA0</a>
+						<a href="./viewtopic.php?f=1&amp;t=91937&amp;p=1753537#p1753537"><img src="./styles/rinDark/imageset/icon_topic_latest.gif" width="18" height="9" alt="View the latest post" title="View the latest post" /></a>
+					</p>
+				</td>
+			</tr>
+
+		
+
+
+			<tr>
+				<td class="row4" width="25" align="center"><img src="./styles/rinDark/imageset/topic_read.png" width="31" height="27" alt="No unread posts" title="No unread posts" /></td>
+				
+				<td class="row1">
+					<!--  --><a title="Posted: Tuesday, 26 Dec 2017, 14:50" href="./viewtopic.php?f=1&amp;t=85519" class="topictitle"> Как добавить игру через green luma reborn ?</a>
+					
+				</td>
+				<td class="row2" width="50" align="center"><p class="topicdetails">2</p></td>
+				<td class="row1" width="130" align="center"><p class="topicauthor"><a href="./memberlist.php?mode=viewprofile&amp;u=704845">uilbert</a></p></td>
+				<td class="row2" width="50" align="center"><p class="topicdetails">5006</p></td>
+				<td class="row1" width="140" align="center">
+					<p class="topicdetails" style="white-space: nowrap;">Wednesday, 11 Jul 2018, 03:32</p>
+					<p class="topicdetails"><a href="./memberlist.php?mode=viewprofile&amp;u=684823">fee4ka_Winx_Bloom</a>
+						<a href="./viewtopic.php?f=1&amp;t=85519&amp;p=1729810#p1729810"><img src="./styles/rinDark/imageset/icon_topic_latest.gif" width="18" height="9" alt="View the latest post" title="View the latest post" /></a>
+					</p>
+				</td>
+			</tr>
+
+		
+
+
+			<tr>
+				<td class="row4" width="25" align="center"><img src="./styles/rinDark/imageset/topic_read.png" width="31" height="27" alt="No unread posts" title="No unread posts" /></td>
+				
+				<td class="row1">
+					<!--  --><a title="Posted: Tuesday, 07 Aug 2012, 19:46" href="./viewtopic.php?f=1&amp;t=61566" class="topictitle"> Civilization V моды из Steamworkshop (возможно или нет)</a>
+					
+				</td>
+				<td class="row2" width="50" align="center"><p class="topicdetails">2</p></td>
+				<td class="row1" width="130" align="center"><p class="topicauthor"><a href="./memberlist.php?mode=viewprofile&amp;u=454448">JBr</a></p></td>
+				<td class="row2" width="50" align="center"><p class="topicdetails">8871</p></td>
+				<td class="row1" width="140" align="center">
+					<p class="topicdetails" style="white-space: nowrap;">Monday, 04 Jun 2018, 16:13</p>
+					<p class="topicdetails"><a href="./memberlist.php?mode=viewprofile&amp;u=860802">progms</a>
+						<a href="./viewtopic.php?f=1&amp;t=61566&amp;p=1707557#p1707557"><img src="./styles/rinDark/imageset/icon_topic_latest.gif" width="18" height="9" alt="View the latest post" title="View the latest post" /></a>
+					</p>
+				</td>
+			</tr>
+
+		
+
+
+			<tr>
+				<td class="row4" width="25" align="center"><img src="./styles/rinDark/imageset/topic_read.png" width="31" height="27" alt="No unread posts" title="No unread posts" /></td>
+				
+				<td class="row1">
+					<!--  --><a title="Posted: Sunday, 17 Aug 2003, 21:10" href="./viewtopic.php?f=1&amp;t=6" class="topictitle"> </a>
+					
+						<p class="gensmall"> [ <img src="./styles/rinDark/imageset/icon_post_target.gif" width="12" height="9" alt="Go to page" title="Go to page" />Go to page: <a href="./viewtopic.php?f=1&amp;t=6">1</a><span class="page-sep">, </span><a href="./viewtopic.php?f=1&amp;t=6&amp;start=15">2</a><span class="page-sep">, </span><a href="./viewtopic.php?f=1&amp;t=6&amp;start=30">3</a> ] </p>
+					
+				</td>
+				<td class="row2" width="50" align="center"><p class="topicdetails">40</p></td>
+				<td class="row1" width="130" align="center"><p class="topicauthor"><a href="./memberlist.php?mode=viewprofile&amp;u=4">nupo)I(ok</a></p></td>
+				<td class="row2" width="50" align="center"><p class="topicdetails">22895</p></td>
+				<td class="row1" width="140" align="center">
+					<p class="topicdetails" style="white-space: nowrap;">Monday, 19 Mar 2018, 16:45</p>
+					<p class="topicdetails"><a href="./memberlist.php?mode=viewprofile&amp;u=43">DantoN</a>
+						<a href="./viewtopic.php?f=1&amp;t=6&amp;p=1467#p1467"><img src="./styles/rinDark/imageset/icon_topic_latest.gif" width="18" height="9" alt="View the latest post" title="View the latest post" /></a>
+					</p>
+				</td>
+			</tr>
+
+		
+
+
+			<tr>
+				<td class="row4" width="25" align="center"><img src="./styles/rinDark/imageset/topic_read.png" width="31" height="27" alt="No unread posts" title="No unread posts" /></td>
+				
+				<td class="row1">
+					<!--  --><a title="Posted: Wednesday, 03 Jan 2018, 10:30" href="./viewtopic.php?f=1&amp;t=85693" class="topictitle"> Не получается запустить доту 2 патч 7.07 по локальной сети</a>
+					
+				</td>
+				<td class="row2" width="50" align="center"><p class="topicdetails">0</p></td>
+				<td class="row1" width="130" align="center"><p class="topicauthor"><a href="./memberlist.php?mode=viewprofile&amp;u=798340">Nasimus.82</a></p></td>
+				<td class="row2" width="50" align="center"><p class="topicdetails">3171</p></td>
+				<td class="row1" width="140" align="center">
+					<p class="topicdetails" style="white-space: nowrap;">Wednesday, 03 Jan 2018, 10:30</p>
+					<p class="topicdetails"><a href="./memberlist.php?mode=viewprofile&amp;u=798340">Nasimus.82</a>
+						<a href="./viewtopic.php?f=1&amp;t=85693&amp;p=1612419#p1612419"><img src="./styles/rinDark/imageset/icon_topic_latest.gif" width="18" height="9" alt="View the latest post" title="View the latest post" /></a>
+					</p>
+				</td>
+			</tr>
+
+		
+
+
+			<tr>
+				<td class="row4" width="25" align="center"><img src="./styles/rinDark/imageset/topic_read.png" width="31" height="27" alt="No unread posts" title="No unread posts" /></td>
+				
+				<td class="row1">
+					<!--  --><a title="Posted: Wednesday, 03 Jan 2018, 10:18" href="./viewtopic.php?f=1&amp;t=85692" class="topictitle"> дота 2 патч 7.07</a>
+					
+				</td>
+				<td class="row2" width="50" align="center"><p class="topicdetails">0</p></td>
+				<td class="row1" width="130" align="center"><p class="topicauthor"><a href="./memberlist.php?mode=viewprofile&amp;u=798340">Nasimus.82</a></p></td>
+				<td class="row2" width="50" align="center"><p class="topicdetails">3029</p></td>
+				<td class="row1" width="140" align="center">
+					<p class="topicdetails" style="white-space: nowrap;">Wednesday, 03 Jan 2018, 10:18</p>
+					<p class="topicdetails"><a href="./memberlist.php?mode=viewprofile&amp;u=798340">Nasimus.82</a>
+						<a href="./viewtopic.php?f=1&amp;t=85692&amp;p=1612412#p1612412"><img src="./styles/rinDark/imageset/icon_topic_latest.gif" width="18" height="9" alt="View the latest post" title="View the latest post" /></a>
+					</p>
+				</td>
+			</tr>
+
+		
+
+
+			<tr>
+				<td class="row4" width="25" align="center"><img src="./styles/rinDark/imageset/topic_read.png" width="31" height="27" alt="No unread posts" title="No unread posts" /></td>
+				
+				<td class="row1">
+					<!--  --><a title="Posted: Monday, 04 Dec 2017, 21:29" href="./viewtopic.php?f=1&amp;t=85099" class="topictitle"><span style="color:#BFBFBF;">[</span><span style="color:#BFBFBF;font-size: 0.9em;">Question</span><span style="color:#BFBFBF;">]</span> 7 Days To Die</a>
+					
+				</td>
+				<td class="row2" width="50" align="center"><p class="topicdetails">1</p></td>
+				<td class="row1" width="130" align="center"><p class="topicauthor"><a href="./memberlist.php?mode=viewprofile&amp;u=792050">Cbert</a></p></td>
+				<td class="row2" width="50" align="center"><p class="topicdetails">3623</p></td>
+				<td class="row1" width="140" align="center">
+					<p class="topicdetails" style="white-space: nowrap;">Wednesday, 13 Dec 2017, 11:17</p>
+					<p class="topicdetails"><a href="./memberlist.php?mode=viewprofile&amp;u=792050">Cbert</a>
+						<a href="./viewtopic.php?f=1&amp;t=85099&amp;p=1599594#p1599594"><img src="./styles/rinDark/imageset/icon_topic_latest.gif" width="18" height="9" alt="View the latest post" title="View the latest post" /></a>
+					</p>
+				</td>
+			</tr>
+
+		
+
+
+			<tr>
+				<td class="row4" width="25" align="center"><img src="./styles/rinDark/imageset/topic_read.png" width="31" height="27" alt="No unread posts" title="No unread posts" /></td>
+				
+				<td class="row1">
+					<!--  --><a title="Posted: Tuesday, 18 Jul 2017, 10:33" href="./viewtopic.php?f=1&amp;t=82056" class="topictitle"> Есть ли рабочий packageinfo патчер для Steam?</a>
+					
+				</td>
+				<td class="row2" width="50" align="center"><p class="topicdetails">1</p></td>
+				<td class="row1" width="130" align="center"><p class="topicauthor"><a href="./memberlist.php?mode=viewprofile&amp;u=671649">McHack</a></p></td>
+				<td class="row2" width="50" align="center"><p class="topicdetails">3391</p></td>
+				<td class="row1" width="140" align="center">
+					<p class="topicdetails" style="white-space: nowrap;">Sunday, 26 Nov 2017, 08:53</p>
+					<p class="topicdetails"><a href="./memberlist.php?mode=viewprofile&amp;u=666484">Amatsukine</a>
+						<a href="./viewtopic.php?f=1&amp;t=82056&amp;p=1589431#p1589431"><img src="./styles/rinDark/imageset/icon_topic_latest.gif" width="18" height="9" alt="View the latest post" title="View the latest post" /></a>
+					</p>
+				</td>
+			</tr>
+
+		
+
+
+			<tr>
+				<td class="row4" width="25" align="center"><img src="./styles/rinDark/imageset/topic_read.png" width="31" height="27" alt="No unread posts" title="No unread posts" /></td>
+				
+				<td class="row1">
+					<!--  --><a title="Posted: Tuesday, 03 Oct 2017, 07:05" href="./viewtopic.php?f=1&amp;t=83676" class="topictitle"> Альтернативное лечение W40K Chaos Rising ?</a>
+					
+				</td>
+				<td class="row2" width="50" align="center"><p class="topicdetails">0</p></td>
+				<td class="row1" width="130" align="center"><p class="topicauthor"><a href="./memberlist.php?mode=viewprofile&amp;u=768134">MegaKong</a></p></td>
+				<td class="row2" width="50" align="center"><p class="topicdetails">3089</p></td>
+				<td class="row1" width="140" align="center">
+					<p class="topicdetails" style="white-space: nowrap;">Tuesday, 03 Oct 2017, 07:05</p>
+					<p class="topicdetails"><a href="./memberlist.php?mode=viewprofile&amp;u=768134">MegaKong</a>
+						<a href="./viewtopic.php?f=1&amp;t=83676&amp;p=1552415#p1552415"><img src="./styles/rinDark/imageset/icon_topic_latest.gif" width="18" height="9" alt="View the latest post" title="View the latest post" /></a>
+					</p>
+				</td>
+			</tr>
+
+		
+
+
+			<tr>
+				<td class="row4" width="25" align="center"><img src="./styles/rinDark/imageset/topic_read.png" width="31" height="27" alt="No unread posts" title="No unread posts" /></td>
+				
+				<td class="row1">
+					<!--  --><a title="Posted: Sunday, 23 Jul 2017, 22:30" href="./viewtopic.php?f=1&amp;t=82197" class="topictitle"> Покопка через Яндекс Деньги возможна только из России?</a>
+					
+				</td>
+				<td class="row2" width="50" align="center"><p class="topicdetails">0</p></td>
+				<td class="row1" width="130" align="center"><p class="topicauthor"><a href="./memberlist.php?mode=viewprofile&amp;u=539667">hgdagon</a></p></td>
+				<td class="row2" width="50" align="center"><p class="topicdetails">3130</p></td>
+				<td class="row1" width="140" align="center">
+					<p class="topicdetails" style="white-space: nowrap;">Sunday, 23 Jul 2017, 22:30</p>
+					<p class="topicdetails"><a href="./memberlist.php?mode=viewprofile&amp;u=539667">hgdagon</a>
+						<a href="./viewtopic.php?f=1&amp;t=82197&amp;p=1504696#p1504696"><img src="./styles/rinDark/imageset/icon_topic_latest.gif" width="18" height="9" alt="View the latest post" title="View the latest post" /></a>
+					</p>
+				</td>
+			</tr>
+
+		
+
+
+			<tr>
+				<td class="row4" width="25" align="center"><img src="./styles/rinDark/imageset/topic_read.png" width="31" height="27" alt="No unread posts" title="No unread posts" /></td>
+				
+				<td class="row1">
+					<!--  --><a title="Posted: Saturday, 08 Jul 2017, 16:19" href="./viewtopic.php?f=1&amp;t=81887" class="topictitle"> Ark Survival Evolution (Пиратка) и моды</a>
+					
+				</td>
+				<td class="row2" width="50" align="center"><p class="topicdetails">0</p></td>
+				<td class="row1" width="130" align="center"><p class="topicauthor"><a href="./memberlist.php?mode=viewprofile&amp;u=736913">Ayzix</a></p></td>
+				<td class="row2" width="50" align="center"><p class="topicdetails">3730</p></td>
+				<td class="row1" width="140" align="center">
+					<p class="topicdetails" style="white-space: nowrap;">Saturday, 08 Jul 2017, 16:19</p>
+					<p class="topicdetails"><a href="./memberlist.php?mode=viewprofile&amp;u=736913">Ayzix</a>
+						<a href="./viewtopic.php?f=1&amp;t=81887&amp;p=1495954#p1495954"><img src="./styles/rinDark/imageset/icon_topic_latest.gif" width="18" height="9" alt="View the latest post" title="View the latest post" /></a>
+					</p>
+				</td>
+			</tr>
+
+		
+
+
+			<tr>
+				<td class="row4" width="25" align="center"><img src="./styles/rinDark/imageset/topic_read.png" width="31" height="27" alt="No unread posts" title="No unread posts" /></td>
+				
+				<td class="row1">
+					<!--  --><a title="Posted: Friday, 16 Jun 2017, 15:01" href="./viewtopic.php?f=1&amp;t=81449" class="topictitle"> Box opening with the TOR browser is giving nice profit</a>
+					
+				</td>
+				<td class="row2" width="50" align="center"><p class="topicdetails">0</p></td>
+				<td class="row1" width="130" align="center"><p class="topicauthor"><a href="./memberlist.php?mode=viewprofile&amp;u=728449">Vadron</a></p></td>
+				<td class="row2" width="50" align="center"><p class="topicdetails">3215</p></td>
+				<td class="row1" width="140" align="center">
+					<p class="topicdetails" style="white-space: nowrap;">Friday, 16 Jun 2017, 15:01</p>
+					<p class="topicdetails"><a href="./memberlist.php?mode=viewprofile&amp;u=728449">Vadron</a>
+						<a href="./viewtopic.php?f=1&amp;t=81449&amp;p=1480676#p1480676"><img src="./styles/rinDark/imageset/icon_topic_latest.gif" width="18" height="9" alt="View the latest post" title="View the latest post" /></a>
+					</p>
+				</td>
+			</tr>
+
+		
+
+
+			<tr>
+				<td class="row4" width="25" align="center"><img src="./styles/rinDark/imageset/topic_read.png" width="31" height="27" alt="No unread posts" title="No unread posts" /></td>
+				
+				<td class="row1">
+					<!--  --><a title="Posted: Sunday, 13 Nov 2016, 19:37" href="./viewtopic.php?f=1&amp;t=75092" class="topictitle"> Dayz Standalone - Обсуждение на русском языке.</a>
+					
+						<p class="gensmall"> [ <img src="./styles/rinDark/imageset/icon_post_target.gif" width="12" height="9" alt="Go to page" title="Go to page" />Go to page: <a href="./viewtopic.php?f=1&amp;t=75092">1</a><span class="page-sep">, </span><a href="./viewtopic.php?f=1&amp;t=75092&amp;start=15">2</a> ] </p>
+					
+				</td>
+				<td class="row2" width="50" align="center"><p class="topicdetails">23</p></td>
+				<td class="row1" width="130" align="center"><p class="topicauthor"><a href="./memberlist.php?mode=viewprofile&amp;u=519135">Mizev</a></p></td>
+				<td class="row2" width="50" align="center"><p class="topicdetails">15886</p></td>
+				<td class="row1" width="140" align="center">
+					<p class="topicdetails" style="white-space: nowrap;">Monday, 05 Jun 2017, 20:21</p>
+					<p class="topicdetails"><a href="./memberlist.php?mode=viewprofile&amp;u=574981">2FED</a>
+						<a href="./viewtopic.php?f=1&amp;t=75092&amp;p=1471947#p1471947"><img src="./styles/rinDark/imageset/icon_topic_latest.gif" width="18" height="9" alt="View the latest post" title="View the latest post" /></a>
+					</p>
+				</td>
+			</tr>
+
+		
+
+
+			<tr>
+				<td class="row4" width="25" align="center"><img src="./styles/rinDark/imageset/topic_read.png" width="31" height="27" alt="No unread posts" title="No unread posts" /></td>
+				
+				<td class="row1">
+					<!--  --><a title="Posted: Monday, 17 Apr 2017, 18:52" href="./viewtopic.php?f=1&amp;t=80061" class="topictitle"> Обезопасить свою учетку Steam</a>
+					
+				</td>
+				<td class="row2" width="50" align="center"><p class="topicdetails">0</p></td>
+				<td class="row1" width="130" align="center"><p class="topicauthor"><a href="./memberlist.php?mode=viewprofile&amp;u=699566">ritegojumi</a></p></td>
+				<td class="row2" width="50" align="center"><p class="topicdetails">5327</p></td>
+				<td class="row1" width="140" align="center">
+					<p class="topicdetails" style="white-space: nowrap;">Monday, 17 Apr 2017, 18:52</p>
+					<p class="topicdetails"><a href="./memberlist.php?mode=viewprofile&amp;u=699566">ritegojumi</a>
+						<a href="./viewtopic.php?f=1&amp;t=80061&amp;p=1437587#p1437587"><img src="./styles/rinDark/imageset/icon_topic_latest.gif" width="18" height="9" alt="View the latest post" title="View the latest post" /></a>
+					</p>
+				</td>
+			</tr>
+
+		
+
+
+			<tr>
+				<td class="row4" width="25" align="center"><img src="./styles/rinDark/imageset/topic_read.png" width="31" height="27" alt="No unread posts" title="No unread posts" /></td>
+				
+				<td class="row1">
+					<!--  --><a title="Posted: Monday, 10 Apr 2017, 10:14" href="./viewtopic.php?f=1&amp;t=79936" class="topictitle"> помогите найти Star Command Galaxies 10.42</a>
+					
+				</td>
+				<td class="row2" width="50" align="center"><p class="topicdetails">0</p></td>
+				<td class="row1" width="130" align="center"><p class="topicauthor"><a href="./memberlist.php?mode=viewprofile&amp;u=696466">Di.</a></p></td>
+				<td class="row2" width="50" align="center"><p class="topicdetails">3313</p></td>
+				<td class="row1" width="140" align="center">
+					<p class="topicdetails" style="white-space: nowrap;">Monday, 10 Apr 2017, 10:14</p>
+					<p class="topicdetails"><a href="./memberlist.php?mode=viewprofile&amp;u=696466">Di.</a>
+						<a href="./viewtopic.php?f=1&amp;t=79936&amp;p=1432952#p1432952"><img src="./styles/rinDark/imageset/icon_topic_latest.gif" width="18" height="9" alt="View the latest post" title="View the latest post" /></a>
+					</p>
+				</td>
+			</tr>
+
+		
+
+
+			<tr>
+				<td class="row4" width="25" align="center"><img src="./styles/rinDark/imageset/topic_read.png" width="31" height="27" alt="No unread posts" title="No unread posts" /></td>
+				
+				<td class="row1">
+					<!--  --><a title="Posted: Sunday, 09 Apr 2017, 21:26" href="./viewtopic.php?f=1&amp;t=79928" class="topictitle"> ПОМОЩЬ О играх через локальную сеть</a>
+					
+				</td>
+				<td class="row2" width="50" align="center"><p class="topicdetails">0</p></td>
+				<td class="row1" width="130" align="center"><p class="topicauthor"><a href="./memberlist.php?mode=viewprofile&amp;u=696779">dragoon87</a></p></td>
+				<td class="row2" width="50" align="center"><p class="topicdetails">3411</p></td>
+				<td class="row1" width="140" align="center">
+					<p class="topicdetails" style="white-space: nowrap;">Sunday, 09 Apr 2017, 21:26</p>
+					<p class="topicdetails"><a href="./memberlist.php?mode=viewprofile&amp;u=696779">dragoon87</a>
+						<a href="./viewtopic.php?f=1&amp;t=79928&amp;p=1432684#p1432684"><img src="./styles/rinDark/imageset/icon_topic_latest.gif" width="18" height="9" alt="View the latest post" title="View the latest post" /></a>
+					</p>
+				</td>
+			</tr>
+
+		
+
+
+			<tr>
+				<td class="row4" width="25" align="center"><img src="./styles/rinDark/imageset/topic_read.png" width="31" height="27" alt="No unread posts" title="No unread posts" /></td>
+				
+				<td class="row1">
+					<!--  --><a title="Posted: Thursday, 09 Feb 2017, 14:26" href="./viewtopic.php?f=1&amp;t=77669" class="topictitle"> Произвольный SteamID</a>
+					
+				</td>
+				<td class="row2" width="50" align="center"><p class="topicdetails">3</p></td>
+				<td class="row1" width="130" align="center"><p class="topicauthor"><a href="./memberlist.php?mode=viewprofile&amp;u=665149">realvava2</a></p></td>
+				<td class="row2" width="50" align="center"><p class="topicdetails">4307</p></td>
+				<td class="row1" width="140" align="center">
+					<p class="topicdetails" style="white-space: nowrap;">Saturday, 11 Feb 2017, 16:01</p>
+					<p class="topicdetails"><a href="./memberlist.php?mode=viewprofile&amp;u=665149">realvava2</a>
+						<a href="./viewtopic.php?f=1&amp;t=77669&amp;p=1392789#p1392789"><img src="./styles/rinDark/imageset/icon_topic_latest.gif" width="18" height="9" alt="View the latest post" title="View the latest post" /></a>
+					</p>
+				</td>
+			</tr>
+
+		
+
+
+			<tr>
+				<td class="row4" width="25" align="center"><img src="./styles/rinDark/imageset/topic_read.png" width="31" height="27" alt="No unread posts" title="No unread posts" /></td>
+				
+				<td class="row1">
+					<!--  --><a title="Posted: Saturday, 05 Sep 2015, 15:38" href="./viewtopic.php?f=1&amp;t=68886" class="topictitle"> куплю нож для КС:ГО</a>
+					
+				</td>
+				<td class="row2" width="50" align="center"><p class="topicdetails">4</p></td>
+				<td class="row1" width="130" align="center"><p class="topicauthor"><a href="./memberlist.php?mode=viewprofile&amp;u=575704">freezijs</a></p></td>
+				<td class="row2" width="50" align="center"><p class="topicdetails">6689</p></td>
+				<td class="row1" width="140" align="center">
+					<p class="topicdetails" style="white-space: nowrap;">Friday, 18 Nov 2016, 10:52</p>
+					<p class="topicdetails"><a href="./memberlist.php?mode=viewprofile&amp;u=636057">CS-man</a>
+						<a href="./viewtopic.php?f=1&amp;t=68886&amp;p=1337605#p1337605"><img src="./styles/rinDark/imageset/icon_topic_latest.gif" width="18" height="9" alt="View the latest post" title="View the latest post" /></a>
+					</p>
+				</td>
+			</tr>
+
+		
+
+
+			<tr>
+				<td class="row4" width="25" align="center"><img src="./styles/rinDark/imageset/topic_read.png" width="31" height="27" alt="No unread posts" title="No unread posts" /></td>
+				
+				<td class="row1">
+					<!--  --><a title="Posted: Thursday, 13 Oct 2011, 23:28" href="./viewtopic.php?f=1&amp;t=60484" class="topictitle"> Red Orchestra 2 как крякнуть клиент и сервер???</a>
+					
+				</td>
+				<td class="row2" width="50" align="center"><p class="topicdetails">5</p></td>
+				<td class="row1" width="130" align="center"><p class="topicauthor"><a href="./memberlist.php?mode=viewprofile&amp;u=304829">gpadmin</a></p></td>
+				<td class="row2" width="50" align="center"><p class="topicdetails">8614</p></td>
+				<td class="row1" width="140" align="center">
+					<p class="topicdetails" style="white-space: nowrap;">Tuesday, 15 Nov 2016, 19:28</p>
+					<p class="topicdetails"><a href="./memberlist.php?mode=viewprofile&amp;u=636181">Asimov35</a>
+						<a href="./viewtopic.php?f=1&amp;t=60484&amp;p=1335878#p1335878"><img src="./styles/rinDark/imageset/icon_topic_latest.gif" width="18" height="9" alt="View the latest post" title="View the latest post" /></a>
+					</p>
+				</td>
+			</tr>
+
+		
+
+
+			<tr>
+				<td class="row4" width="25" align="center"><img src="./styles/rinDark/imageset/topic_read.png" width="31" height="27" alt="No unread posts" title="No unread posts" /></td>
+				
+				<td class="row1">
+					<!--  --><a title="Posted: Sunday, 13 Nov 2016, 11:33" href="./viewtopic.php?f=1&amp;t=75087" class="topictitle"> Tyranny - Обзор</a>
+					
+				</td>
+				<td class="row2" width="50" align="center"><p class="topicdetails">1</p></td>
+				<td class="row1" width="130" align="center"><p class="topicauthor"><a href="./memberlist.php?mode=viewprofile&amp;u=634653">NickPirozhkov</a></p></td>
+				<td class="row2" width="50" align="center"><p class="topicdetails">4027</p></td>
+				<td class="row1" width="140" align="center">
+					<p class="topicdetails" style="white-space: nowrap;">Tuesday, 15 Nov 2016, 19:11</p>
+					<p class="topicdetails"><a href="./memberlist.php?mode=viewprofile&amp;u=636181">Asimov35</a>
+						<a href="./viewtopic.php?f=1&amp;t=75087&amp;p=1335867#p1335867"><img src="./styles/rinDark/imageset/icon_topic_latest.gif" width="18" height="9" alt="View the latest post" title="View the latest post" /></a>
+					</p>
+				</td>
+			</tr>
+
+		
+
+
+			<tr>
+				<td class="row4" width="25" align="center"><img src="./styles/rinDark/imageset/topic_read.png" width="31" height="27" alt="No unread posts" title="No unread posts" /></td>
+				
+				<td class="row1">
+					<!--  --><a title="Posted: Wednesday, 24 Aug 2016, 17:18" href="./viewtopic.php?f=1&amp;t=73506" class="topictitle"> When will it update TOPIC FOR DPROTO?</a>
+					
+				</td>
+				<td class="row2" width="50" align="center"><p class="topicdetails">3</p></td>
+				<td class="row1" width="130" align="center"><p class="topicauthor"><a href="./memberlist.php?mode=viewprofile&amp;u=519175">smurfavr</a></p></td>
+				<td class="row2" width="50" align="center"><p class="topicdetails">4501</p></td>
+				<td class="row1" width="140" align="center">
+					<p class="topicdetails" style="white-space: nowrap;">Monday, 10 Oct 2016, 17:06</p>
+					<p class="topicdetails"><a href="./memberlist.php?mode=viewprofile&amp;u=547698">whiteee</a>
+						<a href="./viewtopic.php?f=1&amp;t=73506&amp;p=1309550#p1309550"><img src="./styles/rinDark/imageset/icon_topic_latest.gif" width="18" height="9" alt="View the latest post" title="View the latest post" /></a>
+					</p>
+				</td>
+			</tr>
+
+		
+
+
+			<tr>
+				<td class="row4" width="25" align="center"><img src="./styles/rinDark/imageset/topic_read.png" width="31" height="27" alt="No unread posts" title="No unread posts" /></td>
+				
+				<td class="row1">
+					<!--  --><a title="Posted: Saturday, 03 Sep 2016, 15:14" href="./viewtopic.php?f=1&amp;t=73659" class="topictitle"><span style="color:#25BCBC;">[</span><span style="color:#25BCBC;font-size: 0.9em;">Release</span><span style="color:#25BCBC;">]</span> Исправленная русская озвучка Half-Life 2 и Эпизодов</a>
+					
+				</td>
+				<td class="row2" width="50" align="center"><p class="topicdetails">0</p></td>
+				<td class="row1" width="130" align="center"><p class="topicauthor"><a href="./memberlist.php?mode=viewprofile&amp;u=467420">nasgul1987</a></p></td>
+				<td class="row2" width="50" align="center"><p class="topicdetails">4623</p></td>
+				<td class="row1" width="140" align="center">
+					<p class="topicdetails" style="white-space: nowrap;">Saturday, 03 Sep 2016, 15:14</p>
+					<p class="topicdetails"><a href="./memberlist.php?mode=viewprofile&amp;u=467420">nasgul1987</a>
+						<a href="./viewtopic.php?f=1&amp;t=73659&amp;p=1285739#p1285739"><img src="./styles/rinDark/imageset/icon_topic_latest.gif" width="18" height="9" alt="View the latest post" title="View the latest post" /></a>
+					</p>
+				</td>
+			</tr>
+
+		
+
+
+			<tr>
+				<td class="row4" width="25" align="center"><img src="./styles/rinDark/imageset/topic_read.png" width="31" height="27" alt="No unread posts" title="No unread posts" /></td>
+				
+				<td class="row1">
+					<!--  --><a title="Posted: Saturday, 25 Jun 2016, 13:19" href="./viewtopic.php?f=1&amp;t=72502" class="topictitle"> Отвязка игры от Steam</a>
+					
+				</td>
+				<td class="row2" width="50" align="center"><p class="topicdetails">0</p></td>
+				<td class="row1" width="130" align="center"><p class="topicauthor"><a href="./memberlist.php?mode=viewprofile&amp;u=612176">Veshurik</a></p></td>
+				<td class="row2" width="50" align="center"><p class="topicdetails">4597</p></td>
+				<td class="row1" width="140" align="center">
+					<p class="topicdetails" style="white-space: nowrap;">Saturday, 25 Jun 2016, 13:19</p>
+					<p class="topicdetails"><a href="./memberlist.php?mode=viewprofile&amp;u=612176">Veshurik</a>
+						<a href="./viewtopic.php?f=1&amp;t=72502&amp;p=1247908#p1247908"><img src="./styles/rinDark/imageset/icon_topic_latest.gif" width="18" height="9" alt="View the latest post" title="View the latest post" /></a>
+					</p>
+				</td>
+			</tr>
+
+		
+
+
+			<tr>
+				<td class="row4" width="25" align="center"><img src="./styles/rinDark/imageset/topic_read.png" width="31" height="27" alt="No unread posts" title="No unread posts" /></td>
+				
+				<td class="row1">
+					<!--  --><a title="Posted: Tuesday, 12 Jan 2016, 20:38" href="./viewtopic.php?f=1&amp;t=70307" class="topictitle"> Раскрутка и продвижение сайта</a>
+					
+				</td>
+				<td class="row2" width="50" align="center"><p class="topicdetails">5</p></td>
+				<td class="row1" width="130" align="center"><p class="topicauthor"><a href="./memberlist.php?mode=viewprofile&amp;u=163802">GoD</a></p></td>
+				<td class="row2" width="50" align="center"><p class="topicdetails">7038</p></td>
+				<td class="row1" width="140" align="center">
+					<p class="topicdetails" style="white-space: nowrap;">Friday, 17 Jun 2016, 23:06</p>
+					<p class="topicdetails"><a href="./memberlist.php?mode=viewprofile&amp;u=483800">madman951</a>
+						<a href="./viewtopic.php?f=1&amp;t=70307&amp;p=1244716#p1244716"><img src="./styles/rinDark/imageset/icon_topic_latest.gif" width="18" height="9" alt="View the latest post" title="View the latest post" /></a>
+					</p>
+				</td>
+			</tr>
+
+		
+
+
+			<tr>
+				<td class="row4" width="25" align="center"><img src="./styles/rinDark/imageset/topic_read.png" width="31" height="27" alt="No unread posts" title="No unread posts" /></td>
+				
+				<td class="row1">
+					<!--  --><a title="Posted: Saturday, 21 May 2016, 16:19" href="./viewtopic.php?f=1&amp;t=72187" class="topictitle"> id Tech virtualtextures</a>
+					
+				</td>
+				<td class="row2" width="50" align="center"><p class="topicdetails">1</p></td>
+				<td class="row1" width="130" align="center"><p class="topicauthor"><a href="./memberlist.php?mode=viewprofile&amp;u=604479">SporeAltair</a></p></td>
+				<td class="row2" width="50" align="center"><p class="topicdetails">4177</p></td>
+				<td class="row1" width="140" align="center">
+					<p class="topicdetails" style="white-space: nowrap;">Sunday, 22 May 2016, 16:31</p>
+					<p class="topicdetails"><a href="./memberlist.php?mode=viewprofile&amp;u=604479">SporeAltair</a>
+						<a href="./viewtopic.php?f=1&amp;t=72187&amp;p=1231962#p1231962"><img src="./styles/rinDark/imageset/icon_topic_latest.gif" width="18" height="9" alt="View the latest post" title="View the latest post" /></a>
+					</p>
+				</td>
+			</tr>
+
+		
+
+
+			<tr>
+				<td class="row4" width="25" align="center"><img src="./styles/rinDark/imageset/topic_read.png" width="31" height="27" alt="No unread posts" title="No unread posts" /></td>
+				
+				<td class="row1">
+					<!--  --><a title="Posted: Friday, 04 Mar 2016, 21:50" href="./viewtopic.php?f=1&amp;t=70973" class="topictitle"> Сменился UID, это конец?</a>
+					
+				</td>
+				<td class="row2" width="50" align="center"><p class="topicdetails">3</p></td>
+				<td class="row1" width="130" align="center"><p class="topicauthor"><a href="./memberlist.php?mode=viewprofile&amp;u=589620">cucagmin@</a></p></td>
+				<td class="row2" width="50" align="center"><p class="topicdetails">4431</p></td>
+				<td class="row1" width="140" align="center">
+					<p class="topicdetails" style="white-space: nowrap;">Sunday, 27 Mar 2016, 17:09</p>
+					<p class="topicdetails"><a href="./memberlist.php?mode=viewprofile&amp;u=589620">cucagmin@</a>
+						<a href="./viewtopic.php?f=1&amp;t=70973&amp;p=1203551#p1203551"><img src="./styles/rinDark/imageset/icon_topic_latest.gif" width="18" height="9" alt="View the latest post" title="View the latest post" /></a>
+					</p>
+				</td>
+			</tr>
+
+		
+
+
+			<tr>
+				<td class="row4" width="25" align="center"><img src="./styles/rinDark/imageset/topic_read.png" width="31" height="27" alt="No unread posts" title="No unread posts" /></td>
+				
+				<td class="row1">
+					<!--  --><a title="Posted: Saturday, 10 Oct 2015, 05:49" href="./viewtopic.php?f=1&amp;t=69224" class="topictitle"> стим байпас для региона</a>
+					
+				</td>
+				<td class="row2" width="50" align="center"><p class="topicdetails">3</p></td>
+				<td class="row1" width="130" align="center"><p class="topicauthor"><a href="./memberlist.php?mode=viewprofile&amp;u=246317">uragan1987</a></p></td>
+				<td class="row2" width="50" align="center"><p class="topicdetails">5569</p></td>
+				<td class="row1" width="140" align="center">
+					<p class="topicdetails" style="white-space: nowrap;">Tuesday, 01 Dec 2015, 12:29</p>
+					<p class="topicdetails"><a href="./memberlist.php?mode=viewprofile&amp;u=534076">Viceroy</a>
+						<a href="./viewtopic.php?f=1&amp;t=69224&amp;p=1148429#p1148429"><img src="./styles/rinDark/imageset/icon_topic_latest.gif" width="18" height="9" alt="View the latest post" title="View the latest post" /></a>
+					</p>
+				</td>
+			</tr>
+
+		
+
+
+			<tr>
+				<td class="row4" width="25" align="center"><img src="./styles/rinDark/imageset/topic_read.png" width="31" height="27" alt="No unread posts" title="No unread posts" /></td>
+				
+				<td class="row1">
+					<!--  --><a title="Posted: Sunday, 31 May 2015, 09:49" href="./viewtopic.php?f=1&amp;t=67902" class="topictitle"> MASTERSERVER OT EASY-MS</a>
+					
+				</td>
+				<td class="row2" width="50" align="center"><p class="topicdetails">1</p></td>
+				<td class="row1" width="130" align="center"><p class="topicauthor"><a href="./memberlist.php?mode=viewprofile&amp;u=458923">NoLegal</a></p></td>
+				<td class="row2" width="50" align="center"><p class="topicdetails">6140</p></td>
+				<td class="row1" width="140" align="center">
+					<p class="topicdetails" style="white-space: nowrap;">Wednesday, 28 Oct 2015, 21:01</p>
+					<p class="topicdetails"><a href="./memberlist.php?mode=viewprofile&amp;u=534076">Viceroy</a>
+						<a href="./viewtopic.php?f=1&amp;t=67902&amp;p=1129263#p1129263"><img src="./styles/rinDark/imageset/icon_topic_latest.gif" width="18" height="9" alt="View the latest post" title="View the latest post" /></a>
+					</p>
+				</td>
+			</tr>
+
+		
+
+
+			<tr>
+				<td class="row4" width="25" align="center"><img src="./styles/rinDark/imageset/topic_read_locked.png" width="31" height="27" alt="This topic is locked, you cannot edit posts or make further replies." title="This topic is locked, you cannot edit posts or make further replies." /></td>
+				
+				<td class="row1">
+					<!--  --><a title="Posted: Monday, 20 Jul 2015, 20:08" href="./viewtopic.php?f=1&amp;t=68070" class="topictitle"> Giveaway/Trade: Steam Dying Light Ultimate Edition [RU]</a>
+					
+				</td>
+				<td class="row2" width="50" align="center"><p class="topicdetails">0</p></td>
+				<td class="row1" width="130" align="center"><p class="topicauthor"><a href="./memberlist.php?mode=viewprofile&amp;u=350147">DrHelt</a></p></td>
+				<td class="row2" width="50" align="center"><p class="topicdetails">7250</p></td>
+				<td class="row1" width="140" align="center">
+					<p class="topicdetails" style="white-space: nowrap;">Monday, 20 Jul 2015, 20:08</p>
+					<p class="topicdetails"><a href="./memberlist.php?mode=viewprofile&amp;u=350147">DrHelt</a>
+						<a href="./viewtopic.php?f=1&amp;t=68070&amp;p=1067918#p1067918"><img src="./styles/rinDark/imageset/icon_topic_latest.gif" width="18" height="9" alt="View the latest post" title="View the latest post" /></a>
+					</p>
+				</td>
+			</tr>
+
+		
+
+
+			<tr>
+				<td class="row4" width="25" align="center"><img src="./styles/rinDark/imageset/topic_read.png" width="31" height="27" alt="No unread posts" title="No unread posts" /></td>
+				
+				<td class="row1">
+					<!--  --><a title="Posted: Friday, 10 Jul 2015, 16:39" href="./viewtopic.php?f=1&amp;t=68305" class="topictitle"> Принудительное соединение с сервером.</a>
+					
+				</td>
+				<td class="row2" width="50" align="center"><p class="topicdetails">0</p></td>
+				<td class="row1" width="130" align="center"><p class="topicauthor"><a href="./memberlist.php?mode=viewprofile&amp;u=566562">Quilly</a></p></td>
+				<td class="row2" width="50" align="center"><p class="topicdetails">4607</p></td>
+				<td class="row1" width="140" align="center">
+					<p class="topicdetails" style="white-space: nowrap;">Friday, 10 Jul 2015, 16:39</p>
+					<p class="topicdetails"><a href="./memberlist.php?mode=viewprofile&amp;u=566562">Quilly</a>
+						<a href="./viewtopic.php?f=1&amp;t=68305&amp;p=1078244#p1078244"><img src="./styles/rinDark/imageset/icon_topic_latest.gif" width="18" height="9" alt="View the latest post" title="View the latest post" /></a>
+					</p>
+				</td>
+			</tr>
+
+		
+
+
+			<tr>
+				<td class="row4" width="25" align="center"><img src="./styles/rinDark/imageset/topic_read.png" width="31" height="27" alt="No unread posts" title="No unread posts" /></td>
+				
+				<td class="row1">
+					<!--  --><a title="Posted: Saturday, 21 Feb 2015, 15:48" href="./viewtopic.php?f=1&amp;t=67200" class="topictitle"> Why not add a Flasher rank Developers?</a>
+					
+				</td>
+				<td class="row2" width="50" align="center"><p class="topicdetails">3</p></td>
+				<td class="row1" width="130" align="center"><p class="topicauthor"><a href="./memberlist.php?mode=viewprofile&amp;u=519175">smurfavr</a></p></td>
+				<td class="row2" width="50" align="center"><p class="topicdetails">7331</p></td>
+				<td class="row1" width="140" align="center">
+					<p class="topicdetails" style="white-space: nowrap;">Sunday, 15 Mar 2015, 00:54</p>
+					<p class="topicdetails"><a href="./memberlist.php?mode=viewprofile&amp;u=519175">smurfavr</a>
+						<a href="./viewtopic.php?f=1&amp;t=67200&amp;p=1025915#p1025915"><img src="./styles/rinDark/imageset/icon_topic_latest.gif" width="18" height="9" alt="View the latest post" title="View the latest post" /></a>
+					</p>
+				</td>
+			</tr>
+
+		
+
+
+			<tr>
+				<td class="row4" width="25" align="center"><img src="./styles/rinDark/imageset/topic_read.png" width="31" height="27" alt="No unread posts" title="No unread posts" /></td>
+				
+				<td class="row1">
+					<!--  --><a title="Posted: Thursday, 27 Jun 2013, 04:47" href="./viewtopic.php?f=1&amp;t=63209" class="topictitle"> Free MasterServer on PHP</a>
+					
+				</td>
+				<td class="row2" width="50" align="center"><p class="topicdetails">3</p></td>
+				<td class="row1" width="130" align="center"><p class="topicauthor"><a href="./memberlist.php?mode=viewprofile&amp;u=507432">Stolenko</a></p></td>
+				<td class="row2" width="50" align="center"><p class="topicdetails">9758</p></td>
+				<td class="row1" width="140" align="center">
+					<p class="topicdetails" style="white-space: nowrap;">Monday, 18 Aug 2014, 05:30</p>
+					<p class="topicdetails"><a href="./memberlist.php?mode=viewprofile&amp;u=507432">Stolenko</a>
+						<a href="./viewtopic.php?f=1&amp;t=63209&amp;p=939780#p939780"><img src="./styles/rinDark/imageset/icon_topic_latest.gif" width="18" height="9" alt="View the latest post" title="View the latest post" /></a>
+					</p>
+				</td>
+			</tr>
+
+		
+
+
+			<tr>
+				<td class="row4" width="25" align="center"><img src="./styles/rinDark/imageset/topic_read.png" width="31" height="27" alt="No unread posts" title="No unread posts" /></td>
+				
+				<td class="row1">
+					<!--  --><a title="Posted: Sunday, 13 Apr 2014, 14:03" href="./viewtopic.php?f=1&amp;t=64523" class="topictitle"> Ищем толковых людей в команду</a>
+					
+				</td>
+				<td class="row2" width="50" align="center"><p class="topicdetails">0</p></td>
+				<td class="row1" width="130" align="center"><p class="topicauthor"><a href="./memberlist.php?mode=viewprofile&amp;u=528023">vitaxa93</a></p></td>
+				<td class="row2" width="50" align="center"><p class="topicdetails">4414</p></td>
+				<td class="row1" width="140" align="center">
+					<p class="topicdetails" style="white-space: nowrap;">Sunday, 13 Apr 2014, 14:03</p>
+					<p class="topicdetails"><a href="./memberlist.php?mode=viewprofile&amp;u=528023">vitaxa93</a>
+						<a href="./viewtopic.php?f=1&amp;t=64523&amp;p=904367#p904367"><img src="./styles/rinDark/imageset/icon_topic_latest.gif" width="18" height="9" alt="View the latest post" title="View the latest post" /></a>
+					</p>
+				</td>
+			</tr>
+
+		
+
+
+			<tr>
+				<td class="row4" width="25" align="center"><img src="./styles/rinDark/imageset/topic_read.png" width="31" height="27" alt="No unread posts" title="No unread posts" /></td>
+				
+				<td class="row1">
+					<!--  --><a title="Posted: Friday, 06 Dec 2013, 20:13" href="./viewtopic.php?f=1&amp;t=63909" class="topictitle"> Продам топ cs-monitor.ru</a>
+					
+				</td>
+				<td class="row2" width="50" align="center"><p class="topicdetails">0</p></td>
+				<td class="row1" width="130" align="center"><p class="topicauthor"><a href="./memberlist.php?mode=viewprofile&amp;u=355308">rin*~VoV~</a></p></td>
+				<td class="row2" width="50" align="center"><p class="topicdetails">4417</p></td>
+				<td class="row1" width="140" align="center">
+					<p class="topicdetails" style="white-space: nowrap;">Friday, 06 Dec 2013, 20:13</p>
+					<p class="topicdetails"><a href="./memberlist.php?mode=viewprofile&amp;u=355308">rin*~VoV~</a>
+						<a href="./viewtopic.php?f=1&amp;t=63909&amp;p=875491#p875491"><img src="./styles/rinDark/imageset/icon_topic_latest.gif" width="18" height="9" alt="View the latest post" title="View the latest post" /></a>
+					</p>
+				</td>
+			</tr>
+
+		
+
+
+			<tr>
+				<td class="row4" width="25" align="center"><img src="./styles/rinDark/imageset/topic_read.png" width="31" height="27" alt="No unread posts" title="No unread posts" /></td>
+				
+				<td class="row1">
+					<!--  --><a title="Posted: Wednesday, 03 Jul 2013, 17:30" href="./viewtopic.php?f=1&amp;t=63242" class="topictitle"> Мир фантастики (Журнал) Июль</a>
+					
+				</td>
+				<td class="row2" width="50" align="center"><p class="topicdetails">1</p></td>
+				<td class="row1" width="130" align="center"><p class="topicauthor"><a href="./memberlist.php?mode=viewprofile&amp;u=507856">Devo</a></p></td>
+				<td class="row2" width="50" align="center"><p class="topicdetails">4824</p></td>
+				<td class="row1" width="140" align="center">
+					<p class="topicdetails" style="white-space: nowrap;">Friday, 01 Nov 2013, 07:59</p>
+					<p class="topicdetails"><a href="./memberlist.php?mode=viewprofile&amp;u=514518">jack19881011</a>
+						<a href="./viewtopic.php?f=1&amp;t=63242&amp;p=862005#p862005"><img src="./styles/rinDark/imageset/icon_topic_latest.gif" width="18" height="9" alt="View the latest post" title="View the latest post" /></a>
+					</p>
+				</td>
+			</tr>
+
+		
+
+
+			<tr>
+				<td class="row4" width="25" align="center"><img src="./styles/rinDark/imageset/topic_read_hot.png" width="31" height="27" alt="No unread posts" title="No unread posts" /></td>
+				
+				<td class="row1">
+					<!--  --><a title="Posted: Saturday, 04 Feb 2012, 19:24" href="./viewtopic.php?f=1&amp;t=60683" class="topictitle"> Приятно снова видет РИН!!!</a>
+					
+						<p class="gensmall"> [ <img src="./styles/rinDark/imageset/icon_post_target.gif" width="12" height="9" alt="Go to page" title="Go to page" />Go to page: <a href="./viewtopic.php?f=1&amp;t=60683">1</a><span class="page-dots"> ... </span><a href="./viewtopic.php?f=1&amp;t=60683&amp;start=45">4</a><span class="page-sep">, </span><a href="./viewtopic.php?f=1&amp;t=60683&amp;start=60">5</a><span class="page-sep">, </span><a href="./viewtopic.php?f=1&amp;t=60683&amp;start=75">6</a> ] </p>
+					
+				</td>
+				<td class="row2" width="50" align="center"><p class="topicdetails">81</p></td>
+				<td class="row1" width="130" align="center"><p class="topicauthor"><a href="./memberlist.php?mode=viewprofile&amp;u=456291">Bronto</a></p></td>
+				<td class="row2" width="50" align="center"><p class="topicdetails">26015</p></td>
+				<td class="row1" width="140" align="center">
+					<p class="topicdetails" style="white-space: nowrap;">Wednesday, 25 Sep 2013, 04:32</p>
+					<p class="topicdetails"><a href="./memberlist.php?mode=viewprofile&amp;u=512858">ashleyco</a>
+						<a href="./viewtopic.php?f=1&amp;t=60683&amp;p=853394#p853394"><img src="./styles/rinDark/imageset/icon_topic_latest.gif" width="18" height="9" alt="View the latest post" title="View the latest post" /></a>
+					</p>
+				</td>
+			</tr>
+
+		
+
+
+			<tr>
+				<td class="row4" width="25" align="center"><img src="./styles/rinDark/imageset/topic_read.png" width="31" height="27" alt="No unread posts" title="No unread posts" /></td>
+				
+				<td class="row1">
+					<!--  --><a title="Posted: Sunday, 21 Jul 2013, 22:24" href="./viewtopic.php?f=1&amp;t=63321" class="topictitle"> Сортировка серверов в клиенте</a>
+					
+				</td>
+				<td class="row2" width="50" align="center"><p class="topicdetails">0</p></td>
+				<td class="row1" width="130" align="center"><p class="topicauthor"><a href="./memberlist.php?mode=viewprofile&amp;u=505616">_pHabb</a></p></td>
+				<td class="row2" width="50" align="center"><p class="topicdetails">4085</p></td>
+				<td class="row1" width="140" align="center">
+					<p class="topicdetails" style="white-space: nowrap;">Sunday, 21 Jul 2013, 22:24</p>
+					<p class="topicdetails"><a href="./memberlist.php?mode=viewprofile&amp;u=505616">_pHabb</a>
+						<a href="./viewtopic.php?f=1&amp;t=63321&amp;p=839174#p839174"><img src="./styles/rinDark/imageset/icon_topic_latest.gif" width="18" height="9" alt="View the latest post" title="View the latest post" /></a>
+					</p>
+				</td>
+			</tr>
+
+		
+
+
+			<tr>
+				<td class="row4" width="25" align="center"><img src="./styles/rinDark/imageset/topic_read.png" width="31" height="27" alt="No unread posts" title="No unread posts" /></td>
+				
+				<td class="row1">
+					<!--  --><a title="Posted: Friday, 14 Jun 2013, 18:50" href="./viewtopic.php?f=1&amp;t=63159" class="topictitle"> Скучаю за вами Rin.ru</a>
+					
+				</td>
+				<td class="row2" width="50" align="center"><p class="topicdetails">1</p></td>
+				<td class="row1" width="130" align="center"><p class="topicauthor"><a href="./memberlist.php?mode=viewprofile&amp;u=456291">Bronto</a></p></td>
+				<td class="row2" width="50" align="center"><p class="topicdetails">4336</p></td>
+				<td class="row1" width="140" align="center">
+					<p class="topicdetails" style="white-space: nowrap;">Saturday, 22 Jun 2013, 15:17</p>
+					<p class="topicdetails"><a href="./memberlist.php?mode=viewprofile&amp;u=346669">Ka6aH4uk</a>
+						<a href="./viewtopic.php?f=1&amp;t=63159&amp;p=834191#p834191"><img src="./styles/rinDark/imageset/icon_topic_latest.gif" width="18" height="9" alt="View the latest post" title="View the latest post" /></a>
+					</p>
+				</td>
+			</tr>
+
+		
+
+
+			<tr>
+				<td class="row4" width="25" align="center"><img src="./styles/rinDark/imageset/topic_read.png" width="31" height="27" alt="No unread posts" title="No unread posts" /></td>
+				
+				<td class="row1">
+					<!--  --><a title="Posted: Friday, 14 Jun 2013, 17:46" href="./viewtopic.php?f=1&amp;t=63158" class="topictitle"> Premium Game Legend</a>
+					
+				</td>
+				<td class="row2" width="50" align="center"><p class="topicdetails">0</p></td>
+				<td class="row1" width="130" align="center"><p class="topicauthor"><a href="./memberlist.php?mode=viewprofile&amp;u=506791">Ken_Max</a></p></td>
+				<td class="row2" width="50" align="center"><p class="topicdetails">4650</p></td>
+				<td class="row1" width="140" align="center">
+					<p class="topicdetails" style="white-space: nowrap;">Friday, 14 Jun 2013, 17:46</p>
+					<p class="topicdetails"><a href="./memberlist.php?mode=viewprofile&amp;u=506791">Ken_Max</a>
+						<a href="./viewtopic.php?f=1&amp;t=63158&amp;p=833375#p833375"><img src="./styles/rinDark/imageset/icon_topic_latest.gif" width="18" height="9" alt="View the latest post" title="View the latest post" /></a>
+					</p>
+				</td>
+			</tr>
+
+		
+
+
+			<tr>
+				<td class="row4" width="25" align="center"><img src="./styles/rinDark/imageset/topic_read.png" width="31" height="27" alt="No unread posts" title="No unread posts" /></td>
+				
+				<td class="row1">
+					<!--  --><a title="Posted: Saturday, 27 Apr 2013, 10:42" href="./viewtopic.php?f=1&amp;t=62974" class="topictitle"> revLoader исходный код программы</a>
+					
+				</td>
+				<td class="row2" width="50" align="center"><p class="topicdetails">0</p></td>
+				<td class="row1" width="130" align="center"><p class="topicauthor"><a href="./memberlist.php?mode=viewprofile&amp;u=504423">kadet.89</a></p></td>
+				<td class="row2" width="50" align="center"><p class="topicdetails">4801</p></td>
+				<td class="row1" width="140" align="center">
+					<p class="topicdetails" style="white-space: nowrap;">Saturday, 27 Apr 2013, 10:42</p>
+					<p class="topicdetails"><a href="./memberlist.php?mode=viewprofile&amp;u=504423">kadet.89</a>
+						<a href="./viewtopic.php?f=1&amp;t=62974&amp;p=825530#p825530"><img src="./styles/rinDark/imageset/icon_topic_latest.gif" width="18" height="9" alt="View the latest post" title="View the latest post" /></a>
+					</p>
+				</td>
+			</tr>
+
+		
+
+
+			<tr>
+				<td class="row4" width="25" align="center"><img src="./styles/rinDark/imageset/topic_read.png" width="31" height="27" alt="No unread posts" title="No unread posts" /></td>
+				
+				<td class="row1">
+					<!--  --><a title="Posted: Monday, 15 Apr 2013, 11:30" href="./viewtopic.php?f=1&amp;t=62929" class="topictitle"> 178.168.55.190:27019 - • Боевой Народ • [нужны админы]</a>
+					
+				</td>
+				<td class="row2" width="50" align="center"><p class="topicdetails">0</p></td>
+				<td class="row1" width="130" align="center"><p class="topicauthor"><a href="./memberlist.php?mode=viewprofile&amp;u=503941">serveresl</a></p></td>
+				<td class="row2" width="50" align="center"><p class="topicdetails">4467</p></td>
+				<td class="row1" width="140" align="center">
+					<p class="topicdetails" style="white-space: nowrap;">Monday, 15 Apr 2013, 11:30</p>
+					<p class="topicdetails"><a href="./memberlist.php?mode=viewprofile&amp;u=503941">serveresl</a>
+						<a href="./viewtopic.php?f=1&amp;t=62929&amp;p=823509#p823509"><img src="./styles/rinDark/imageset/icon_topic_latest.gif" width="18" height="9" alt="View the latest post" title="View the latest post" /></a>
+					</p>
+				</td>
+			</tr>
+
+		
+
+
+			<tr>
+				<td class="row4" width="25" align="center"><img src="./styles/rinDark/imageset/topic_read.png" width="31" height="27" alt="No unread posts" title="No unread posts" /></td>
+				
+				<td class="row1">
+					<!--  --><a title="Posted: Thursday, 04 Apr 2013, 06:08" href="./viewtopic.php?f=1&amp;t=62899" class="topictitle"> манифесты и ключи к играм со стима</a>
+					
+				</td>
+				<td class="row2" width="50" align="center"><p class="topicdetails">1</p></td>
+				<td class="row1" width="130" align="center"><p class="topicauthor"><a href="./memberlist.php?mode=viewprofile&amp;u=503145">Sarabash81</a></p></td>
+				<td class="row2" width="50" align="center"><p class="topicdetails">5423</p></td>
+				<td class="row1" width="140" align="center">
+					<p class="topicdetails" style="white-space: nowrap;">Friday, 05 Apr 2013, 14:29</p>
+					<p class="topicdetails"><a href="./memberlist.php?mode=viewprofile&amp;u=503145">Sarabash81</a>
+						<a href="./viewtopic.php?f=1&amp;t=62899&amp;p=821781#p821781"><img src="./styles/rinDark/imageset/icon_topic_latest.gif" width="18" height="9" alt="View the latest post" title="View the latest post" /></a>
+					</p>
+				</td>
+			</tr>
+
+		
+
+
+			<tr>
+				<td class="row4" width="25" align="center"><img src="./styles/rinDark/imageset/topic_read.png" width="31" height="27" alt="No unread posts" title="No unread posts" /></td>
+				
+				<td class="row1">
+					<!--  --><b>Poll: </b> <a title="Posted: Monday, 11 Apr 2011, 20:20" href="./viewtopic.php?f=1&amp;t=59221" class="topictitle"><span style="color:#BF0000;">[</span><span style="color:#BF0000;font-size: 0.9em;">Important</span><span style="color:#BF0000;">]</span> Cracked Steam - жертва конфликта! Акция протеста</a>
+					
+				</td>
+				<td class="row2" width="50" align="center"><p class="topicdetails">6</p></td>
+				<td class="row1" width="130" align="center"><p class="topicauthor"><a href="./memberlist.php?mode=viewprofile&amp;u=374898">Anti-Steam</a></p></td>
+				<td class="row2" width="50" align="center"><p class="topicdetails">9108</p></td>
+				<td class="row1" width="140" align="center">
+					<p class="topicdetails" style="white-space: nowrap;">Friday, 18 Jan 2013, 09:59</p>
+					<p class="topicdetails"><a href="./memberlist.php?mode=viewprofile&amp;u=499991">Yegor222</a>
+						<a href="./viewtopic.php?f=1&amp;t=59221&amp;p=809531#p809531"><img src="./styles/rinDark/imageset/icon_topic_latest.gif" width="18" height="9" alt="View the latest post" title="View the latest post" /></a>
+					</p>
+				</td>
+			</tr>
+
+		
+
+
+			<tr>
+				<td class="row4" width="25" align="center"><img src="./styles/rinDark/imageset/topic_read.png" width="31" height="27" alt="No unread posts" title="No unread posts" /></td>
+				
+				<td class="row1">
+					<!--  --><a title="Posted: Thursday, 25 Oct 2012, 15:57" href="./viewtopic.php?f=1&amp;t=61946" class="topictitle"> Теперь каждый может создать свой сервер</a>
+					
+				</td>
+				<td class="row2" width="50" align="center"><p class="topicdetails">0</p></td>
+				<td class="row1" width="130" align="center"><p class="topicauthor"><a href="./memberlist.php?mode=viewprofile&amp;u=496165">Aleks70694</a></p></td>
+				<td class="row2" width="50" align="center"><p class="topicdetails">4951</p></td>
+				<td class="row1" width="140" align="center">
+					<p class="topicdetails" style="white-space: nowrap;">Thursday, 25 Oct 2012, 15:57</p>
+					<p class="topicdetails"><a href="./memberlist.php?mode=viewprofile&amp;u=496165">Aleks70694</a>
+						<a href="./viewtopic.php?f=1&amp;t=61946&amp;p=796239#p796239"><img src="./styles/rinDark/imageset/icon_topic_latest.gif" width="18" height="9" alt="View the latest post" title="View the latest post" /></a>
+					</p>
+				</td>
+			</tr>
+
+		
+
+
+			<tr>
+				<td class="row4" width="25" align="center"><img src="./styles/rinDark/imageset/topic_read.png" width="31" height="27" alt="No unread posts" title="No unread posts" /></td>
+				
+				<td class="row1">
+					<!--  --><a title="Posted: Sunday, 14 Oct 2012, 08:55" href="./viewtopic.php?f=1&amp;t=61904" class="topictitle"> Sell origin account</a>
+					
+				</td>
+				<td class="row2" width="50" align="center"><p class="topicdetails">0</p></td>
+				<td class="row1" width="130" align="center"><p class="topicauthor"><a href="./memberlist.php?mode=viewprofile&amp;u=433742">tomyk666</a></p></td>
+				<td class="row2" width="50" align="center"><p class="topicdetails">4804</p></td>
+				<td class="row1" width="140" align="center">
+					<p class="topicdetails" style="white-space: nowrap;">Sunday, 14 Oct 2012, 08:55</p>
+					<p class="topicdetails"><a href="./memberlist.php?mode=viewprofile&amp;u=433742">tomyk666</a>
+						<a href="./viewtopic.php?f=1&amp;t=61904&amp;p=795184#p795184"><img src="./styles/rinDark/imageset/icon_topic_latest.gif" width="18" height="9" alt="View the latest post" title="View the latest post" /></a>
+					</p>
+				</td>
+			</tr>
+
+		
+
+
+			<tr>
+				<td class="row4" width="25" align="center"><img src="./styles/rinDark/imageset/topic_read.png" width="31" height="27" alt="No unread posts" title="No unread posts" /></td>
+				
+				<td class="row1">
+					<!--  --><a title="Posted: Wednesday, 10 Oct 2012, 22:58" href="./viewtopic.php?f=1&amp;t=61893" class="topictitle"> Эмулирование Steam игры</a>
+					
+				</td>
+				<td class="row2" width="50" align="center"><p class="topicdetails">0</p></td>
+				<td class="row1" width="130" align="center"><p class="topicauthor"><a href="./memberlist.php?mode=viewprofile&amp;u=495452">San Francisco</a></p></td>
+				<td class="row2" width="50" align="center"><p class="topicdetails">5524</p></td>
+				<td class="row1" width="140" align="center">
+					<p class="topicdetails" style="white-space: nowrap;">Wednesday, 10 Oct 2012, 22:58</p>
+					<p class="topicdetails"><a href="./memberlist.php?mode=viewprofile&amp;u=495452">San Francisco</a>
+						<a href="./viewtopic.php?f=1&amp;t=61893&amp;p=794790#p794790"><img src="./styles/rinDark/imageset/icon_topic_latest.gif" width="18" height="9" alt="View the latest post" title="View the latest post" /></a>
+					</p>
+				</td>
+			</tr>
+
+		
+
+
+			<tr>
+				<td class="row4" width="25" align="center"><img src="./styles/rinDark/imageset/topic_read.png" width="31" height="27" alt="No unread posts" title="No unread posts" /></td>
+				
+				<td class="row1">
+					<!--  --><a title="Posted: Thursday, 20 Sep 2012, 08:27" href="./viewtopic.php?f=1&amp;t=61828" class="topictitle"> Бкм адм</a>
+					
+				</td>
+				<td class="row2" width="50" align="center"><p class="topicdetails">0</p></td>
+				<td class="row1" width="130" align="center"><p class="topicauthor"><a href="./memberlist.php?mode=viewprofile&amp;u=494402">vasya20122</a></p></td>
+				<td class="row2" width="50" align="center"><p class="topicdetails">4133</p></td>
+				<td class="row1" width="140" align="center">
+					<p class="topicdetails" style="white-space: nowrap;">Thursday, 20 Sep 2012, 08:27</p>
+					<p class="topicdetails"><a href="./memberlist.php?mode=viewprofile&amp;u=494402">vasya20122</a>
+						<a href="./viewtopic.php?f=1&amp;t=61828&amp;p=792970#p792970"><img src="./styles/rinDark/imageset/icon_topic_latest.gif" width="18" height="9" alt="View the latest post" title="View the latest post" /></a>
+					</p>
+				</td>
+			</tr>
+
+		
+
+
+			<tr>
+				<td class="row4" width="25" align="center"><img src="./styles/rinDark/imageset/topic_read.png" width="31" height="27" alt="No unread posts" title="No unread posts" /></td>
+				
+				<td class="row1">
+					<!--  --><a title="Posted: Saturday, 12 May 2012, 20:35" href="./viewtopic.php?f=1&amp;t=61228" class="topictitle"> Куплю Master Server</a>
+					
+				</td>
+				<td class="row2" width="50" align="center"><p class="topicdetails">1</p></td>
+				<td class="row1" width="130" align="center"><p class="topicauthor"><a href="./memberlist.php?mode=viewprofile&amp;u=486358">moskva177rus</a></p></td>
+				<td class="row2" width="50" align="center"><p class="topicdetails">5759</p></td>
+				<td class="row1" width="140" align="center">
+					<p class="topicdetails" style="white-space: nowrap;">Thursday, 06 Sep 2012, 12:15</p>
+					<p class="topicdetails"><a href="./memberlist.php?mode=viewprofile&amp;u=472977">Nardamon</a>
+						<a href="./viewtopic.php?f=1&amp;t=61228&amp;p=791640#p791640"><img src="./styles/rinDark/imageset/icon_topic_latest.gif" width="18" height="9" alt="View the latest post" title="View the latest post" /></a>
+					</p>
+				</td>
+			</tr>
+
+		
+
+
+			<tr>
+				<td class="row4" width="25" align="center"><img src="./styles/rinDark/imageset/topic_read.png" width="31" height="27" alt="No unread posts" title="No unread posts" /></td>
+				
+				<td class="row1">
+					<!--  --><a title="Posted: Friday, 30 Mar 2012, 04:31" href="./viewtopic.php?f=1&amp;t=60948" class="topictitle"> Проблема с запуском Garry's Mod 13 с помощью RevEmu</a>
+					
+				</td>
+				<td class="row2" width="50" align="center"><p class="topicdetails">0</p></td>
+				<td class="row1" width="130" align="center"><p class="topicauthor"><a href="./memberlist.php?mode=viewprofile&amp;u=483484">ilyadud</a></p></td>
+				<td class="row2" width="50" align="center"><p class="topicdetails">6835</p></td>
+				<td class="row1" width="140" align="center">
+					<p class="topicdetails" style="white-space: nowrap;">Friday, 30 Mar 2012, 04:31</p>
+					<p class="topicdetails"><a href="./memberlist.php?mode=viewprofile&amp;u=483484">ilyadud</a>
+						<a href="./viewtopic.php?f=1&amp;t=60948&amp;p=775765#p775765"><img src="./styles/rinDark/imageset/icon_topic_latest.gif" width="18" height="9" alt="View the latest post" title="View the latest post" /></a>
+					</p>
+				</td>
+			</tr>
+
+		
+
+
+			<tr>
+				<td class="row4" width="25" align="center"><img src="./styles/rinDark/imageset/topic_read.png" width="31" height="27" alt="No unread posts" title="No unread posts" /></td>
+				
+				<td class="row1">
+					<!--  --><a title="Posted: Friday, 05 Aug 2011, 20:28" href="./viewtopic.php?f=1&amp;t=60016" class="topictitle"> Как добавить свой выделенный сервер в Мастерсервер?</a>
+					
+				</td>
+				<td class="row2" width="50" align="center"><p class="topicdetails">1</p></td>
+				<td class="row1" width="130" align="center"><p class="topicauthor"><a href="./memberlist.php?mode=viewprofile&amp;u=474555">maximot</a></p></td>
+				<td class="row2" width="50" align="center"><p class="topicdetails">7389</p></td>
+				<td class="row1" width="140" align="center">
+					<p class="topicdetails" style="white-space: nowrap;">Saturday, 04 Feb 2012, 10:20</p>
+					<p class="topicdetails"><a href="./memberlist.php?mode=viewprofile&amp;u=445793">tarelka95</a>
+						<a href="./viewtopic.php?f=1&amp;t=60016&amp;p=771219#p771219"><img src="./styles/rinDark/imageset/icon_topic_latest.gif" width="18" height="9" alt="View the latest post" title="View the latest post" /></a>
+					</p>
+				</td>
+			</tr>
+
+		
+
+
+			<tr>
+				<td class="row4" width="25" align="center"><img src="./styles/rinDark/imageset/topic_read.png" width="31" height="27" alt="No unread posts" title="No unread posts" /></td>
+				
+				<td class="row1">
+					<!--  --><a title="Posted: Friday, 07 Oct 2011, 15:31" href="./viewtopic.php?f=1&amp;t=60439" class="topictitle"> Вымирание</a>
+					
+				</td>
+				<td class="row2" width="50" align="center"><p class="topicdetails">3</p></td>
+				<td class="row1" width="130" align="center"><p class="topicauthor"><a href="./memberlist.php?mode=viewprofile&amp;u=456291">Bronto</a></p></td>
+				<td class="row2" width="50" align="center"><p class="topicdetails">5159</p></td>
+				<td class="row1" width="140" align="center">
+					<p class="topicdetails" style="white-space: nowrap;">Friday, 07 Oct 2011, 19:54</p>
+					<p class="topicdetails"><a href="./memberlist.php?mode=viewprofile&amp;u=456291">Bronto</a>
+						<a href="./viewtopic.php?f=1&amp;t=60439&amp;p=765128#p765128"><img src="./styles/rinDark/imageset/icon_topic_latest.gif" width="18" height="9" alt="View the latest post" title="View the latest post" /></a>
+					</p>
+				</td>
+			</tr>
+
+		
+
+
+			<tr>
+				<td class="row4" width="25" align="center"><img src="./styles/rinDark/imageset/topic_read.png" width="31" height="27" alt="No unread posts" title="No unread posts" /></td>
+				
+				<td class="row1">
+					<!--  --><a title="Posted: Wednesday, 05 Oct 2011, 11:23" href="./viewtopic.php?f=1&amp;t=60416" class="topictitle"> Ddos-атака</a>
+					
+				</td>
+				<td class="row2" width="50" align="center"><p class="topicdetails">2</p></td>
+				<td class="row1" width="130" align="center"><p class="topicauthor"><a href="./memberlist.php?mode=viewprofile&amp;u=470958">AbbissineC</a></p></td>
+				<td class="row2" width="50" align="center"><p class="topicdetails">5198</p></td>
+				<td class="row1" width="140" align="center">
+					<p class="topicdetails" style="white-space: nowrap;">Friday, 07 Oct 2011, 07:40</p>
+					<p class="topicdetails"><a href="./memberlist.php?mode=viewprofile&amp;u=11311" style="color: #ACBFAC;" class="username-coloured">VORTEX</a>
+						<a href="./viewtopic.php?f=1&amp;t=60416&amp;p=765016#p765016"><img src="./styles/rinDark/imageset/icon_topic_latest.gif" width="18" height="9" alt="View the latest post" title="View the latest post" /></a>
+					</p>
+				</td>
+			</tr>
+
+		
+
+
+			<tr>
+				<td class="row4" width="25" align="center"><img src="./styles/rinDark/imageset/topic_read.png" width="31" height="27" alt="No unread posts" title="No unread posts" /></td>
+				
+				<td class="row1">
+					<!--  --><a title="Posted: Friday, 16 Sep 2011, 14:05" href="./viewtopic.php?f=1&amp;t=60264" class="topictitle"><span style="color:#BFBFBF;">[</span><span style="color:#BFBFBF;font-size: 0.9em;">Question</span><span style="color:#BFBFBF;">]</span> Need help from you Comrades (www.Plati.ru)</a>
+					
+				</td>
+				<td class="row2" width="50" align="center"><p class="topicdetails">5</p></td>
+				<td class="row1" width="130" align="center"><p class="topicauthor"><a href="./memberlist.php?mode=viewprofile&amp;u=288500">Klasn</a></p></td>
+				<td class="row2" width="50" align="center"><p class="topicdetails">6969</p></td>
+				<td class="row1" width="140" align="center">
+					<p class="topicdetails" style="white-space: nowrap;">Monday, 26 Sep 2011, 19:37</p>
+					<p class="topicdetails"><a href="./memberlist.php?mode=viewprofile&amp;u=266572">Slyck</a>
+						<a href="./viewtopic.php?f=1&amp;t=60264&amp;p=763535#p763535"><img src="./styles/rinDark/imageset/icon_topic_latest.gif" width="18" height="9" alt="View the latest post" title="View the latest post" /></a>
+					</p>
+				</td>
+			</tr>
+
+		
+
+
+			<tr>
+				<td class="row4" width="25" align="center"><img src="./styles/rinDark/imageset/topic_read_locked.png" width="31" height="27" alt="This topic is locked, you cannot edit posts or make further replies." title="This topic is locked, you cannot edit posts or make further replies." /></td>
+				
+				<td class="row1">
+					<!--  --><a title="Posted: Tuesday, 14 Jun 2011, 17:11" href="./viewtopic.php?f=1&amp;t=59672" class="topictitle"> ПОМОГИТЕ КТО МОЖЕТ!!!!!!!</a>
+					
+				</td>
+				<td class="row2" width="50" align="center"><p class="topicdetails">4</p></td>
+				<td class="row1" width="130" align="center"><p class="topicauthor"><a href="./memberlist.php?mode=viewprofile&amp;u=471422">Еагений</a></p></td>
+				<td class="row2" width="50" align="center"><p class="topicdetails">5965</p></td>
+				<td class="row1" width="140" align="center">
+					<p class="topicdetails" style="white-space: nowrap;">Monday, 04 Jul 2011, 17:27</p>
+					<p class="topicdetails"><a href="./memberlist.php?mode=viewprofile&amp;u=130724" style="color: #ACBFAC;" class="username-coloured">JOOP !™</a>
+						<a href="./viewtopic.php?f=1&amp;t=59672&amp;p=751534#p751534"><img src="./styles/rinDark/imageset/icon_topic_latest.gif" width="18" height="9" alt="View the latest post" title="View the latest post" /></a>
+					</p>
+				</td>
+			</tr>
+
+		
+
+
+			<tr>
+				<td class="row4" width="25" align="center"><img src="./styles/rinDark/imageset/topic_read.png" width="31" height="27" alt="No unread posts" title="No unread posts" /></td>
+				
+				<td class="row1">
+					<!--  --><a title="Posted: Thursday, 02 Jun 2011, 16:34" href="./viewtopic.php?f=1&amp;t=59575" class="topictitle"><span style="color:#BFBFBF;">[</span><span style="color:#BFBFBF;font-size: 0.9em;">Request</span><span style="color:#BFBFBF;">]</span> Небольшая просьба</a>
+					
+				</td>
+				<td class="row2" width="50" align="center"><p class="topicdetails">0</p></td>
+				<td class="row1" width="130" align="center"><p class="topicauthor"><a href="./memberlist.php?mode=viewprofile&amp;u=463482">Dante3000</a></p></td>
+				<td class="row2" width="50" align="center"><p class="topicdetails">5258</p></td>
+				<td class="row1" width="140" align="center">
+					<p class="topicdetails" style="white-space: nowrap;">Thursday, 02 Jun 2011, 16:34</p>
+					<p class="topicdetails"><a href="./memberlist.php?mode=viewprofile&amp;u=463482">Dante3000</a>
+						<a href="./viewtopic.php?f=1&amp;t=59575&amp;p=746544#p746544"><img src="./styles/rinDark/imageset/icon_topic_latest.gif" width="18" height="9" alt="View the latest post" title="View the latest post" /></a>
+					</p>
+				</td>
+			</tr>
+
+		
+
+
+			<tr>
+				<td class="row4" width="25" align="center"><img src="./styles/rinDark/imageset/topic_read.png" width="31" height="27" alt="No unread posts" title="No unread posts" /></td>
+				
+				<td class="row1">
+					<!--  --><a title="Posted: Sunday, 01 May 2011, 18:45" href="./viewtopic.php?f=1&amp;t=59385" class="topictitle"> Re: вов опять отписался в спаме..</a>
+					
+				</td>
+				<td class="row2" width="50" align="center"><p class="topicdetails">4</p></td>
+				<td class="row1" width="130" align="center"><p class="topicauthor"><a href="./memberlist.php?mode=viewprofile&amp;u=355308">rin*~VoV~</a></p></td>
+				<td class="row2" width="50" align="center"><p class="topicdetails">5712</p></td>
+				<td class="row1" width="140" align="center">
+					<p class="topicdetails" style="white-space: nowrap;">Monday, 02 May 2011, 09:29</p>
+					<p class="topicdetails"><a href="./memberlist.php?mode=viewprofile&amp;u=355308">rin*~VoV~</a>
+						<a href="./viewtopic.php?f=1&amp;t=59385&amp;p=742949#p742949"><img src="./styles/rinDark/imageset/icon_topic_latest.gif" width="18" height="9" alt="View the latest post" title="View the latest post" /></a>
+					</p>
+				</td>
+			</tr>
+
+		
+
+
+			<tr>
+				<td class="row4" width="25" align="center"><img src="./styles/rinDark/imageset/topic_read.png" width="31" height="27" alt="No unread posts" title="No unread posts" /></td>
+				
+				<td class="row1">
+					<!--  --><a title="Posted: Friday, 01 Oct 2010, 20:14" href="./viewtopic.php?f=1&amp;t=57586" class="topictitle"><span style="color:#25BCBC;">[</span><span style="color:#25BCBC;font-size: 0.9em;">Release</span><span style="color:#25BCBC;">]</span> .net Hlds Launcher</a>
+					
+				</td>
+				<td class="row2" width="50" align="center"><p class="topicdetails">13</p></td>
+				<td class="row1" width="130" align="center"><p class="topicauthor"><a href="./memberlist.php?mode=viewprofile&amp;u=410334">TRiV07</a></p></td>
+				<td class="row2" width="50" align="center"><p class="topicdetails">9620</p></td>
+				<td class="row1" width="140" align="center">
+					<p class="topicdetails" style="white-space: nowrap;">Tuesday, 26 Apr 2011, 22:14</p>
+					<p class="topicdetails"><a href="./memberlist.php?mode=viewprofile&amp;u=410334">TRiV07</a>
+						<a href="./viewtopic.php?f=1&amp;t=57586&amp;p=742290#p742290"><img src="./styles/rinDark/imageset/icon_topic_latest.gif" width="18" height="9" alt="View the latest post" title="View the latest post" /></a>
+					</p>
+				</td>
+			</tr>
+
+		
+
+
+			<tr>
+				<td class="row4" width="25" align="center"><img src="./styles/rinDark/imageset/topic_read.png" width="31" height="27" alt="No unread posts" title="No unread posts" /></td>
+				
+				<td class="row1">
+					<!--  --><a title="Posted: Monday, 25 Apr 2011, 14:35" href="./viewtopic.php?f=1&amp;t=59346" class="topictitle"> Проблема с Debian 64bit! Пожалуйста помогите!</a>
+					
+				</td>
+				<td class="row2" width="50" align="center"><p class="topicdetails">9</p></td>
+				<td class="row1" width="130" align="center"><p class="topicauthor"><a href="./memberlist.php?mode=viewprofile&amp;u=468171">celkabelka</a></p></td>
+				<td class="row2" width="50" align="center"><p class="topicdetails">7802</p></td>
+				<td class="row1" width="140" align="center">
+					<p class="topicdetails" style="white-space: nowrap;">Tuesday, 26 Apr 2011, 17:24</p>
+					<p class="topicdetails"><a href="./memberlist.php?mode=viewprofile&amp;u=464676">bob66</a>
+						<a href="./viewtopic.php?f=1&amp;t=59346&amp;p=742247#p742247"><img src="./styles/rinDark/imageset/icon_topic_latest.gif" width="18" height="9" alt="View the latest post" title="View the latest post" /></a>
+					</p>
+				</td>
+			</tr>
+
+		
+
+
+			<tr>
+				<td class="row4" width="25" align="center"><img src="./styles/rinDark/imageset/topic_read.png" width="31" height="27" alt="No unread posts" title="No unread posts" /></td>
+				
+				<td class="row1">
+					<!--  --><a title="Posted: Thursday, 21 Apr 2011, 09:34" href="./viewtopic.php?f=1&amp;t=59307" class="topictitle"> non steam сервер под linux</a>
+					
+				</td>
+				<td class="row2" width="50" align="center"><p class="topicdetails">4</p></td>
+				<td class="row1" width="130" align="center"><p class="topicauthor"><a href="./memberlist.php?mode=viewprofile&amp;u=467748">Sluchayno</a></p></td>
+				<td class="row2" width="50" align="center"><p class="topicdetails">6301</p></td>
+				<td class="row1" width="140" align="center">
+					<p class="topicdetails" style="white-space: nowrap;">Friday, 22 Apr 2011, 05:06</p>
+					<p class="topicdetails"><a href="./memberlist.php?mode=viewprofile&amp;u=347387">tov. Mayor</a>
+						<a href="./viewtopic.php?f=1&amp;t=59307&amp;p=741505#p741505"><img src="./styles/rinDark/imageset/icon_topic_latest.gif" width="18" height="9" alt="View the latest post" title="View the latest post" /></a>
+					</p>
+				</td>
+			</tr>
+
+		
+
+
+			<tr>
+				<td class="row4" width="25" align="center"><img src="./styles/rinDark/imageset/topic_read.png" width="31" height="27" alt="No unread posts" title="No unread posts" /></td>
+				
+				<td class="row1">
+					<!--  --><a title="Posted: Sunday, 10 Apr 2011, 08:56" href="./viewtopic.php?f=1&amp;t=59213" class="topictitle"> Dproto 0.9.87 Нет иконок стима</a>
+					
+				</td>
+				<td class="row2" width="50" align="center"><p class="topicdetails">2</p></td>
+				<td class="row1" width="130" align="center"><p class="topicauthor"><a href="./memberlist.php?mode=viewprofile&amp;u=466034">L1yod</a></p></td>
+				<td class="row2" width="50" align="center"><p class="topicdetails">6649</p></td>
+				<td class="row1" width="140" align="center">
+					<p class="topicdetails" style="white-space: nowrap;">Sunday, 10 Apr 2011, 11:21</p>
+					<p class="topicdetails"><a href="./memberlist.php?mode=viewprofile&amp;u=466034">L1yod</a>
+						<a href="./viewtopic.php?f=1&amp;t=59213&amp;p=738449#p738449"><img src="./styles/rinDark/imageset/icon_topic_latest.gif" width="18" height="9" alt="View the latest post" title="View the latest post" /></a>
+					</p>
+				</td>
+			</tr>
+
+		
+
+
+			<tr>
+				<td class="row4" width="25" align="center"><img src="./styles/rinDark/imageset/topic_read.png" width="31" height="27" alt="No unread posts" title="No unread posts" /></td>
+				
+				<td class="row1">
+					<!--  --><a title="Posted: Friday, 08 Apr 2011, 15:32" href="./viewtopic.php?f=1&amp;t=59196" class="topictitle"> Сертификат на ник.</a>
+					
+				</td>
+				<td class="row2" width="50" align="center"><p class="topicdetails">1</p></td>
+				<td class="row1" width="130" align="center"><p class="topicauthor"><a href="./memberlist.php?mode=viewprofile&amp;u=432289">deit</a></p></td>
+				<td class="row2" width="50" align="center"><p class="topicdetails">4833</p></td>
+				<td class="row1" width="140" align="center">
+					<p class="topicdetails" style="white-space: nowrap;">Friday, 08 Apr 2011, 15:44</p>
+					<p class="topicdetails"><a href="./memberlist.php?mode=viewprofile&amp;u=130724" style="color: #ACBFAC;" class="username-coloured">JOOP !™</a>
+						<a href="./viewtopic.php?f=1&amp;t=59196&amp;p=738255#p738255"><img src="./styles/rinDark/imageset/icon_topic_latest.gif" width="18" height="9" alt="View the latest post" title="View the latest post" /></a>
+					</p>
+				</td>
+			</tr>
+
+		
+
+
+			<tr>
+				<td class="row4" width="25" align="center"><img src="./styles/rinDark/imageset/topic_read.png" width="31" height="27" alt="No unread posts" title="No unread posts" /></td>
+				
+				<td class="row1">
+					<!--  --><a title="Posted: Saturday, 26 Mar 2011, 10:56" href="./viewtopic.php?f=1&amp;t=59128" class="topictitle"> Garrysmod не работает</a>
+					
+				</td>
+				<td class="row2" width="50" align="center"><p class="topicdetails">1</p></td>
+				<td class="row1" width="130" align="center"><p class="topicauthor"><a href="./memberlist.php?mode=viewprofile&amp;u=465390">smiler</a></p></td>
+				<td class="row2" width="50" align="center"><p class="topicdetails">4909</p></td>
+				<td class="row1" width="140" align="center">
+					<p class="topicdetails" style="white-space: nowrap;">Sunday, 27 Mar 2011, 16:09</p>
+					<p class="topicdetails"><a href="./memberlist.php?mode=viewprofile&amp;u=374898">Anti-Steam</a>
+						<a href="./viewtopic.php?f=1&amp;t=59128&amp;p=736983#p736983"><img src="./styles/rinDark/imageset/icon_topic_latest.gif" width="18" height="9" alt="View the latest post" title="View the latest post" /></a>
+					</p>
+				</td>
+			</tr>
+
+		
+
+
+			<tr>
+				<td class="row4" width="25" align="center"><img src="./styles/rinDark/imageset/topic_read_locked.png" width="31" height="27" alt="This topic is locked, you cannot edit posts or make further replies." title="This topic is locked, you cannot edit posts or make further replies." /></td>
+				
+				<td class="row1">
+					<!--  --><a title="Posted: Tuesday, 22 Mar 2011, 18:23" href="./viewtopic.php?f=1&amp;t=59093" class="topictitle"> Письмо лоха</a>
+					
+				</td>
+				<td class="row2" width="50" align="center"><p class="topicdetails">0</p></td>
+				<td class="row1" width="130" align="center"><p class="topicauthor"><a href="./memberlist.php?mode=viewprofile&amp;u=465269">peskarr</a></p></td>
+				<td class="row2" width="50" align="center"><p class="topicdetails">5060</p></td>
+				<td class="row1" width="140" align="center">
+					<p class="topicdetails" style="white-space: nowrap;">Tuesday, 22 Mar 2011, 18:23</p>
+					<p class="topicdetails"><a href="./memberlist.php?mode=viewprofile&amp;u=465269">peskarr</a>
+						<a href="./viewtopic.php?f=1&amp;t=59093&amp;p=735979#p735979"><img src="./styles/rinDark/imageset/icon_topic_latest.gif" width="18" height="9" alt="View the latest post" title="View the latest post" /></a>
+					</p>
+				</td>
+			</tr>
+
+		
+
+
+			<tr>
+				<td class="row4" width="25" align="center"><img src="./styles/rinDark/imageset/topic_read.png" width="31" height="27" alt="No unread posts" title="No unread posts" /></td>
+				
+				<td class="row1">
+					<!--  --><a title="Posted: Saturday, 05 Feb 2011, 22:37" href="./viewtopic.php?f=1&amp;t=58803" class="topictitle"> Подтверждение</a>
+					
+				</td>
+				<td class="row2" width="50" align="center"><p class="topicdetails">7</p></td>
+				<td class="row1" width="130" align="center"><p class="topicauthor"><a href="./memberlist.php?mode=viewprofile&amp;u=347387">tov. Mayor</a></p></td>
+				<td class="row2" width="50" align="center"><p class="topicdetails">6716</p></td>
+				<td class="row1" width="140" align="center">
+					<p class="topicdetails" style="white-space: nowrap;">Monday, 07 Mar 2011, 09:25</p>
+					<p class="topicdetails"><a href="./memberlist.php?mode=viewprofile&amp;u=355308">rin*~VoV~</a>
+						<a href="./viewtopic.php?f=1&amp;t=58803&amp;p=733498#p733498"><img src="./styles/rinDark/imageset/icon_topic_latest.gif" width="18" height="9" alt="View the latest post" title="View the latest post" /></a>
+					</p>
+				</td>
+			</tr>
+
+		
+
+
+			<tr>
+				<td class="row4" width="25" align="center"><img src="./styles/rinDark/imageset/topic_read.png" width="31" height="27" alt="No unread posts" title="No unread posts" /></td>
+				
+				<td class="row1">
+					<!--  --><a title="Posted: Monday, 28 Feb 2011, 14:06" href="./viewtopic.php?f=1&amp;t=58944" class="topictitle"> Проблемы с обновлением ncf</a>
+					
+				</td>
+				<td class="row2" width="50" align="center"><p class="topicdetails">14</p></td>
+				<td class="row1" width="130" align="center"><p class="topicauthor"><a href="./memberlist.php?mode=viewprofile&amp;u=463482">Dante3000</a></p></td>
+				<td class="row2" width="50" align="center"><p class="topicdetails">8002</p></td>
+				<td class="row1" width="140" align="center">
+					<p class="topicdetails" style="white-space: nowrap;">Wednesday, 02 Mar 2011, 11:34</p>
+					<p class="topicdetails"><a href="./memberlist.php?mode=viewprofile&amp;u=364040">S.Gerrard^^</a>
+						<a href="./viewtopic.php?f=1&amp;t=58944&amp;p=732887#p732887"><img src="./styles/rinDark/imageset/icon_topic_latest.gif" width="18" height="9" alt="View the latest post" title="View the latest post" /></a>
+					</p>
+				</td>
+			</tr>
+
+		
+
+
+			<tr>
+				<td class="row4" width="25" align="center"><img src="./styles/rinDark/imageset/topic_read.png" width="31" height="27" alt="No unread posts" title="No unread posts" /></td>
+				
+				<td class="row1">
+					<!--  --><a title="Posted: Wednesday, 23 Feb 2011, 14:09" href="./viewtopic.php?f=1&amp;t=58909" class="topictitle"> dproto_0_9_87 у меня не работает</a>
+					
+				</td>
+				<td class="row2" width="50" align="center"><p class="topicdetails">1</p></td>
+				<td class="row1" width="130" align="center"><p class="topicauthor"><a href="./memberlist.php?mode=viewprofile&amp;u=463863">B@MPIR</a></p></td>
+				<td class="row2" width="50" align="center"><p class="topicdetails">5763</p></td>
+				<td class="row1" width="140" align="center">
+					<p class="topicdetails" style="white-space: nowrap;">Thursday, 24 Feb 2011, 05:41</p>
+					<p class="topicdetails"><a href="./memberlist.php?mode=viewprofile&amp;u=347387">tov. Mayor</a>
+						<a href="./viewtopic.php?f=1&amp;t=58909&amp;p=732199#p732199"><img src="./styles/rinDark/imageset/icon_topic_latest.gif" width="18" height="9" alt="View the latest post" title="View the latest post" /></a>
+					</p>
+				</td>
+			</tr>
+
+		
+
+
+			<tr>
+				<td class="row4" width="25" align="center"><img src="./styles/rinDark/imageset/topic_read.png" width="31" height="27" alt="No unread posts" title="No unread posts" /></td>
+				
+				<td class="row1">
+					<!--  --><a title="Posted: Thursday, 10 Feb 2011, 17:55" href="./viewtopic.php?f=1&amp;t=58831" class="topictitle"><span style="color:#25BCBC;">[</span><span style="color:#25BCBC;font-size: 0.9em;">Release</span><span style="color:#25BCBC;">]</span> WebMod Reallite Edition 1.1 beta</a>
+					
+				</td>
+				<td class="row2" width="50" align="center"><p class="topicdetails">0</p></td>
+				<td class="row1" width="130" align="center"><p class="topicauthor"><a href="./memberlist.php?mode=viewprofile&amp;u=415532">Ser_UFL</a></p></td>
+				<td class="row2" width="50" align="center"><p class="topicdetails">6584</p></td>
+				<td class="row1" width="140" align="center">
+					<p class="topicdetails" style="white-space: nowrap;">Thursday, 10 Feb 2011, 17:55</p>
+					<p class="topicdetails"><a href="./memberlist.php?mode=viewprofile&amp;u=415532">Ser_UFL</a>
+						<a href="./viewtopic.php?f=1&amp;t=58831&amp;p=729910#p729910"><img src="./styles/rinDark/imageset/icon_topic_latest.gif" width="18" height="9" alt="View the latest post" title="View the latest post" /></a>
+					</p>
+				</td>
+			</tr>
+
+		
+
+
+			<tr>
+				<td class="row4" width="25" align="center"><img src="./styles/rinDark/imageset/topic_read.png" width="31" height="27" alt="No unread posts" title="No unread posts" /></td>
+				
+				<td class="row1">
+					<!--  --><a title="Posted: Friday, 21 Jan 2011, 10:31" href="./viewtopic.php?f=1&amp;t=58707" class="topictitle"> Сервера Counter-Strike 1.6</a>
+					
+						<p class="gensmall"> [ <img src="./styles/rinDark/imageset/icon_post_target.gif" width="12" height="9" alt="Go to page" title="Go to page" />Go to page: <a href="./viewtopic.php?f=1&amp;t=58707">1</a><span class="page-sep">, </span><a href="./viewtopic.php?f=1&amp;t=58707&amp;start=15">2</a> ] </p>
+					
+				</td>
+				<td class="row2" width="50" align="center"><p class="topicdetails">22</p></td>
+				<td class="row1" width="130" align="center"><p class="topicauthor"><a href="./memberlist.php?mode=viewprofile&amp;u=413336">Q.GaminG</a></p></td>
+				<td class="row2" width="50" align="center"><p class="topicdetails">15164</p></td>
+				<td class="row1" width="140" align="center">
+					<p class="topicdetails" style="white-space: nowrap;">Wednesday, 26 Jan 2011, 07:40</p>
+					<p class="topicdetails"><a href="./memberlist.php?mode=viewprofile&amp;u=355308">rin*~VoV~</a>
+						<a href="./viewtopic.php?f=1&amp;t=58707&amp;p=727887#p727887"><img src="./styles/rinDark/imageset/icon_topic_latest.gif" width="18" height="9" alt="View the latest post" title="View the latest post" /></a>
+					</p>
+				</td>
+			</tr>
+
+		
+
+
+			<tr>
+				<td class="row4" width="25" align="center"><img src="./styles/rinDark/imageset/topic_read_locked.png" width="31" height="27" alt="This topic is locked, you cannot edit posts or make further replies." title="This topic is locked, you cannot edit posts or make further replies." /></td>
+				
+				<td class="row1">
+					<!--  --><a title="Posted: Tuesday, 04 Jan 2011, 18:27" href="./viewtopic.php?f=1&amp;t=58606" class="topictitle"><span style="color:#25BC25;">[</span><span style="color:#25BC25;font-size: 0.9em;">Solved</span><span style="color:#25BC25;">]</span> Failed to contact key server. RTCW. Ftcks 0.51. Windows 7.</a>
+					
+				</td>
+				<td class="row2" width="50" align="center"><p class="topicdetails">2</p></td>
+				<td class="row1" width="130" align="center"><p class="topicauthor"><a href="./memberlist.php?mode=viewprofile&amp;u=363912">x9zero</a></p></td>
+				<td class="row2" width="50" align="center"><p class="topicdetails">6866</p></td>
+				<td class="row1" width="140" align="center">
+					<p class="topicdetails" style="white-space: nowrap;">Wednesday, 05 Jan 2011, 10:27</p>
+					<p class="topicdetails"><a href="./memberlist.php?mode=viewprofile&amp;u=363912">x9zero</a>
+						<a href="./viewtopic.php?f=1&amp;t=58606&amp;p=725955#p725955"><img src="./styles/rinDark/imageset/icon_topic_latest.gif" width="18" height="9" alt="View the latest post" title="View the latest post" /></a>
+					</p>
+				</td>
+			</tr>
+
+		
+
+
+			<tr>
+				<td class="row4" width="25" align="center"><img src="./styles/rinDark/imageset/topic_read.png" width="31" height="27" alt="No unread posts" title="No unread posts" /></td>
+				
+				<td class="row1">
+					<!--  --><a title="Posted: Wednesday, 15 Dec 2010, 20:58" href="./viewtopic.php?f=1&amp;t=58510" class="topictitle"> Статистика игроков на серверах CS.RIN.RU</a>
+					
+				</td>
+				<td class="row2" width="50" align="center"><p class="topicdetails">0</p></td>
+				<td class="row1" width="130" align="center"><p class="topicauthor"><a href="./memberlist.php?mode=viewprofile&amp;u=456291">Bronto</a></p></td>
+				<td class="row2" width="50" align="center"><p class="topicdetails">6658</p></td>
+				<td class="row1" width="140" align="center">
+					<p class="topicdetails" style="white-space: nowrap;">Wednesday, 15 Dec 2010, 20:58</p>
+					<p class="topicdetails"><a href="./memberlist.php?mode=viewprofile&amp;u=456291">Bronto</a>
+						<a href="./viewtopic.php?f=1&amp;t=58510&amp;p=724232#p724232"><img src="./styles/rinDark/imageset/icon_topic_latest.gif" width="18" height="9" alt="View the latest post" title="View the latest post" /></a>
+					</p>
+				</td>
+			</tr>
+
+		
+
+
+			<tr>
+				<td class="row4" width="25" align="center"><img src="./styles/rinDark/imageset/topic_read.png" width="31" height="27" alt="No unread posts" title="No unread posts" /></td>
+				
+				<td class="row1">
+					<!--  --><a title="Posted: Monday, 06 Dec 2010, 00:37" href="./viewtopic.php?f=1&amp;t=58451" class="topictitle"><span style="color:#BC2525;">[</span><span style="color:#BC2525;font-size: 0.9em;">Problem</span><span style="color:#BC2525;">]</span> Ребят помогите пожалуйста.</a>
+					
+						<p class="gensmall"> [ <img src="./styles/rinDark/imageset/icon_post_target.gif" width="12" height="9" alt="Go to page" title="Go to page" />Go to page: <a href="./viewtopic.php?f=1&amp;t=58451">1</a><span class="page-sep">, </span><a href="./viewtopic.php?f=1&amp;t=58451&amp;start=15">2</a> ] </p>
+					
+				</td>
+				<td class="row2" width="50" align="center"><p class="topicdetails">17</p></td>
+				<td class="row1" width="130" align="center"><p class="topicauthor"><a href="./memberlist.php?mode=viewprofile&amp;u=459734">_tet</a></p></td>
+				<td class="row2" width="50" align="center"><p class="topicdetails">12350</p></td>
+				<td class="row1" width="140" align="center">
+					<p class="topicdetails" style="white-space: nowrap;">Sunday, 12 Dec 2010, 19:05</p>
+					<p class="topicdetails"><a href="./memberlist.php?mode=viewprofile&amp;u=130724" style="color: #ACBFAC;" class="username-coloured">JOOP !™</a>
+						<a href="./viewtopic.php?f=1&amp;t=58451&amp;p=723993#p723993"><img src="./styles/rinDark/imageset/icon_topic_latest.gif" width="18" height="9" alt="View the latest post" title="View the latest post" /></a>
+					</p>
+				</td>
+			</tr>
+
+		
+
+
+			<tr>
+				<td class="row4" width="25" align="center"><img src="./styles/rinDark/imageset/topic_read.png" width="31" height="27" alt="No unread posts" title="No unread posts" /></td>
+				
+				<td class="row1">
+					<!--  --><a title="Posted: Thursday, 02 Dec 2010, 08:33" href="./viewtopic.php?f=1&amp;t=58381" class="topictitle"><span style="color:#BC2525;">[</span><span style="color:#BC2525;font-size: 0.9em;">Problem</span><span style="color:#BC2525;">]</span> вообщем искать лом помогите новичку плз))))</a>
+					
+				</td>
+				<td class="row2" width="50" align="center"><p class="topicdetails">1</p></td>
+				<td class="row1" width="130" align="center"><p class="topicauthor"><a href="./memberlist.php?mode=viewprofile&amp;u=459437">pipec</a></p></td>
+				<td class="row2" width="50" align="center"><p class="topicdetails">5603</p></td>
+				<td class="row1" width="140" align="center">
+					<p class="topicdetails" style="white-space: nowrap;">Thursday, 02 Dec 2010, 17:16</p>
+					<p class="topicdetails"><a href="./memberlist.php?mode=viewprofile&amp;u=130724" style="color: #ACBFAC;" class="username-coloured">JOOP !™</a>
+						<a href="./viewtopic.php?f=1&amp;t=58381&amp;p=722890#p722890"><img src="./styles/rinDark/imageset/icon_topic_latest.gif" width="18" height="9" alt="View the latest post" title="View the latest post" /></a>
+					</p>
+				</td>
+			</tr>
+
+		
+		<tr align="center">
+			
+				<td class="cat" colspan="6">
+			
+					<form method="post" action="./viewforum.php?f=1"><span class="gensmall">Display topics from previous:</span>&nbsp;<select name="st" id="st"><option value="0" selected="selected">All Topics</option><option value="1">1 day</option><option value="7">7 days</option><option value="14">2 weeks</option><option value="30">1 month</option><option value="90">3 months</option><option value="180">6 months</option><option value="365">1 year</option></select>&nbsp;<span class="gensmall">Sort by</span> <select name="sk" id="sk"><option value="a">Author</option><option value="t" selected="selected">Post time</option><option value="r">Replies</option><option value="s">Subject</option><option value="v">Views</option></select> <select name="sd" id="sd"><option value="a">Ascending</option><option value="d" selected="selected">Descending</option></select>&nbsp;<input class="btnlite" type="submit" name="sort" value="Go" /></form>
+				</td>
+		</tr>
+		
+		</table>
+	
+		<table width="100%" cellspacing="1">
+		<tr>
+			
+				<td align="left" valign="middle"><a href="./posting.php?mode=post&amp;f=1"><img src="./styles/rinDark/imageset/en/button_topic_new.gif" alt="Post new topic" title="Post new topic" /></a></td>
+			
+				<td class="nav" valign="middle" nowrap="nowrap">&nbsp;Page <strong>1</strong> of <strong>10</strong><br /></td>
+				<td class="gensmall" nowrap="nowrap">&nbsp;[ 941 topics ]&nbsp;</td>
+				<td class="gensmall" width="100%" align="right" nowrap="nowrap"><b><a href="#" onclick="jumpto(); return false;" title="Click to jump to page…">Go to page</a> <strong>1</strong><span class="page-sep">, </span><a href="./viewforum.php?f=1&amp;start=100">2</a><span class="page-sep">, </span><a href="./viewforum.php?f=1&amp;start=200">3</a><span class="page-sep">, </span><a href="./viewforum.php?f=1&amp;start=300">4</a><span class="page-sep">, </span><a href="./viewforum.php?f=1&amp;start=400">5</a><span class="page-dots"> ... </span><a href="./viewforum.php?f=1&amp;start=900">10</a> &nbsp;<a href="./viewforum.php?f=1&amp;start=100">Next</a></b></td>
+			
+		</tr>
+		</table>
+	
+
+		<br clear="all" />
+</div>
+
+<table class="tablebg" width="100%" cellspacing="1" cellpadding="0" style="margin-top: 5px;">
+	<tr>
+		<td class="row5">
+			<p class="breadcrumbs"><a class="breadcrumbs" href="./index.php">Board index</a> &#187; <a class="breadcrumbs" href="./viewforum.php?f=26">Russian Forums (Форумы)</a> &#187; <a class="breadcrumbs" href="./viewforum.php?f=1">Общий форум</a></p>
+			
+		<div id="search-box">
+			<form method="post" id="forum-search" action="./search.php">	
+				<input class="inputbox search tiny" type="text" name="keywords" id="search_keywords" size="22" value="Search this forum…" onclick="if (this.value == 'Search this forum…') this.value = '';" onblur="if (this.value == '') this.value = 'Search this forum…';" />
+				<input class="button1" type="submit" value="Search" />	
+				<input type="hidden" value="1" name="fid[]" />
+				<input type="hidden" name="sr" value="topics" />
+				<input type="hidden" value="titleonly" name="sf" />
+			</form>
+		</div>
+
+
+		</td>
+	</tr>
+	</table>
+	<br clear="all" />
+
+	<table class="tablebg" width="100%" cellspacing="1">
+	<tr>
+		<td class="cat"><h4>Who is online</h4></td>
+	</tr>
+	<tr>
+		<td class="row1"><p class="gensmall">Users browsing this forum: No registered users and 23 guests</p></td>
+	</tr>
+	</table>
+
+	<br clear="all" />
+
+	<table width="100%" cellspacing="0">
+	<tr>
+		<td align="left" valign="top">
+			<table cellspacing="3" cellpadding="0" border="0">
+			<tr>
+				<td width="20" style="text-align: center;"><img src="./styles/rinDark/imageset/topic_unread.png" width="31" height="27" alt="Unread posts" title="Unread posts" /></td>
+				<td class="gensmall">Unread posts</td>
+				<td>&nbsp;&nbsp;</td>
+				<td width="20" style="text-align: center;"><img src="./styles/rinDark/imageset/topic_read.png" width="31" height="27" alt="No unread posts" title="No unread posts" /></td>
+				<td class="gensmall">No unread posts</td>
+				<td>&nbsp;&nbsp;</td>
+				<td width="20" style="text-align: center;"><img src="./styles/rinDark/imageset/announce_read.png" width="31" height="27" alt="Announce" title="Announce" /></td>
+				<td class="gensmall">Announcement</td>
+			</tr>
+			<tr>
+				<td style="text-align: center;"><img src="./styles/rinDark/imageset/topic_unread_hot.png" width="31" height="27" alt="Unread posts [ Popular ]" title="Unread posts [ Popular ]" /></td>
+				<td class="gensmall">Unread posts [ Popular ]</td>
+				<td>&nbsp;&nbsp;</td>
+				<td style="text-align: center;"><img src="./styles/rinDark/imageset/topic_read_hot.png" width="31" height="27" alt="No unread posts [ Popular ]" title="No unread posts [ Popular ]" /></td>
+				<td class="gensmall">No unread posts [ Popular ]</td>
+				<td>&nbsp;&nbsp;</td>
+				<td style="text-align: center;"><img src="./styles/rinDark/imageset/sticky_read.png" width="31" height="27" alt="Sticky" title="Sticky" /></td>
+				<td class="gensmall">Sticky</td>
+			</tr>
+			<tr>
+				<td style="text-align: center;"><img src="./styles/rinDark/imageset/topic_unread_locked.png" width="31" height="27" alt="Unread posts [ Locked ]" title="Unread posts [ Locked ]" /></td>
+				<td class="gensmall">Unread posts [ Locked ]</td>
+				<td>&nbsp;&nbsp;</td>
+				<td style="text-align: center;"><img src="./styles/rinDark/imageset/topic_read_locked.png" width="31" height="27" alt="No unread posts [ Locked ]" title="No unread posts [ Locked ]" /></td>
+				<td class="gensmall">No unread posts [ Locked ]</td>
+				<td>&nbsp;&nbsp;</td>
+				<td style="text-align: center;"><img src="./styles/rinDark/imageset/topic_moved.png" width="31" height="27" alt="Moved topic" title="Moved topic" /></td>
+				<td class="gensmall">Moved topic</td>
+			</tr>
+			</table>
+		</td>
+		<td align="right">
+	<form method="post" name="jumpbox" action="./viewforum.php" onsubmit="if(document.jumpbox.f.value == -1){return false;}">
+
+	<table cellspacing="0" cellpadding="0" border="0">
+	<tr>
+		<td nowrap="nowrap"><span class="gensmall">Jump to:</span>&nbsp;<select name="f" onchange="if(this.options[this.selectedIndex].value != -1){ document.forms['jumpbox'].submit() }">
+
+		
+			<option value="-1">Select a forum</option>
+		<option value="-1">------------------</option>
+			<option value="26">Russian Forums (Форумы)</option>
+		
+			<option value="5">&nbsp; &nbsp;Новости</option>
+		
+			<option value="1" selected="selected">&nbsp; &nbsp;Общий форум</option>
+		
+			<option value="2">&nbsp; &nbsp;Counter Strike</option>
+		
+			<option value="3">&nbsp; &nbsp;Сервер cs.rin.ru</option>
+		
+			<option value="4">&nbsp; &nbsp;Книга жалоб</option>
+		
+			<option value="9">&nbsp; &nbsp;Читы и Читеры</option>
+		
+			<option value="6">&nbsp; &nbsp;Оффтопик</option>
+		
+			<option value="8">&nbsp; &nbsp;Чемпионат</option>
+		
+			<option value="11">&nbsp; &nbsp;Опросы</option>
+		
+			<option value="27">English Forums</option>
+		
+			<option value="10">&nbsp; &nbsp;Main Forum</option>
+		
+			<option value="29">&nbsp; &nbsp;&nbsp; &nbsp;Releases</option>
+		
+			<option value="32">&nbsp; &nbsp;&nbsp; &nbsp;Standalones</option>
+		
+			<option value="38">&nbsp; &nbsp;&nbsp; &nbsp;Other Gaming Platforms</option>
+		
+			<option value="41">&nbsp; &nbsp;&nbsp; &nbsp;Temporarily Restricted Topics</option>
+		
+			<option value="14">&nbsp; &nbsp;Off Topic</option>
+		
+			<option value="20">&nbsp; &nbsp;Developer Forum</option>
+		
+			<option value="22">&nbsp; &nbsp;Steam Content Sharing</option>
+		
+			<option value="19">&nbsp; &nbsp;Foreign Languages Forum</option>
+		
+			<option value="15">&nbsp; &nbsp;Archive</option>
+		
+			<option value="31">&nbsp; &nbsp;&nbsp; &nbsp;Ancient Threads</option>
+		
+			<option value="24">&nbsp; &nbsp;Junk</option>
+		
+
+		</select>&nbsp;<input class="btnlite" type="submit" value="Go" /></td>
+	</tr>
+	</table>
+
+	</form>
+<br><span class="gensmall">You <strong>cannot</strong> post new topics in this forum<br />You <strong>cannot</strong> reply to topics in this forum<br />You <strong>cannot</strong> edit your posts in this forum<br />You <strong>cannot</strong> delete your posts in this forum<br />You <strong>cannot</strong> post attachments in this forum<br /></span></td>
+	</tr>
+	</table>
+
+
+<br clear="all" />
+
+
+
+</div>
+
+<div id="wrapfooter">
+    <br><br><br>
+	
+	<span class="copyright">Powered by <a href="https://www.phpbb.com/">phpBB</a>&reg; Forum Software &copy; phpBB Group
+	</span>
+	<br><br>
+</div>
+	
+		</td>
+	</tr>
+	<br>
+</table>
+	<br>
+</body>
+</html>

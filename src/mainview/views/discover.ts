@@ -7,7 +7,7 @@ import { call } from '../rpc';
 import { go, state, toast } from '../nav';
 import type { Screen, ScreenParams } from '../nav';
 import { cleanTitle, el } from '../ui/dom';
-import { posterCard } from './cards';
+import { posterCard, setCardArt } from './cards';
 import { openKeyboard } from '../ui/osk';
 import { focusNode, focusables } from '../ui/focus';
 
@@ -16,12 +16,16 @@ interface Shelf {
   label: string;
 }
 
+// Ordered by what a person wants on a TV first: the forum where release files
+// are actually posted, then the main discussion forum, then the platform splits.
+// The old default was Releases (f=29), which is almost entirely emulators and
+// unlocker tools — six covers in a hundred rows, so the wall looked broken.
 const SHELVES: Shelf[] = [
-  { id: 29, label: 'New games' },
+  { id: 22, label: 'Game files' },
+  { id: 10, label: 'Main forum' },
+  { id: 29, label: 'Tools & emus' },
   { id: 32, label: 'Standalone' },
   { id: 38, label: 'Other platforms' },
-  { id: 22, label: 'Updates' },
-  { id: 10, label: 'Discussions' },
 ];
 
 type SortKey = 'newest' | 'replies' | 'title';
@@ -32,28 +36,26 @@ function keyOf(topic: Topic): string {
   return cleanTitle(topic.title) || topic.title;
 }
 
-async function artFor(topics: Topic[]): Promise<Map<string, Artwork>> {
-  const wanted = topics.map(keyOf).filter((key) => !state.art.has(key));
-  if (wanted.length) {
-    try {
-      const found = await call('steam.art', { titles: wanted });
-      for (const [title, art] of Object.entries(found)) state.art.set(title, art);
-    } catch {
-      for (const key of wanted) state.art.set(key, null);
-    }
+// Steam's store lookup is a network round trip per unknown title, so it never
+// blocks the wall: cards paint from the cache, and covers patch in afterwards.
+async function fetchArt(titles: string[]): Promise<void> {
+  const wanted = titles.filter((key) => !state.art.has(key));
+  if (!wanted.length) return;
+  try {
+    const found = await Promise.race([
+      call('steam.art', { titles: wanted }),
+      new Promise<never>((_, reject) => setTimeout(() => reject(new Error('art timeout')), 12_000)),
+    ]);
+    for (const [title, art] of Object.entries(found)) state.art.set(title, art);
+  } catch {
+    for (const key of wanted) state.art.set(key, null);
   }
-  const map = new Map<string, Artwork>();
-  for (const topic of topics) {
-    const art = state.art.get(keyOf(topic));
-    if (art) map.set(keyOf(topic), art);
-  }
-  return map;
 }
 
-function shelfCard(topic: Topic, art: Map<string, Artwork>): HTMLElement {
+function shelfCard(topic: Topic, art: Artwork | null): HTMLElement {
   return posterCard({
     title: topic.title,
-    art: art.get(keyOf(topic)) ?? null,
+    art,
     badge: topic.label ?? undefined,
     important: Boolean(topic.label),
     onActivate: () => void go('topic', { topicId: topic.id, forumId: topic.forumId ?? undefined }),
@@ -76,6 +78,7 @@ export function discoverScreen(params: ScreenParams): Screen {
   let sentinel: HTMLElement | null = null;
   let observer: IntersectionObserver | null = null;
   let generation = 0;
+  const cards = new Map<number, HTMLElement>();
 
   const sortTopics = (topics: Topic[]): Topic[] => {
     const copy = [...topics];
@@ -84,12 +87,16 @@ export function discoverScreen(params: ScreenParams): Screen {
     return copy;
   };
 
-  const paint = (topics: Topic[], art: Map<string, Artwork>): void => {
+  const paint = (topics: Topic[]): void => {
     if (!wall) return;
-    for (const topic of sortTopics(topics)) {
+    const sorted = sortTopics(topics);
+    if (sorted.length) wall.querySelectorAll('.skeleton').forEach((node) => node.remove());
+    for (const topic of sorted) {
       if (seen.has(topic.id)) continue;
       seen.add(topic.id);
-      wall.append(shelfCard(topic, art));
+      const card = shelfCard(topic, state.art.get(keyOf(topic)) ?? null);
+      cards.set(topic.id, card);
+      wall.append(card);
     }
     if (!seen.size) {
       wall.append(
@@ -98,6 +105,16 @@ export function discoverScreen(params: ScreenParams): Screen {
           el('p', { text: query ? 'Try fewer words, or a different spelling.' : 'Try another shelf above.' }),
         ]),
       );
+    }
+  };
+
+  // Covers arrive after the wall is already on screen; patching beats a stall.
+  const patchArt = async (topics: Topic[]): Promise<void> => {
+    await fetchArt(topics.map(keyOf));
+    for (const topic of topics) {
+      const card = cards.get(topic.id);
+      const art = state.art.get(keyOf(topic));
+      if (card && art) setCardArt(card, art);
     }
   };
 
@@ -116,7 +133,23 @@ export function discoverScreen(params: ScreenParams): Screen {
         ? await call('forum.search', { query })
         : await call('forum.topics', { forumId: shelfId, start });
     } catch (error) {
-      status?.replaceChildren(el('span', { text: error instanceof Error ? error.message : 'Could not reach the forum' }));
+      const message = error instanceof Error ? error.message : 'Could not reach the forum';
+      if (/sign|log ?in/i.test(message)) {
+        status?.replaceChildren(el('span', { text: '' }));
+        wall.replaceChildren(
+          el('div', { class: 'empty' }, [
+            el('h2', { text: 'Sign in to see this shelf' }),
+            el('p', { text: 'Steam Content Sharing is members-only. Add your forum account in Settings.' }),
+            (() => {
+              const button = el('button', { class: 'btn', type: 'button', 'data-focus': 'on', text: 'Open Settings' });
+              button.addEventListener('click', () => void go('settings', {}));
+              return button;
+            })(),
+          ]),
+        );
+      } else {
+        status?.replaceChildren(el('span', { text: message }));
+      }
       loading = false;
       return;
     }
@@ -128,9 +161,8 @@ export function discoverScreen(params: ScreenParams): Screen {
     if (!page.topics.length || (query && start === 0 && fresh.length === 0)) exhausted = true;
     if (query) exhausted = true;
     if (!page.topics.length) exhausted = true;
-    const art = await artFor(page.topics);
-    paint(page.topics, art);
-    const total = page.total ?? page.pagination?.total ?? null;
+    paint(page.topics);
+    void patchArt(page.topics);    const total = page.total ?? page.pagination?.total ?? null;
     status?.replaceChildren(
       el('span', {
         text: query
@@ -171,6 +203,7 @@ export function discoverScreen(params: ScreenParams): Screen {
     observer?.disconnect();
     observer = null;
     if (wall) wall.replaceChildren();
+    cards.clear();
     if (sentinel) sentinel.remove();
     skeletons();
     if (wall) {

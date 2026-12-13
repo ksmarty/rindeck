@@ -25,6 +25,10 @@ export class HttpClient {
     this.maxRedirects = maxRedirects;
   }
 
+  /**
+   * @param {string} url
+   * @param {{ method?: string, headers?: Record<string,string>, body?: string, maxRedirects?: number }} [options]
+   */
   async request(url, { method = 'GET', headers = {}, body, maxRedirects = this.maxRedirects } = {}) {
     let current = url;
     let currentMethod = method;

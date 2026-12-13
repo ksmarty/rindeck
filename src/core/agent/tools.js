@@ -15,6 +15,62 @@ function truncate(text, max) {
   return s.length <= max ? s : `${s.slice(0, max)}\n…[truncated ${s.length - max} chars]`;
 }
 
+// Store names carry noise the forum index does not have: trademark glyphs,
+// edition tags, release years. Dropping them is the difference between one
+// search and three timed-out retries.
+function normaliseQuery(text) {
+  return String(text ?? '')
+    .replace(/[\u2122\u00ae\u00a9]/g, '')
+    .replace(/\b(GOTY|Game of the Year|Definitive|Deluxe|Ultimate|Complete|Enhanced|Remastered|Anniversary)\s+Edition\b/gi, '')
+    .replace(/\((?:19|20)\d{2}\)/g, '')
+    .replace(/\s{2,}/g, ' ')
+    .trim();
+}
+
+// phpBB ranks by word frequency, not by relevance: searching f=22 for "Witcher 3"
+// lists "Transport Fever 3" first because the words are everywhere in the board.
+// Scoring by the tokens the query actually asked for is what keeps a weak model
+// from opening a thread for an unrelated game and burning its steps there.
+const QUERY_NOISE = new Set([
+  'the', 'and', 'of', 'in', 'to', 'for', 'on', 'with', 'a', 'an',
+  'edition', 'series', 'trilogy', 'collection', 'complete', 'deluxe', 'ultimate',
+  'definitive', 'enhanced', 'remastered', 'remaster', 'goty', 'anniversary', 'game',
+]);
+
+function titleTokens(text) {
+  return String(text ?? '')
+    .toLowerCase()
+    .split(/[^a-z0-9]+/)
+    .filter(Boolean);
+}
+
+function titleScore(query, title) {
+  const wanted = new Set(titleTokens(query).filter((w) => w.length > 2 && !QUERY_NOISE.has(w)));
+  if (!wanted.size) return 0;
+  const have = new Set(titleTokens(title));
+  let score = 0;
+  for (const word of wanted) if (have.has(word)) score += 1;
+  return score;
+}
+
+/**
+ * Best matches first; unrelated rows are dropped only when a real match exists.
+ * `preferInfo` keeps the [Info] main thread ahead of a busier side thread, which
+ * is the order the next tool call wants for a game search.
+ */
+function rankByQuery(query, topics, { preferInfo = false } = {}) {
+  const info = (topic) => (preferInfo && /^\[Info\]/i.test(topic.title ?? '') ? 1 : 0);
+  const scored = topics.map((topic) => ({ topic, score: titleScore(query, topic.title), info: info(topic) }));
+  const best = Math.max(0, ...scored.map((row) => row.score));
+  const keep = best > 0 ? scored.filter((row) => row.score > 0) : scored;
+  return keep
+    .sort(
+      (a, b) =>
+        b.score - a.score || b.info - a.info || (b.topic.replies ?? 0) - (a.topic.replies ?? 0),
+    )
+    .map((row) => row.topic);
+}
+
 function looksLikeGame(title) {
   if (!title) return false;
   if (/^(FAQ|Tech support|Rules|Announcement|Important|Read|Index|Guide|Tutorial|List of|Updates?|News)\b/i.test(title)) return false;
@@ -82,13 +138,54 @@ export const TOOL_DEFINITIONS = [
       name: 'resolve_source',
       description:
         'Turn a link found in a thread into concrete download candidates. Handles forum attachments, direct file URLs, ' +
-        'and PrivateBin paste links (privatebin.rinuploads.org) whose contents hold the real host links. ' +
-        'Returns the resolved links with their service and whether they are directly downloadable.',
+        'PrivateBin paste links (privatebin.rinuploads.org) whose contents hold the real host links, and file-host landing ' +
+        'pages (pixeldrain, gofile, buzzheavier, mediafire, fuckingfast, 1fichier) which it resolves to the streaming URL. ' +
+        'Returns the links/files with their service and whether they are directly downloadable.',
       parameters: {
         type: 'object',
         properties: {
           url: { type: 'string', description: 'URL to resolve.' },
           followLinks: { type: 'boolean', description: 'For pastes, resolve every link inside them too. Default true.' },
+        },
+        required: ['url'],
+      },
+    },
+  },
+  {
+    type: 'function',
+    function: {
+      name: 'open_container',
+      description:
+        'Open a filecrypt.cc container with the user in the loop. filecrypt gates its mirror list behind a captcha, so the ' +
+        'page is shown in a real window, the user clicks through, and the mirror list is read afterwards. Use this when ' +
+        'resolve_source reports a captcha. The call returns when the challenge is cleared or the timeout (default 5 min) ' +
+        'runs out, so report to the user before calling it.',
+      parameters: {
+        type: 'object',
+        properties: {
+          url: { type: 'string', description: 'The filecrypt container URL from the thread.' },
+          timeoutMs: { type: 'number', description: 'How long to wait for the user. Default 300000 (5 min).' },
+        },
+        required: ['url'],
+      },
+    },
+  },
+  {
+    type: 'function',
+    function: {
+      name: 'browser_download',
+      description:
+        'Get a file out of a host page that only starts downloading in a browser (vikingfile, rootz, clicknupload, ' +
+        'buzzheavier, 1fichier and friends). Opens the page in a real window, catches the file URL the page itself ' +
+        'starts downloading, and queues it here with pause and resume. Use this whenever inspect_source says the link ' +
+        'is a protected page rather than a direct file. Returns as soon as the transfer starts, so the window closes ' +
+        'by itself.',
+      parameters: {
+        type: 'object',
+        properties: {
+          url: { type: 'string', description: 'The host page URL from the thread, container or paste.' },
+          title: { type: 'string', description: 'Game title for the queued download.' },
+          timeoutMs: { type: 'number', description: 'How long the window may stay open. Default 180000 (3 min).' },
         },
         required: ['url'],
       },
@@ -115,8 +212,9 @@ export const TOOL_DEFINITIONS = [
     function: {
       name: 'start_download',
       description:
-        'Queue a download. Only call it after inspect_source says the URL is direct, or for a forum attachment. ' +
-        'Returns the download id and target file path.',
+        'Queue a download. Accepts a direct file URL, a forum attachment, or a file-host page (it resolves the page to ' +
+        'its real file links and queues every part of one mirror, not one copy per mirror). Returns the download ids, ' +
+        'the resolved host, the part count and the target folder.',
       parameters: {
         type: 'object',
         properties: {
@@ -124,6 +222,11 @@ export const TOOL_DEFINITIONS = [
           filename: { type: 'string', description: 'Optional filename override.' },
           title: { type: 'string', description: 'Human title for the download row.' },
           referer: { type: 'string', description: 'Optional Referer header the host requires.' },
+          preferredHost: {
+            type: 'string',
+            description:
+              'Optional host to keep when the URL is a multi-mirror container, e.g. "pixeldrain.com". Without it the best mirror is chosen: one host, every part.',
+          },
         },
         required: ['url'],
       },
@@ -149,6 +252,77 @@ export const TOOL_DEFINITIONS = [
  * @param {{session: any, resolver: any, downloads: any, installDir: string | (() => string),
  *          emit?: (note: {type: string, message?: string}) => void, steamArt?: any}} options
  */
+// Sequel, collection and tool threads outrank the real thread on replies alone, so
+// score by what the title promises instead: the plain game thread wins.
+const SEQUEL_RE = /\b(II|III|IV|V|VI|VII|VIII|IX|X)\b|Series|Collection|Online|Launcher|DLC|Mod\b/i;
+export function pickBest(list) {
+  const scored = list.map((topic) => {
+    let score = 0;
+    if (/^\[Info\]/i.test(topic.title)) score += 3;
+    if (SEQUEL_RE.test(topic.title)) score -= 2;
+    if (/^\[?SCS/i.test(topic.title)) score -= 1;
+    return { topic, score };
+  });
+  scored.sort((a, b) => b.score - a.score);
+  return scored[0].topic;
+}
+
+// Filecrypt containers list every mirror of the same archive, several parts each.
+// Queueing all of them downloads one game six times over, so a container is
+// reduced to one host before anything is added to the queue.
+const ARCHIVE_RE = /\.(7z|zip|rar|part\d+\.rar|z\d{2}|iso|tar|gz)(\?|$)/i;
+const HOST_PREFERENCE = [
+  'pixeldrain.com',
+  'buzzheavier.com',
+  'gofile.io',
+  'krakenfiles.com',
+  '1fichier.com',
+  'qiwi.gg',
+  'fileditch.com',
+  'mega.nz',
+  'mediafire.com',
+];
+
+/**
+ * @param {Array<{ url: string, kind?: string, filename?: string | null }>} files
+ * @param {string | null} [preferred]
+ * @returns {{ url: string, filename?: string | null }[]}
+ */
+export function chooseMirror(files, preferred = null) {
+  const groups = new Map();
+  for (const file of files) {
+    if (!file?.url) continue;
+    let host;
+    try {
+      host = new URL(file.url).hostname.replace(/^www\./, '');
+    } catch {
+      continue;
+    }
+    if (!groups.has(host)) groups.set(host, []);
+    groups.get(host).push(file);
+  }
+
+  let best = null;
+  for (const [host, list] of groups) {
+    const seen = new Set();
+    const unique = list.filter((f) => (seen.has(f.url) ? false : (seen.add(f.url), true)));
+    const archiveParts = unique.filter((f) => ARCHIVE_RE.test(f.url) || ARCHIVE_RE.test(String(f.filename ?? '')));
+    // A host that names real archive parts is the one worth downloading; a host
+    // that only offers a landing page needs another hop, so it loses the tie.
+    let score = archiveParts.length * 10 + unique.length;
+    if (!archiveParts.length) score -= 4;
+    const rank = HOST_PREFERENCE.indexOf(host);
+    if (rank >= 0) score += 30 - rank;
+    if (preferred && host === preferred) score += 40;
+    if (!best || score > best.score) best = { host, score, files: archiveParts.length ? archiveParts : unique };
+  }
+  return best ? best.files.map((f) => ({ url: f.url, filename: f.filename ?? null })) : [];
+}
+
+/**
+ * @param {{ session: any, resolver: any, downloads: any, installDir: (() => string) | string,
+ *   emit?: (note: { type: string, message?: string }) => void, steamArt?: any }} options
+ */
 export function createAgentTools({ session, resolver, downloads, installDir, emit = () => {}, steamArt = null }) {
   // Callers may pass the folder as a string or as a getter, because the setting
   // can change while the agent is running.
@@ -164,8 +338,17 @@ export function createAgentTools({ session, resolver, downloads, installDir, emi
     }));
 
   tools.set('search_games', async ({ query, limit = 8 }) => {
-    const result = await session.search(query);
-    const filtered = result.topics.filter((t) => looksLikeGame(t.title)).slice(0, Math.min(limit, 20));
+    const cleaned = normaliseQuery(query);
+    let result = await session.search(cleaned || query);
+    // A long title with a subtitle fails the strict pass and wastes the relax
+    // passes on words that only exist in the store listing.
+    const words = String(cleaned || query).split(/\s+/).filter(Boolean);
+    if (!result.topics.length && words.length > 3) {
+      result = await session.search(words.slice(0, 3).join(' '));
+    }
+    const filtered = rankByQuery(cleaned || query, result.topics.filter((t) => looksLikeGame(t.title)), {
+      preferInfo: true,
+    }).slice(0, Math.min(limit, 20));
     return {
       ok: true,
       total: result.total,
@@ -178,8 +361,11 @@ export function createAgentTools({ session, resolver, downloads, installDir, emi
         updated: t.lastPostDate,
         url: t.url,
       })),
+      // A weak model reads a hint as prose and still picks its own URL. Naming the
+      // call and the id it should use is what actually moves it forward.
       hint: filtered.length
-        ? 'Open the best match with open_thread. Titles with [Info] are the main game thread; the files usually live in a Steam Content Sharing (f=22) thread linked from it.'
+        ? `Next: call open_thread with {"topicId": ${pickBest(filtered).id}, "forumId": ${pickBest(filtered).forumId}} for "${pickBest(filtered).title}". ` +
+          'Titles with [Info] are the main game thread; the files usually live in a Steam Content Sharing (f=22) thread linked from it.'
         : 'No title matched. Try a shorter title (drop the subtitle, edition or year), or call search_forum_for_game_files with the same words.',
     };
   });
@@ -211,7 +397,7 @@ export function createAgentTools({ session, resolver, downloads, installDir, emi
 
   tools.set('search_forum_for_game_files', async ({ query, limit = 8 }) => {
     const result = await session.search(query, { forumId: 22 });
-    const inForum = result.topics.filter((t) => looksLikeGame(t.title) && t.forumId === 22);
+    const inForum = rankByQuery(query, result.topics.filter((t) => looksLikeGame(t.title) && t.forumId === 22));
     const elsewhere = result.topics.filter((t) => looksLikeGame(t.title) && t.forumId !== 22);
     const rows = (list) =>
       list.slice(0, Math.min(limit, 20)).map((t) => ({
@@ -257,7 +443,30 @@ export function createAgentTools({ session, resolver, downloads, installDir, emi
     if (kind.kind === 'paste' || kind.kind === 'container') {
       const paste =
         kind.kind === 'container' ? await resolver.resolveContainer(url) : await resolver.resolvePaste(url);
-      if (!paste.ok) return { ok: false, error: paste.error, via: paste.via, needsUserAction: paste.needsUserAction === true };
+      if (!paste.ok) {
+        const blocked = paste.blocked ?? null;
+        if (kind.kind === 'container' && blocked === 'captcha') {
+          return {
+            ok: false,
+            resolved: 'filecrypt-container',
+            blocked: 'captcha',
+            via: paste.via,
+            needsUserAction: true,
+            error: paste.error,
+            next:
+              'filecrypt hides the mirrors behind a captcha. Call open_container with url=' +
+              url +
+              ' — the user clicks the captcha in the window that opens, and the mirrors come back here.',
+          };
+        }
+        return {
+          ok: false,
+          error: paste.error,
+          via: paste.via,
+          blocked,
+          needsUserAction: paste.needsUserAction === true,
+        };
+      }
       const links = paste.links || [];
       const files = links.filter((l) => l.kind === 'file' || l.kind === 'host');
       return {
@@ -273,13 +482,144 @@ export function createAgentTools({ session, resolver, downloads, installDir, emi
 
     if (kind.kind === 'host' || kind.kind === 'file' || kind.kind === 'web') {
       const head = await resolver.inspect(url, { session });
+      if (head.candidates?.length) {
+        return {
+          ok: true,
+          resolved: 'host-page',
+          service: kind.service,
+          host: new URL(url).host,
+          status: head.status,
+          files: head.candidates.map((c) => ({ url: c.url, filename: c.filename, size: c.size, note: c.note })),
+          next:
+            head.candidates.length === 1
+              ? 'call start_download with url=' + head.candidates[0].url
+              : 'call start_download once per files entry — a multi-part release needs every part',
+        };
+      }
       return { ok: true, resolved: kind.kind, service: kind.service, ...head };
     }
 
-    return { ok: false, error: `unsupported link kind ${kind.kind}` };
+    // A forum index or a search page cannot be resolved, and saying only that
+    // leaves a weak model with nowhere to go — it invents another URL instead.
+    return {
+      ok: false,
+      url,
+      resolved: kind.kind,
+      error: `a ${kind.kind} page is not something this tool can open`,
+      next:
+        kind.kind === 'search'
+          ? 'do not fetch search pages. Call search_games (or search_forum_for_game_files) and then open_thread with a topicId from its results.'
+          : 'call search_games with the game name and open one of its results by topicId; the forum index does not carry download links.',
+    };
+  });
+
+  tools.set('open_container', async ({ url, timeoutMs = 300000 }) => {
+    const kind = classifyLink(url);
+    if (!kind || kind.kind !== 'container') {
+      return { ok: false, error: 'not a filecrypt container url', next: 'pass the filecrypt.cc/Container/... link from the thread' };
+    }
+    if (typeof resolver.resolveContainerInteractive !== 'function') {
+      return { ok: false, error: 'this build has no interactive reader', next: 'tell the user to open the container in a browser' };
+    }
+    const paste = await resolver.resolveContainerInteractive(url, { timeoutMs: Number(timeoutMs) || 300000 });
+    if (!paste.ok) {
+      return {
+        ok: false,
+        blocked: paste.blocked ?? null,
+        error: paste.error,
+        next: paste.blocked
+          ? 'the challenge was not cleared. Ask the user to finish it, then call open_container again.'
+          : 'open the container in a browser and ask the user for the host links',
+      };
+    }
+    const links = paste.links || [];
+    const files = links.filter((l) => l.kind === 'file' || l.kind === 'host');
+    return {
+      ok: true,
+      resolved: 'filecrypt-container',
+      via: paste.via,
+      landedOn: paste.landedOn ?? null,
+      links: describeLinks(links, { max: 30 }),
+      fileCandidates: describeLinks(files, { max: 20 }),
+      next: files.length
+        ? 'call resolve_source with url=' + files[0].url + ' to turn that host page into a direct file, then start_download it'
+        : 'the container listed no host mirrors — ask the user to check it in a browser',
+    };
+  });
+
+  // One game, one capture. A model that resolves two mirrors of the same title
+  // would otherwise queue the same gigabytes twice, once per host.
+  const capturedByTitle = new Map();
+
+  tools.set('browser_download', async ({ url, title = '', timeoutMs = 180000 }) => {
+    if (!currentInstallDir()) return { ok: false, error: 'no install directory configured' };
+    const slot = String(title || url).trim().toLowerCase();
+    if (capturedByTitle.has(slot)) {
+      const first = capturedByTitle.get(slot);
+      return {
+        ok: true,
+        queued: 0,
+        alreadyQueued: first.id,
+        filename: first.filename,
+        note: `this game is already queued from ${first.host}; do not capture a second mirror`,
+      };
+    }
+    if (typeof resolver.captureHost !== 'function') {
+      return {
+        ok: false,
+        needsUserAction: true,
+        error: 'this build cannot open a browser window',
+        next: 'tell the user to open ' + url + ' in a browser and run start_download with the file link it produces',
+      };
+    }
+    // Only a host page needs this: a direct file goes straight to start_download,
+    // and a container or paste has its own captcha path in open_container.
+    const head = await resolver.inspect(url, { session }).catch(() => null);
+    if (head && head.kind === 'direct') {
+      return { ok: false, error: 'that URL already serves the file directly', next: `call start_download with url=${url}` };
+    }
+    const host = new URL(url).host;
+    emit({ type: 'note', message: `Opening ${host} in a window — the file transfer starts on its own.` });
+    const caught = await resolver.captureHost(url, { timeoutMs: Number(timeoutMs) || 180000 });
+    if (!caught.ok || !caught.file) {
+      return {
+        ok: false,
+        needsUserAction: true,
+        error: caught.error,
+        next: 'the page never started a transfer — tell the user to open ' + url + ' themselves and report what they see',
+      };
+    }
+    const item = downloads.add({
+      url: caught.file,
+      filename: caught.filename ?? null,
+      title: title || caught.filename || url,
+      dir: currentInstallDir(),
+      headers: { referer: url },
+    });
+    const result = {
+      ok: true,
+      queued: 1,
+      caughtIn: new URL(url).host,
+      id: item.id,
+      filename: item.filename || caught.filename || null,
+      url: caught.file,
+      note: 'the file URL was caught from the host page; the page window is closed',
+    };
+    capturedByTitle.set(slot, { id: item.id, filename: result.filename, host: new URL(url).host });
+    return result;
   });
 
   tools.set('inspect_source', async ({ url }) => {
+    // A paste or a container cannot be unlocked by a HEAD probe, and probing one
+    // costs a Cloudflare round trip; send the model straight to resolve_source.
+    if (/privatebin|rinuploads|filecrypt\.(cc|to)|\?[0-9a-f]{16}#[A-Za-z0-9+/=]{20,}/i.test(url)) {
+      return {
+        ok: false,
+        url,
+        kind: 'paste-or-container',
+        next: 'call resolve_source with this exact url — inspect_source cannot open a paste or container',
+      };
+    }
     const head = await resolver.inspect(url, { session });
     // The models this app ships with will happily re-inspect the same URL for
     // several turns; naming the next action in the result is what stops that.
@@ -300,17 +640,93 @@ export function createAgentTools({ session, resolver, downloads, installDir, emi
     return { ok: true, url, ...head };
   });
 
-  tools.set('start_download', async ({ url, filename = null, title = '', referer = null }) => {
+  tools.set('start_download', async ({ url, filename = null, title = '', referer = null, preferredHost = null }) => {
     if (!currentInstallDir()) return { ok: false, error: 'no install directory configured' };
-    const item = downloads.add({
-      url,
-      filename,
-      title: title || filename || url,
+
+    // A model will hand over the host page it found in the paste rather than
+    // the streaming URL behind it. Resolving here means that habit costs one
+    // request instead of a failed download the user has to notice.
+    let targets = [{ url, filename }];
+    let resolvedVia = null;
+    const kind = classifyLink(url);
+    if (kind && (kind.kind === 'paste' || kind.kind === 'container')) {
+      // The model reaches for start_download with the container or paste it just
+      // found far more often than with the host link behind it. Resolving it here
+      // turns a wrong call into a queued download.
+      const paste =
+        kind.kind === 'container' ? await resolver.resolveContainer(url) : await resolver.resolvePaste(url);
+      if (!paste.ok) {
+        return {
+          ok: false,
+          resolved: kind.kind === 'container' ? 'filecrypt-container' : 'privatebin-paste',
+          blocked: paste.blocked ?? null,
+          error: paste.error,
+          next:
+            paste.blocked === 'captcha'
+              ? 'call open_container with url=' + url + ' so the user can clear the captcha, then start_download one of its fileCandidates'
+              : 'that page did not yield file links — try another paste or container from the thread',
+        };
+      }
+      const files = (paste.links || []).filter((l) => l.kind === 'file' || l.kind === 'host');
+      if (!files.length) {
+        return {
+          ok: false,
+          resolved: kind.kind === 'container' ? 'filecrypt-container' : 'privatebin-paste',
+          blocked: paste.blocked ?? null,
+          error: 'the page listed no file hosts',
+          next: 'call resolve_source to read its text, or pick a different mirror',
+        };
+      }
+      const mirror = chooseMirror(files, preferredHost ?? null);
+      targets = mirror.map((file) => ({ url: file.url, filename: file.filename ?? null }));
+      resolvedVia = new URL(url).host;
+    } else if (/^https?:\/\//i.test(url) && !/\.(zip|rar|7z|iso|bin|exe|msi|tar|gz|apk|dmg)(\?|$)/i.test(url)) {
+      try {
+        const head = await resolver.inspect(url, { session });
+        if (head.candidates?.length) {
+          targets = head.candidates.map((c) => ({ url: c.url, filename: filename ?? c.filename }));
+          resolvedVia = new URL(url).host;
+        } else if (head.kind === 'protected') {
+          // Queueing a host landing page only produces an HTML file under an
+          // archive name. The transfer URL exists inside the page, so the window
+          // is the only thing that can find it.
+          return {
+            ok: false,
+            resolved: 'host-page',
+            kind: head.kind,
+            status: head.status,
+            error: `${new URL(url).host} serves a page, not the file`,
+            next: `call browser_download with url=${url} — it opens the page and catches the file it starts downloading`,
+          };
+        }
+      } catch {
+        // a probe failure must not block queueing the URL the model gave us
+      }
+    }
+
+    const queued = [];
+    for (const target of targets) {
+      const item = downloads.add({
+        url: target.url,
+        filename: target.filename ?? null,
+        title: title || target.filename || target.url,
+        dir: currentInstallDir(),
+        referer,
+        headers: referer ? { referer } : {},
+      });
+      queued.push({ id: item.id, filename: item.filename || null, url: target.url });
+    }
+    return {
+      ok: true,
+      queued: queued.length,
+      resolvedVia,
       dir: currentInstallDir(),
-      referer,
-      headers: referer ? { referer } : {},
-    });
-    return { ok: true, id: item.id, filename: item.filename || null, dir: item.dir };
+      downloads: queued,
+      ...(resolvedVia && queued.length > 1
+        ? { parts: queued.length, note: `${queued.length} archive parts from ${resolvedVia}; the other mirrors were skipped` }
+        : {}),
+      ...(queued.length === 1 ? { id: queued[0].id, filename: queued[0].filename } : {}),
+    };
   });
 
   tools.set('report', async ({ message }) => {
@@ -337,10 +753,39 @@ export function createAgentTools({ session, resolver, downloads, installDir, emi
     ['open_source', 'resolve_source'],
     ['check_source', 'inspect_source'],
     ['download', 'start_download'],
+    ['search', 'search_games'],
+    ['find_game', 'search_games'],
+    ['open_topic', 'open_thread'],
+    ['read_thread', 'open_thread'],
+    ['inspect_link', 'inspect_source'],
+    ['check_url', 'inspect_source'],
+    ['check_link', 'inspect_source'],
+    ['open_in_browser', 'open_container'],
+    ['capture_download', 'browser_download'],
+    ['browser', 'browser_download'],
     ['begin_download', 'start_download'],
     ['finish', 'report'],
     ['done', 'report'],
   ]);
+
+  // A model that has already seen a result will ask for it again, especially
+  // when the page was long and it lost the thread. Replaying the same answer
+  // costs nothing; re-fetching it costs a Cloudflare round trip and a step.
+  const MEMO_TOOLS = new Set([
+    'search_games',
+    'search_forum_for_game_files',
+    'open_thread',
+    'resolve_source',
+    'inspect_source',
+  ]);
+  const REPEAT_HINTS = {
+    search_games: 'waiting longer will not change it. Use a shorter or different query, or open one of the results listed above.',
+    search_forum_for_game_files: 'use the developer or series name instead, or open the f=10 thread and follow its Steam files link.',
+    open_thread: 'the links from that page are already above — resolve one of them, or pick a different thread.',
+    resolve_source: 'use one of the fileCandidates / links from the result above, or call open_container if it was blocked by a captcha.',
+    inspect_source: 'pick the next action from its "next" field instead of probing it again.',
+  };
+  const memo = new Map();
 
   async function execute(name, args) {
     const key = ALIASES.get(name) ?? name;
@@ -349,11 +794,29 @@ export function createAgentTools({ session, resolver, downloads, installDir, emi
       const names = [...tools.keys()].join(', ');
       return { ok: false, error: `unknown tool ${name}. Valid tools: ${names}` };
     }
-    try {
-      return await fn(args || {});
-    } catch (err) {
-      return { ok: false, error: String(err?.message || err) };
+    const cleanArgs = args || {};
+    // open_container is excluded on purpose: after the user clears a captcha the
+    // identical call is exactly what should run again.
+    const memoKey = MEMO_TOOLS.has(key) ? `${key}:${JSON.stringify(cleanArgs)}` : null;
+    if (memoKey && memo.has(memoKey)) {
+      const previous = await memo.get(memoKey);
+      return {
+        ...previous,
+        repeat: true,
+        note: `identical call — you already ran ${key} with these arguments and this is that same result. ${REPEAT_HINTS[key] ?? 'Do something different.'}`,
+      };
     }
+    const run = await (async () => {
+      try {
+        return await fn(cleanArgs);
+      } catch (err) {
+        return { ok: false, error: String(err?.message || err) };
+      }
+    })();
+    // A failed call is often a state that can change — a captcha cleared, a host
+    // that was rate limited. Caching it would replay the failure forever.
+    if (memoKey && run?.ok !== false) memo.set(memoKey, run);
+    return run;
   }
 
   return { definitions: TOOL_DEFINITIONS, execute, has: (name) => tools.has(name) };

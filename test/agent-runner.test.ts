@@ -4,6 +4,7 @@ import {
   AgentRunner,
   extractTextToolCall,
   isToolProtocolFailure,
+  repairJson,
 } from '../src/core/agent/runner.js';
 
 type Turn =
@@ -74,6 +75,22 @@ describe('text protocol parsing', () => {
     expect(extractTextToolCall('I could not find it.')).toBeNull();
     expect(extractTextToolCall('{"tool":')).toBeNull();
   });
+
+  test('reads the function-call habit models fall back on', () => {
+    expect(extractTextToolCall('search_games({"query": "portal 2"})')).toEqual({
+      name: 'search_games',
+      arguments: { query: 'portal 2' },
+    });
+  });
+
+  test('repairs trailing commas, bare keys and single quotes', () => {
+    expect(extractTextToolCall('{"tool":"search_games","arguments":{"query":"portal"}}'.replace('"query"', 'query'))).toEqual({
+      name: 'search_games',
+      arguments: { query: 'portal' },
+    });
+    expect(extractTextToolCall("{'tool':'report','arguments':{'text':'ok',}}")?.name).toBe('report');
+    expect(repairJson('{"a":1,}')).toEqual({ a: 1 });
+  });
 });
 
 describe('protocol failure detection', () => {
@@ -104,6 +121,36 @@ describe('AgentRunner', () => {
     expect(second.tools).toBeDefined();
   });
 
+  test('a reply cut off at the token cap is continued instead of accepted', async () => {
+    const log: Array<{ name: string; args: unknown }> = [];
+    let turn = 0;
+    const calls: Array<Record<string, unknown>> = [];
+    const client = {
+      async chat(request: Record<string, unknown>) {
+        calls.push({ ...request, messages: JSON.parse(JSON.stringify(request.messages ?? [])) });
+        turn += 1;
+        if (turn === 1) {
+          return { message: { role: 'assistant' as const, content: '{"tool":"search_ga' }, finishReason: 'length' };
+        }
+        if (turn === 2) {
+          return {
+            message: { role: 'assistant' as const, content: '', tool_calls: [nativeToolCall('search_games', { query: 'terran dawn' })] },
+            finishReason: 'tool_calls',
+          };
+        }
+        return { message: { role: 'assistant' as const, content: 'Found it.' }, finishReason: 'stop' };
+      },
+    };
+    const runner = new AgentRunner({ client, tools: toolsFor(log) });
+    const result = await runner.run({ task: 'find terran dawn' });
+
+    expect(result.text).toBe('Found it.');
+    expect(log[0]?.name).toBe('search_games');
+    const retry = calls[1] as { messages: Array<{ role: string; content: string }> };
+    expect(retry.messages.at(-1)?.content).toContain('cut off');
+    expect(retry.messages.at(-2)?.content).toBe('{"tool":"search_ga');
+  });
+
   test('degrades to the text protocol when the endpoint rejects native tools', async () => {
     const client = scriptedClient([
       { error: { status: 400, message: 'upstream_error: tool_calls rejected', type: 'upstream_error' } },
@@ -130,6 +177,63 @@ describe('AgentRunner', () => {
     await expect(runner.run({ task: 'x' })).rejects.toThrow('bad key');
   });
 
+  test('an answer given before a download is nudged once when a lead exists', async () => {
+    const client = scriptedClient([
+      {
+        message: {
+          role: 'assistant',
+          content: JSON.stringify({ tool: 'search_games', arguments: { query: 'terran dawn' } }),
+        },
+      },
+      { message: { role: 'assistant', content: 'I found nothing usable.' } },
+      { message: { role: 'assistant', content: 'Still nothing I can use.' } },
+    ]);
+    const tools = [
+      {
+        name: 'search_games',
+        description: 'search',
+        parameters: { type: 'object', properties: { query: { type: 'string' } } },
+        async execute() {
+          return { topicId: 42, title: 'Terran Dawn' };
+        },
+      },
+    ];
+    const runner = new AgentRunner({ client, tools, toolMode: 'text' });
+    const result = await runner.run({ task: 'find terran dawn' });
+
+    expect(client.calls.length).toBe(3);
+    expect(result.text).toBe('Still nothing I can use.');
+    expect(result.steps.some((step) => step.kind === 'note' && String(step.text).includes('nudged'))).toBe(true);
+    const nudge = client.calls[2] as { messages: Array<{ role: string; content: string }> };
+    expect(nudge.messages.some((m) => m.role === 'user' && m.content.includes('have not queued a download'))).toBe(true);
+  });
+
+  test('a search that produced no lead is not nudged', async () => {
+    const client = scriptedClient([
+      {
+        message: {
+          role: 'assistant',
+          content: JSON.stringify({ tool: 'search_games', arguments: { query: 'nothing' } }),
+        },
+      },
+      { message: { role: 'assistant', content: 'Nothing there.' } },
+    ]);
+    const tools = [
+      {
+        name: 'search_games',
+        description: 'search',
+        parameters: { type: 'object', properties: { query: { type: 'string' } } },
+        async execute() {
+          return { ok: true, results: [] };
+        },
+      },
+    ];
+    const runner = new AgentRunner({ client, tools, toolMode: 'text' });
+    const result = await runner.run({ task: 'find nothing' });
+    expect(client.calls.length).toBe(2);
+    expect(result.text).toBe('Nothing there.');
+  });
+
   test('an unknown tool comes back as an error result', async () => {
     const client = scriptedClient([
       { message: { role: 'assistant', content: '', tool_calls: [nativeToolCall('nope', {})] } },
@@ -154,6 +258,31 @@ describe('AgentRunner', () => {
     expect(guarded.length).toBe(1);
   });
 
+  test('rephrased searches hit a shared budget and the refusal names a known thread', async () => {
+    const queries = ['witcher', 'wild hunt', 'cd projekt', 'witcher 3', 'the witcher series', 'witcher series', 'geralt'];
+    const turns = queries.map(
+      (query) =>
+        ({ message: { role: 'assistant', content: '', tool_calls: [nativeToolCall('search_games', { query })] } }) as Turn,
+    );
+    const client = scriptedClient([...turns, { message: { role: 'assistant', content: 'done' } }]);
+    const log: Array<{ name: string; args: unknown }> = [];
+    const searchTool = {
+      name: 'search_games',
+      description: 'search',
+      parameters: { type: 'object', properties: { query: { type: 'string' } } },
+      async execute(args: Record<string, unknown>) {
+        log.push({ name: 'search_games', args });
+        return { results: [{ topicId: 52941, title: 'SCS - online The Witcher Series' }] };
+      },
+    };
+    const runner = new AgentRunner({ client, tools: [searchTool] });
+    const result = await runner.run({ task: 'witcher' });
+    expect(log.length).toBe(6);
+    const guarded = result.steps.filter((s) => s.result?.includes('search budget spent'));
+    expect(guarded.length).toBe(1);
+    expect(guarded[0].result).toContain('topicId 52941');
+  });
+
   test('a tool that throws becomes a readable error, not a crash', async () => {
     const client = scriptedClient([
       { message: { role: 'assistant', content: '', tool_calls: [nativeToolCall('search_games', { query: 'boom' })] } },
@@ -175,14 +304,42 @@ describe('AgentRunner', () => {
     expect(result.text).toBe('That failed.');
   });
 
-  test('stops at maxSteps with a usable message', async () => {
+  test('broken native arguments are reported instead of executed as {}', async () => {
+    const client = scriptedClient([
+      { message: { role: 'assistant', content: '', tool_calls: [{ id: 'c1', type: 'function', function: { name: 'search_games', arguments: '{"query": ' } }] } },
+      { message: { role: 'assistant', content: 'ok' } },
+    ]);
+    const log: Array<{ name: string; args: unknown }> = [];
+    const runner = new AgentRunner({ client, tools: toolsFor(log) });
+    await runner.run({ task: 'x' });
+    expect(log.length).toBe(0);
+    const second = client.calls[1] as { messages: Array<Record<string, unknown>> };
+    const toolMessage = second.messages.find((m) => m.role === 'tool');
+    expect(String(toolMessage?.content)).toContain('not valid JSON');
+  });
+
+  test('turns an exhausted step budget into a written summary', async () => {
     const call = () =>
       ({ message: { role: 'assistant', content: '', tool_calls: [nativeToolCall('search_games', { query: String(Math.random()) })] } }) as Turn;
-    const client = scriptedClient([call(), call(), call()]);
+    const client = scriptedClient([
+      call(),
+      call(),
+      call(),
+      { message: { role: 'assistant', content: 'Found the SCS thread, no mirror opened.' } },
+    ]);
     const runner = new AgentRunner({ client, tools: toolsFor([]), maxSteps: 3 });
     const result = await runner.run({ task: 'x' });
-    expect(client.calls.length).toBe(3);
-    expect(result.text).toContain('Step limit reached');
+    expect(client.calls.length).toBe(4);
+    expect(result.text).toContain('no mirror opened');
+  });
+
+  test('falls back to a usable sentence when the summary call also fails', async () => {
+    const call = () =>
+      ({ message: { role: 'assistant', content: '', tool_calls: [nativeToolCall('search_games', { query: String(Math.random()) })] } }) as Turn;
+    const client = scriptedClient([call(), call(), { error: { status: 500, message: 'boom' } }]);
+    const runner = new AgentRunner({ client, tools: toolsFor([]), maxSteps: 2 });
+    const result = await runner.run({ task: 'x' });
+    expect(result.text).toContain('ran out of steps');
   });
 
   test('long tool results are truncated before they reach the model', async () => {

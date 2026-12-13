@@ -4,6 +4,8 @@
 // HTTP response — nothing here guesses.
 import { CookieJar } from '../core/rin/cookiejar.js';
 import { HttpClient } from '../core/rin/http.js';
+import { canResolveHost, resolveHost } from './hosts.ts';
+import type { HostCandidate } from './hosts.ts';
 
 const CF_MARKERS = [
   /just a moment/i,
@@ -13,6 +15,7 @@ const CF_MARKERS = [
   /enable javascript and cookies/i,
   /ddos protection by/i,
 ];
+// A container lists many mirrors; a handful is enough to start a download.
 const HTML_TYPES = /text\/html|application\/xhtml/i;
 const BINARY_TYPES =
   /application\/(zip|x-7z-compressed|x-rar-compressed|octet-stream|x-iso9660-image|x-msdownload|gzip|x-gzip|x-tar|vnd\.rar)|application\/(x-)?zip-compressed|application\/vnd\.rar/i;
@@ -27,7 +30,7 @@ const FILE_HOSTS = [
   'swisstransfer.com', 'transfer.sh', 'catbox.moe', 'anonfiles.com', 'mega.io',
 ];
 
-export type SourceKind = 'direct' | 'paste' | 'protected' | 'dead' | 'unknown';
+export type SourceKind = 'direct' | 'host-page' | 'paste' | 'protected' | 'dead' | 'unknown';
 
 export type SourceProbe = {
   ok: boolean;
@@ -41,6 +44,9 @@ export type SourceProbe = {
   reason: string;
   /** True when start_download can use this URL as-is. */
   direct: boolean;
+  /** Populated for a host landing page whose real file links were resolved. */
+  candidates?: HostCandidate[];
+  hostNote?: string;
 };
 
 export type PasteLink = { url: string; kind: 'file' | 'host' | 'web'; service: string; text?: string };
@@ -54,13 +60,78 @@ export type PasteResolution = {
   text: string | null;
   links: PasteLink[];
   needsUserAction: boolean;
+  /** Set when the page stopped at a wall: a person has to clear it. */
+  blocked?: 'captcha' | 'cloudflare' | 'lock' | null;
+  /** Where the mirror click finally landed, when a person clicked through. */
+  landedOn?: string | null;
   error?: string;
 };
 
 /** A reader that renders JavaScript-gated pages inside a real browser engine. */
-export type BrowserReader = {
-  read(url: string): Promise<{ ok: boolean; text: string | null; links?: string[]; error: string | null }>;
+export type BrowserRead = {
+  ok: boolean;
+  text: string | null;
+  links?: string[];
+  error: string | null;
+  challenge?: 'cloudflare' | 'captcha' | 'lock' | null;
+  /** The URL the page ended on, for a read that followed a click-through. */
+  finalUrl?: string | null;
 };
+
+export type BrowserReader = {
+  read(url: string): Promise<BrowserRead>;
+};
+
+/** A reader that shows the page to the user, for walls only they can pass. */
+export type InteractiveReader = {
+  readInteractive(
+    url: string,
+    options?: { timeoutMs?: number; title?: string; until?: 'usable' | 'offsite' },
+  ): Promise<BrowserRead>;
+  /** Optional: a window that catches the file a host page starts downloading. */
+  captureDownload?(
+    url: string,
+    options?: { timeoutMs?: number; title?: string },
+  ): Promise<{
+    ok: boolean;
+    page: string;
+    url: string | null;
+    filename: string | null;
+    ms: number;
+    error: string | null;
+    needsUserAction: boolean;
+  }>;
+};
+
+/** What a host-page capture produced. */
+export type HostCapture = {
+  ok: boolean;
+  url: string;
+  file: string | null;
+  filename: string | null;
+  ms: number;
+  needsUserAction: boolean;
+  error: string | null;
+};
+
+// Ad and analytics hosts that ride along on a rendered container page. They are
+// never a download, and keeping them would send the agent chasing captcha ads.
+const PAGE_NOISE = [
+  'cutcaptcha.net', 'duckier.com', 'fonts.googleapis.com', 'fonts.gstatic.com', 'cloudflareinsights.com',
+  'googletagmanager.com', 'google-analytics.com', 'gstatic.com', 'challenges.cloudflare.com', 'jquery.com',
+  'cloudflare.com', 'cdnjs.cloudflare.com', 'unpkg.com', 'jsdelivr.net', 'hcaptcha.com', 'recaptcha.net',
+];
+
+// filecrypt's captcha, its ad farm and the challenge CDNs behind them.
+const WALL_HOSTS = [
+  'filecrypt.cc',
+  'filecrypt.to',
+  'cutcaptcha.net',
+  'duckier.com',
+  'cloudflare.com',
+  'challenges.cloudflare.com',
+  'google.com',
+];
 
 export function hostOf(url: string): string {
   try {
@@ -160,6 +231,7 @@ export class SourceResolver {
   private readonly client: HttpClient;
   private readonly jar: CookieJar;
   private reader: BrowserReader | null = null;
+  private interactive: InteractiveReader | null = null;
 
   constructor(opts: { jar?: CookieJar; userAgent?: string } = {}) {
     this.jar = opts.jar ?? new CookieJar();
@@ -169,6 +241,11 @@ export class SourceResolver {
   /** Gives the resolver a browser engine for JS-gated paste hosts. */
   attachBrowser(reader: BrowserReader): void {
     this.reader = reader;
+  }
+
+  /** Attaches the visible reader used when a captcha needs a click. */
+  attachInteractive(reader: InteractiveReader): void {
+    this.interactive = reader;
   }
 
   /** Shares the forum's authenticated cookie jar, so download/file.php works. */
@@ -251,6 +328,22 @@ export class SourceResolver {
       (contentType !== null && BINARY_TYPES.test(contentType)) || headers?.get('content-disposition') !== null;
     if (looksBinary && filename) return done('direct', `${contentType ?? 'unknown type'}, ${filename}`);
     if (contentType && HTML_TYPES.test(contentType)) {
+      // A host landing page is not a dead end: the resolver for that host knows
+      // the exact API call that yields the streaming URL.
+      if (canResolveHost(url)) {
+        const resolved = await resolveHost(this.client, url);
+        return {
+          ...done(
+            resolved.ok ? 'host-page' : 'protected',
+            resolved.ok
+              ? `${host} page resolved to ${resolved.candidates.length} file link(s)`
+              : `${host} page needs a browser: ${resolved.error ?? 'no resolver'}`,
+            resolved.ok && resolved.candidates.length === 1,
+          ),
+          candidates: resolved.candidates,
+          hostNote: resolved.error,
+        };
+      }
       return done(
         'protected',
         isFileHost(url) ? `${host} serves an HTML page — that link needs a browser` : `${host} serves an HTML page`,
@@ -287,14 +380,16 @@ export class SourceResolver {
     // the only way to see a rinuploads paste. It costs ~5s, so it runs last.
     const viaBrowser = async (reason: string, encrypted = false): Promise<PasteResolution> => {
       if (!this.reader) return manual(reason, encrypted);
-      let read: { ok: boolean; text: string | null; error: string | null; links?: string[] };
+      let read: BrowserRead;
       try {
         read = await this.reader.read(url);
       } catch (err) {
         return manual(`${reason}; browser read failed: ${err instanceof Error ? err.message : String(err)}`, encrypted);
       }
       if (!read.ok || !read.text) {
-        return manual(`${reason}; ${read.error ?? 'browser read returned nothing'}`, encrypted);
+        const detail = `${reason}; ${read.error ?? 'browser read returned nothing'}`;
+        const blocked = read.challenge ?? null;
+        return blocked ? { ...manual(detail, encrypted), blocked } : manual(detail, encrypted);
       }
       return {
         ok: true,
@@ -362,12 +457,90 @@ export class SourceResolver {
   }
 
   /**
-   * A filecrypt container holds the mirror list for one game. Rendering it in
-   * the browser engine yields the mirror buttons; the text alone names the
-   * hosts, so both the text and the anchor hrefs are merged into the result.
+   * A filecrypt container holds the mirror list for one game behind a captcha.
+   * A headless render only ever reaches that wall, so this path exists to say so
+   * precisely: the cure is `resolveContainerInteractive`, with the person's click.
    */
   async resolveContainer(url: string): Promise<PasteResolution> {
-    const manual = (reason: string): PasteResolution => ({
+    if (!this.reader) return this.containerManual(url, 'container host needs a browser engine, none attached');
+    let read: BrowserRead;
+    try {
+      read = await this.reader.read(url);
+    } catch (err) {
+      return this.containerManual(url, `browser read failed: ${err instanceof Error ? err.message : String(err)}`);
+    }
+    if (read.challenge === 'captcha') {
+      return this.containerManual(url, 'the container is captcha-gated: a person has to clear it', 'captcha');
+    }
+    if (!read.ok || !read.text) return this.containerManual(url, read.error ?? 'container page rendered nothing', read.challenge ?? null);
+    return this.finishContainer(url, read);
+  }
+
+  /**
+   * Resolves a container with the user in the loop. The window opens on the
+   * container; the person clears the captcha and clicks one mirror; the read
+   * ends when the window has left filecrypt for a host, so the mirror is the one
+   * they chose rather than one this code picked. Bounded by `timeoutMs`.
+   */
+  async resolveContainerInteractive(url: string, options: { timeoutMs?: number } = {}): Promise<PasteResolution> {
+    if (!this.interactive) {
+      const fallback = await this.resolveContainer(url);
+      if (!fallback.needsUserAction) return fallback;
+      return this.containerManual(url, 'no interactive reader attached; open the container in a browser', fallback.blocked ?? null);
+    }
+    let read: BrowserRead;
+    try {
+      read = await this.interactive.readInteractive(url, {
+        timeoutMs: options.timeoutMs ?? 300_000,
+        until: 'offsite',
+        title: 'RinDeck — clear the check, then click one download mirror',
+      });
+    } catch (err) {
+      return this.containerManual(url, `interactive read failed: ${err instanceof Error ? err.message : String(err)}`);
+    }
+    if (read.challenge) return this.containerManual(url, read.error ?? 'the challenge was not cleared', read.challenge);
+    const landed = read.finalUrl && !isWallHost(read.finalUrl) ? read.finalUrl : null;
+    return this.finishContainer(url, read, { landed });
+  }
+
+  /**
+   * Most Steam-Content-Sharing mirrors are host pages, not files: the page runs
+   * its own countdown and then starts the transfer. No HTTP client can see the
+   * URL that transfer reads, so a real window catches it and hands it back for
+   * the download manager to run — with resume, pause and the app's own progress.
+   */
+  async captureHost(url: string, options: { timeoutMs?: number } = {}): Promise<HostCapture> {
+    const none = (error: string): HostCapture => ({
+      ok: false,
+      url,
+      file: null,
+      filename: null,
+      ms: 0,
+      needsUserAction: true,
+      error,
+    });
+    if (!this.interactive) return none('this build has no browser window to catch a download in');
+    if (typeof this.interactive.captureDownload !== 'function') {
+      return none('the attached reader cannot catch downloads');
+    }
+    const caught = await this.interactive.captureDownload(url, {
+      timeoutMs: options.timeoutMs ?? 180_000,
+      title: 'RinDeck — the download starts in this window',
+    });
+    if (!caught.ok || !caught.url) return none(caught.error ?? 'no download started');
+    return {
+      ok: true,
+      url,
+      file: caught.url,
+      filename: caught.filename,
+      ms: caught.ms,
+      needsUserAction: false,
+      error: null,
+    };
+  }
+
+  private containerManual(url: string, reason: string, blocked: 'captcha' | 'cloudflare' | 'lock' | null = null): PasteResolution {
+    return {
       ok: false,
       url,
       via: 'manual',
@@ -376,29 +549,86 @@ export class SourceResolver {
       text: null,
       links: [],
       needsUserAction: true,
+      blocked,
       error: reason,
-    });
-    if (!this.reader) return manual('container host needs a browser engine, none attached');
-    let read: { ok: boolean; text: string | null; links?: string[]; error: string | null };
-    try {
-      read = await this.reader.read(url);
-    } catch (err) {
-      return manual(`browser read failed: ${err instanceof Error ? err.message : String(err)}`);
+    };
+  }
+
+  /**
+   * Reads a rendered container into links. filecrypt resolves a /Link/<hash>
+   * mirror only inside the session that passed its captcha — a fresh load of one
+   * of those hrefs lands on an ad farm (verified three times) — so those hrefs are
+   * never offered as candidates. Only a click that actually landed somewhere, or
+   * a host link printed in the page, counts.
+   */
+  private finishContainer(
+    url: string,
+    read: BrowserRead,
+    opts: { landed?: string | null } = {},
+  ): PasteResolution {
+    const text = read.text ?? '';
+    const direct = mergeLinks(text, read.links ?? []).filter(
+      (link) => !isPageNoise(link.url) && !isMirrorEntry(link.url),
+    );
+    const landedLinks: PasteLink[] = opts.landed
+      ? [{ url: opts.landed, kind: isFileHost(opts.landed) ? 'host' : 'web', service: hostOf(opts.landed) }]
+      : [];
+    const links = dedupeLinks([...landedLinks, ...direct]);
+    const mirrorsListed = (read.links ?? []).some(isMirrorEntry);
+
+    if (!links.length) {
+      const reason = mirrorsListed
+        ? 'the container lists its mirrors as buttons — clear the check and click one in the window'
+        : 'the container rendered but listed no mirrors';
+      return this.containerManual(url, reason, mirrorsListed ? 'captcha' : null);
     }
-    if (!read.ok || !read.text) return manual(read.error ?? 'container page rendered nothing');
-    const links = mergeLinks(read.text, read.links ?? []);
+
     return {
       ok: true,
       url,
-      via: 'browser',
+      via: opts.landed ? 'manual' : 'browser',
       encrypted: false,
       unlocked: true,
-      text: read.text,
+      text: text.slice(0, 20000),
       links,
       needsUserAction: false,
-      error: links.length ? undefined : 'container rendered but listed no mirrors',
+      blocked: null,
+      landedOn: opts.landed ?? null,
     };
   }
+}
+
+/** filecrypt's per-mirror landing page, and a container that nests another. */
+export function isMirrorEntry(url: string): boolean {
+  try {
+    const parsed = new URL(url);
+    if (!/(^|\.)filecrypt\.(cc|to)$/i.test(parsed.host)) return false;
+    return /\/(link|container)\//i.test(parsed.pathname);
+  } catch {
+    return false;
+  }
+}
+
+/** Hosts that belong to a wall or its ads, never to the file itself. */
+export function isWallHost(url: string): boolean {
+  const host = hostOf(url);
+  return WALL_HOSTS.some((wall) => host === wall || host.endsWith(`.${wall}`));
+}
+
+export function isPageNoise(url: string): boolean {
+  const host = hostOf(url);
+  return PAGE_NOISE.some((noise) => host === noise || host.endsWith(`.${noise}`));
+}
+
+function dedupeLinks(links: PasteLink[]): PasteLink[] {
+  const seen = new Set<string>();
+  const out: PasteLink[] = [];
+  for (const link of links) {
+    if (seen.has(link.url)) continue;
+    seen.add(link.url);
+    out.push(link);
+  }
+  return out;
 }
 
 /**

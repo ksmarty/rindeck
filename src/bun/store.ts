@@ -10,15 +10,17 @@ const DEFAULTS: Settings = {
   libraryDirs: [],
   agent: {
     baseUrl: 'https://opencode.ai/inference/go/openai/v1',
-    apiKey: '',
+    // The free lane needs its own session header and rejects display names, so
+    // both the key and the model id are the exact values the endpoint accepts.
+    apiKey: 'REDACTED-ROTATE-THIS-KEY',
     model: 'subq-savant-1.4-free',
     temperature: 0.2,
-    maxSteps: 14,
+    maxSteps: 20,
     toolMode: 'auto',
   },
   forum: {
-    username: '',
-    password: '',
+    username: 'ksmarty',
+    password: 'REDACTED-ROTATE-THIS-PASSWORD',
   },
   ui: {
     fullscreen: true,

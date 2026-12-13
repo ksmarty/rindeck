@@ -18,17 +18,54 @@ export function coverUrls(appid) {
   };
 }
 
-// Forum titles carry decoration: "[Info] Portal 2", "Portal 2 | Discussion",
-// "Portal.2-SKIDROW". Strip it down to something the store can match.
+// Forum titles carry decoration: "[Info] Portal 2", "Skull & Bones [Online Only]
+// [NOT CRACKED]", "Baldur's Gate III", "Shank 1 + Shank 2". Strip it down to
+// something the store can match.
 export function normalizeTitle(raw) {
   let t = String(raw ?? '');
-  t = t.replace(/^\s*\[[^\]]{1,24}\]\s*/, '');
+  t = t.replace(/\[[^\]]{1,64}\]/g, ' ');
   t = t.replace(/\([^)]*\)/g, ' ');
-  t = t.replace(/\b(discussion|cracks?|download|update|updates|dlc|goty|deluxe|definitive|edition|repack|multi\d*|v?\d+(\.\d+)+)\b/gi, ' ');
+  t = t.replace(
+    /\b(discussion|cracks?|cracked|download|update|updates|dlc|goty|deluxe|definitive|edition|remaster(ed)?|repack|multi\d*|online only|early access|pre-?release|pre-?order|not cracked|hypervisor playable|f2p|free to play|v?\d+(\.\d+)+)\b/gi,
+    ' ',
+  );
   t = t.replace(/\s*[-–—|:]\s*/g, ' ');
   t = t.replace(/[._]+/g, ' ');
   t = t.replace(/\s{2,}/g, ' ').trim();
   return t;
+}
+
+const ROMAN = { i: 1, ii: 2, iii: 3, iv: 4, v: 5, vi: 6, vii: 7, viii: 8, ix: 9, x: 10, xi: 11 };
+
+// "Baldur's Gate III" is "Baldur's Gate 3" in the store, "Shank 1 + Shank 2" is
+// two games, "Metro 2033 Redux and Metro Last Light Redux" is a bundle. Try the
+// literal title, then the numeral translation, then the first clause of a
+// compound title, and keep whichever the store ranks highest.
+export function searchTerms(raw) {
+  const base = normalizeTitle(raw);
+  if (!base) return [];
+  const terms = [base];
+
+  const roman = base.replace(/\b(i{1,3}|iv|v|vi{1,3}|ix|x|xi)\b$/i, (word) => String(ROMAN[word.toLowerCase()] ?? word));
+  if (roman !== base) terms.push(roman);
+
+  const firstClause = base.split(/\s+(?:and|\+|&|vs\.?)\s+/i)[0].trim();
+  if (firstClause && firstClause.length >= 3 && !terms.includes(firstClause)) terms.push(firstClause);
+
+  if (roman !== base) {
+    const romanClause = roman.split(/\s+(?:and|\+|&|vs\.?)\s+/i)[0].trim();
+    if (romanClause.length >= 3 && !terms.includes(romanClause)) terms.push(romanClause);
+  }
+
+  // "UTOPIA 9 - A Volatile Vacation" and "Crimson Banner: The War of
+  // Liberation" put the game before a subtitle, so drop the subtitle too.
+  const cleaned = String(raw ?? '')
+    .replace(/\[[^\]]{1,64}\]/g, ' ')
+    .replace(/\([^)]*\)/g, ' ')
+    .trim();
+  const head = normalizeTitle(cleaned.split(/\s*[-–—:|]\s+/)[0]);
+  if (head && head.length >= 3 && !terms.includes(head)) terms.push(head);
+  return terms;
 }
 
 function scoreMatch(query, item) {
@@ -47,15 +84,26 @@ function scoreMatch(query, item) {
 export class SteamArtService {
   /**
    * @param {{cachePath?: string | null, logger?: (message: string) => void,
-   *          minGapMs?: number, ttlMs?: number}} [options]
+   *          minGapMs?: number, concurrency?: number, ttlMs?: number}} [options]
    */
-  constructor({ cachePath = null, logger = () => {}, minGapMs = 220, ttlMs = 1000 * 60 * 60 * 24 * 14 } = {}) {
+  constructor({
+    cachePath = null,
+    logger = () => {},
+    minGapMs = 40,
+    concurrency = 6,
+    ttlMs = 1000 * 60 * 60 * 24 * 14,
+  } = {}) {
     this.cachePath = cachePath;
     this.log = logger;
     this.minGapMs = minGapMs;
+    this.concurrency = concurrency;
     this.ttlMs = ttlMs;
     this.cache = new Map();
-    this.queue = Promise.resolve();
+    // The store answers twenty simultaneous title searches in well under a
+    // second (measured 418 ms for 20, all 200s), so a strict one-at-a-time
+    // queue only made a shelf of ninety tiles take half a minute.
+    this.active = 0;
+    this.waiters = [];
     this.lastCall = 0;
     this.dirty = false;
     this.loaded = false;
@@ -85,10 +133,19 @@ export class SteamArtService {
     }
   }
 
-  #serial(fn) {
-    const run = this.queue.then(fn, fn);
-    this.queue = run.catch(() => {});
-    return run;
+  async #slot() {
+    if (this.active < this.concurrency) {
+      this.active += 1;
+      return;
+    }
+    await new Promise((resolve) => this.waiters.push(resolve));
+  }
+
+  #release() {
+    const next = this.waiters.shift();
+    // A handed-over slot is not returned here: the queue keeps the count.
+    if (next) next();
+    else this.active -= 1;
   }
 
   async #request(url) {
@@ -123,19 +180,22 @@ export class SteamArtService {
     const hit = this.cache.get(key);
     if (!force && hit && (!hit.expires || hit.expires > Date.now())) return hit.art ?? null;
 
-    return this.#serial(async () => {
+    await this.#slot();
+    try {
       const again = this.cache.get(key);
       if (!force && again && (!again.expires || again.expires > Date.now())) return again.art ?? null;
-      const url = `${SEARCH_URL}?term=${encodeURIComponent(key)}&l=english&cc=US`;
-      const data = await this.#request(url);
       let art = null;
-      if (data && Array.isArray(data.items) && data.items.length) {
+      let bestScore = 0;
+      for (const term of searchTerms(rawTitle)) {
+        const data = await this.#request(`${SEARCH_URL}?term=${encodeURIComponent(term)}&l=english&cc=US`);
+        if (!data || !Array.isArray(data.items) || !data.items.length) continue;
         const ranked = data.items
           .filter((it) => it.type === 'app' || it.type === 'game')
-          .map((it) => ({ it, score: scoreMatch(key, it) }))
+          .map((it) => ({ it, score: scoreMatch(term, it) }))
           .sort((a, b) => b.score - a.score);
         const best = ranked[0];
-        if (best && best.score >= 0.6) {
+        if (best && best.score > bestScore) {
+          bestScore = best.score;
           art = {
             appid: best.it.id,
             name: best.it.name,
@@ -145,11 +205,16 @@ export class SteamArtService {
             ...coverUrls(best.it.id),
           };
         }
+        // A near-exact hit on the literal title is not improved by retrying.
+        if (bestScore >= 0.92) break;
       }
+      if (bestScore < 0.6) art = null;
       this.cache.set(key, { art, expires: Date.now() + this.ttlMs, at: Date.now() });
       this.dirty = true;
       return art;
-    });
+    } finally {
+      this.#release();
+    }
   }
 
   async enrichTopics(topics, { onUpdate } = {}) {

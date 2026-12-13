@@ -7,6 +7,7 @@ import { decodeVdf, encodeVdf } from '../src/bun/steam/vdf.ts';
 import { crc32, listShortcuts, removeShortcut, shortcutAppId, upsertShortcut } from '../src/bun/steam/shortcuts.ts';
 import { installArtwork } from '../src/bun/steam/artwork.ts';
 import { SteamService, findSteamRoot } from '../src/bun/steam/index.ts';
+import { normalizeTitle, searchTerms } from '../src/core/steam/art.js';
 
 const temps = [];
 async function tempDir(prefix = 'rindeck-steam-') {
@@ -251,5 +252,29 @@ describe('steam service', () => {
     const dir = await tempDir('rindeck-empty-');
     await writeFile(join(dir, 'readme.txt'), 'nothing here');
     expect(await new SteamService().findLaunchExe(dir)).toBeNull();
+  });
+});
+
+describe('store title matching', () => {
+  test('strips forum decoration, tags anywhere, and version tails', () => {
+    expect(normalizeTitle('[Info] Portal 2')).toBe('Portal 2');
+    expect(normalizeTitle('Skull & Bones [Online Only] [NOT CRACKED]')).toBe('Skull & Bones');
+    expect(normalizeTitle('Football Manager 27 [NOT CRACKED / HYPERVISOR PLAYABLE]')).toBe('Football Manager 27');
+    expect(normalizeTitle('Elden Ring v1.10.1')).toBe('Elden Ring');
+  });
+
+  test('keeps the literal title first and translates numerals after it', () => {
+    expect(searchTerms("Baldur's Gate III")).toEqual(["Baldur's Gate III", "Baldur's Gate 3"]);
+    expect(searchTerms('Hades')).toEqual(['Hades']);
+  });
+
+  test('splits bundles and subtitles into fallback terms', () => {
+    expect(searchTerms('Shank 1 + Shank 2')).toContain('Shank 1');
+    expect(searchTerms('Crimson Banner: The War of Liberation')).toContain('Crimson Banner');
+    expect(searchTerms('UTOPIA 9 - A Volatile Vacation')).toContain('UTOPIA 9');
+  });
+
+  test('returns nothing for a title that is only decoration', () => {
+    expect(searchTerms('[Info]')).toEqual([]);
   });
 });

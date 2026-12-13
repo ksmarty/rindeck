@@ -94,6 +94,12 @@ describe('DownloadManager against a real server', () => {
             headers: { 'content-length': String(SIZE), 'accept-ranges': 'bytes' },
           });
         }
+        if (path === '/landing/Game.rar') {
+          // What clicknupload and friends answer when no browser flow ran.
+          return new Response('<!doctype html><title>Download</title><button>Continue</button>', {
+            headers: { 'content-type': 'text/html; charset=utf-8' },
+          });
+        }
         return new Response('missing', { status: 404 });
       },
     });
@@ -167,6 +173,24 @@ describe('DownloadManager against a real server', () => {
     const entry = manager.list().find((e: { id: string }) => e.id === item.id);
     expect(entry?.status).toBe('error');
     expect(JSON.stringify(event)).toContain('404');
+  });
+
+  test('an HTML landing page fails instead of becoming a .rar', async () => {
+    const item = manager.add({
+      url: `http://127.0.0.1:${server.port}/landing/Game.rar`,
+      filename: 'Game.rar',
+      title: 'Landing',
+    });
+    const settled = new Promise<{ error?: string }>((resolve) => {
+      manager.once('error', resolve);
+      manager.once('done', () => resolve({}));
+      setTimeout(resolve, 15_000);
+    });
+    await settled;
+    const final = manager.list().find((entry: { id: string }) => entry.id === item.id);
+    expect(final?.status).toBe('error');
+    expect(String(final?.error ?? '')).toContain('HTML page');
+    expect(existsSync(join(dir, 'Game.rar'))).toBe(false);
   });
 
   test('state survives a restart of the manager', async () => {

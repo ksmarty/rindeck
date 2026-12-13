@@ -107,6 +107,51 @@ const downloads: DownloadItem[] = [
   },
 ];
 
+// A full wall, because a three-card library says nothing about how the grid
+// behaves on a television.
+const installed = [
+  { name: 'Elden Ring', appid: 1245620, sizeBytes: 59_948_843_008, modified: '2026-12-12T20:41:00.000Z' },
+  { name: 'Cyberpunk 2077', appid: 1091500, sizeBytes: 71_094_861_568, modified: '2026-12-12T18:12:00.000Z' },
+  { name: 'Hades', appid: 1145360, sizeBytes: 15_728_640_000, modified: '2026-12-11T22:05:00.000Z' },
+  { name: 'Portal 2', appid: 620, sizeBytes: 12_884_901_888, modified: '2026-12-11T18:04:00.000Z' },
+  { name: 'The Witcher 3: Wild Hunt', appid: 292030, sizeBytes: 50_000_000_000, modified: '2026-12-10T19:30:00.000Z' },
+  { name: 'Hollow Knight', appid: 367520, sizeBytes: 6_442_450_944, modified: '2026-12-09T21:31:00.000Z' },
+  { name: 'Stardew Valley', appid: 413150, sizeBytes: 1_073_741_824, modified: '2026-12-08T20:15:00.000Z' },
+  { name: 'Celeste', appid: 504230, sizeBytes: 1_288_490_188, modified: '2026-12-06T17:48:00.000Z' },
+  { name: 'Terraria', appid: 105600, sizeBytes: 421_527_552, modified: '2026-12-02T09:12:00.000Z' },
+].map((game) => ({
+  name: game.name,
+  path: `C:\\Games\\RinDeck\\${game.name}\\game.exe`,
+  folder: game.name,
+  executable: 'game.exe',
+  sizeBytes: game.sizeBytes,
+  modified: game.modified,
+}));
+
+const libraryArt: Record<string, unknown> = Object.fromEntries(
+  [
+    ['Elden Ring', 1245620],
+    ['Cyberpunk 2077', 1091500],
+    ['Hades', 1145360],
+    ['Portal 2', 620],
+    ['The Witcher 3: Wild Hunt', 292030],
+    ['Hollow Knight', 367520],
+    ['Stardew Valley', 413150],
+    ['Celeste', 504230],
+    ['Terraria', 105600],
+  ].map(([title, appid]) => [
+    title,
+    {
+      appid: Number(appid),
+      name: title,
+      cover: `https://cdn.cloudflare.steamstatic.com/steam/apps/${appid}/library_600x900_2x.jpg`,
+      wide: `https://cdn.cloudflare.steamstatic.com/steam/apps/${appid}/header.jpg`,
+      hero: `https://cdn.cloudflare.steamstatic.com/steam/apps/${appid}/library_hero.jpg`,
+      logo: `https://cdn.cloudflare.steamstatic.com/steam/apps/${appid}/logo.png`,
+    },
+  ]),
+);
+
 const handlers: Record<string, Handler> = {
   'settings.get': () => BOOT_SETTINGS,
   'settings.save': (params) => ({ ...BOOT_SETTINGS, ...(params as Partial<Settings>) }),
@@ -181,10 +226,11 @@ const handlers: Record<string, Handler> = {
     total: 161,
     start: 0,
   }),
+
   'steam.art': (params) => {
     const out: Record<string, unknown> = {};
     (params as { titles: string[] }).titles.forEach((title, index) => {
-      out[title] = topics[index % topics.length]?.art ?? null;
+      out[title] = libraryArt[title] ?? topics[index % topics.length]?.art ?? null;
     });
     return out;
   },
@@ -201,13 +247,7 @@ const handlers: Record<string, Handler> = {
   'downloads.action': () => ({ ok: true }),
   'downloads.add': () => ({ ok: true, id: `d-${Date.now()}` }),
   'downloads.openFolder': () => ({ ok: true }),
-  'library.list': () => ({
-    games: [
-      { name: 'Portal 2', path: 'C:\\Games\\RinDeck\\Portal 2\\portal2.exe', folder: 'Portal 2', executable: 'portal2.exe', sizeBytes: 12_884_901_888, modified: '2026-12-11T18:04:00.000Z' },
-      { name: 'Hollow Knight', path: 'C:\\Games\\RinDeck\\Hollow Knight\\hollow_knight.exe', folder: 'Hollow Knight', executable: 'hollow_knight.exe', sizeBytes: 6_442_450_944, modified: '2026-12-09T21:31:00.000Z' },
-      { name: 'Terraria', path: 'C:\\Games\\RinDeck\\Terraria\\Terraria.exe', folder: 'Terraria', executable: 'Terraria.exe', sizeBytes: 421_527_552, modified: '2026-12-02T09:12:00.000Z' },
-    ],
-  }),
+  'library.list': () => ({ games: installed }),
   'library.launch': () => ({ ok: true }),
   'agent.models': () => ({ ok: true, models: [{ id: 'subq-savant-1.4-free', name: 'SubQ Savant 1.4 Free' }] }),
   'agent.cancel': () => ({ ok: true }),

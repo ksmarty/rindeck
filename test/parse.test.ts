@@ -106,6 +106,12 @@ describe('search results', () => {
 describe('topic pages', () => {
   const topic = parseTopic(fixture('topic-portal2.html'));
 
+  test('reads the poster from a bare postauthor tag', () => {
+    expect(topic.title).toContain('Portal 2');
+    expect(topic.posts[0]?.author).toBe('Whatever.');
+    expect(topic.posts.every((post) => post.author.length > 0)).toBe(true);
+  });
+
   test('reads the title, post count and pagination', () => {
     expect(topic.title).toContain('Portal 2');
     expect(topic.posts.length).toBe(17);

@@ -221,14 +221,16 @@ export function parseTopic(html) {
     const chunk = html.slice(from, to);
     const context = html.slice(Math.max(0, from - 4000), from);
     const postId = [...context.matchAll(/viewtopic\.php\?p=(\d+)#p\d+/g)].pop();
-    const author = [...context.matchAll(/<span class="username-coloured"[^>]*>([\s\S]*?)<\/span>|<a[^>]*memberlist\.php\?mode=viewprofile[^>]*>([\s\S]*?)<\/a>/g)]
+    // rinDark writes the poster as a bare <b class="postauthor">Name</b> with no
+    // profile link; the linked forms below are for other skins.
+    const author = [...context.matchAll(/<b class="postauthor"[^>]*>([\s\S]*?)<\/b>|<span class="username-coloured"[^>]*>([\s\S]*?)<\/span>|<a[^>]*memberlist\.php\?mode=viewprofile[^>]*>([\s\S]*?)<\/a>/g)]
       .pop();
     const posted = [...context.matchAll(/Posted:<\/b>\s*([^<\/]+)/g)].pop();
     const subject = [...context.matchAll(/Post subject:<\/b>\s*([\s\S]*?)(?:&nbsp;|<)/g)].pop();
     const text = htmlToText(chunk);
     posts.push({
       id: postId ? Number(postId[1]) : null,
-      author: author ? cleanText(author[1] ?? author[2]) : '',
+      author: author ? cleanText(author[1] ?? author[2] ?? author[3]) : '',
       posted: posted ? decodeEntities(posted[1]).trim() : '',
       subject: subject ? cleanText(subject[1]) : '',
       html: chunk,

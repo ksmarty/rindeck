@@ -3,7 +3,11 @@
  * forum. Downloads are recorded, never performed — this must be safe to run on
  * a metered connection.
  *
- *   bun scripts/live-agent.ts [query]
+ *   OPENCODE_KEY=… RIN_USER=… RIN_PASS=… bun scripts/live-agent.ts [query]
+ *
+ * Nothing here has a fallback credential: every value comes from the
+ * environment, so running it without them fails loudly instead of reaching for
+ * a key that would be in the repository.
  */
 import { RinSession } from '../src/core/rin/session.js';
 import { AgentClient } from '../src/core/agent/client.js';
@@ -12,9 +16,21 @@ import { createAgentTools } from '../src/core/agent/tools.js';
 import { SourceResolver } from '../src/bun/resolver.ts';
 import type { CookieJar } from '../src/core/rin/cookiejar.js';
 
-const API_KEY = process.env.OPENCODE_KEY ?? 'REDACTED-ROTATE-THIS-KEY';
+const API_KEY = process.env.OPENCODE_KEY ?? '';
 const MODEL = process.env.OPENCODE_MODEL ?? 'subq-savant-1.4-free';
+const FORUM_USER = process.env.RIN_USER ?? '';
+const FORUM_PASS = process.env.RIN_PASS ?? '';
 const MESSAGE = process.argv[2] ?? 'Portal 2';
+
+const missing = [
+  !API_KEY && 'OPENCODE_KEY',
+  !FORUM_USER && 'RIN_USER',
+  !FORUM_PASS && 'RIN_PASS',
+].filter(Boolean);
+if (missing.length) {
+  console.error(`missing ${missing.join(', ')} — pass them in the environment`);
+  process.exit(2);
+}
 
 const session = new RinSession({});
 const jar = (session as unknown as { http: { jar: CookieJar } }).http.jar;
@@ -127,7 +143,7 @@ const ping = await client.ping();
 console.log(`endpoint   ${ping.ok ? 'ok' : 'FAILED'} — model ${MODEL}`);
 if (!ping.ok) problems.push(`endpoint ping failed: ${JSON.stringify(ping).slice(0, 300)}`);
 
-const login = await session.login('ksmarty', 'REDACTED-ROTATE-THIS-PASSWORD');
+const login = await session.login(FORUM_USER, FORUM_PASS);
 console.log(`forum      ${login.ok ? 'ok' : 'FAILED'} — ${login.username ?? login.error ?? '?'}`);
 if (!login.ok) problems.push(`forum login failed: ${login.error ?? 'unknown'}`);
 

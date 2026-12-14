@@ -67,16 +67,46 @@ function shelfCard(topic: Topic, art: Artwork | null): HTMLElement {
   });
 }
 
+// What the Discover tab remembers while the app runs: the shelf, the search,
+// the pages loaded so far and the scroll position. Leaving for another tab or a
+// game page keeps it; re-clicking the Discover tab while on it clears it.
+interface DiscoverMemory {
+  shelfId: number;
+  sort: SortKey;
+  query: string;
+  start: number;
+  exhausted: boolean;
+  total: number | null;
+  topics: Topic[];
+  scrollTop: number;
+}
+
+let memory: DiscoverMemory | null = null;
+// Set when the user re-clicks the Discover tab while already on it: the screen
+// being torn down must not write its state back over the deliberate forget.
+let skipSave = false;
+
+export function forgetDiscover(): void {
+  memory = null;
+  skipSave = true;
+}
+
 export function discoverScreen(params: ScreenParams): Screen {
-  let shelfId = params.forumId ?? SHELVES[0]!.id;
-  let sort: SortKey = 'newest';
-  let query = params.query ?? '';
-  let start = 0;
+  const explicit = params.query !== undefined || params.forumId !== undefined;
+  const restore = !explicit && memory ? memory : null;
+  let shelfId = params.forumId ?? restore?.shelfId ?? SHELVES[0]!.id;
+  let sort: SortKey = restore?.sort ?? 'newest';
+  let query = params.query ?? restore?.query ?? '';
+  let start = restore?.start ?? 0;
   let loading = false;
-  let exhausted = false;
+  let exhausted = restore?.exhausted ?? false;
+  let lastTotal: number | null = restore?.total ?? null;
+  const loaded: Topic[] = restore ? [...restore.topics] : [];
   let page: TopicPage | null = null;
   const seen = new Set<number>();
   let host: HTMLElement | null = null;
+  let scroller: HTMLElement | null = null;
+  let onScroll: (() => void) | null = null;
   let wall: HTMLElement | null = null;
   let status: HTMLElement | null = null;
   let input: HTMLInputElement | null = null;
@@ -167,9 +197,11 @@ export function discoverScreen(params: ScreenParams): Screen {
     if (!page.topics.length || (query && start === 0 && fresh.length === 0)) exhausted = true;
     if (query) exhausted = true;
     if (!page.topics.length) exhausted = true;
+    if (fresh.length) loaded.push(...fresh);
     paint(page.topics);
     void patchArt(page.topics);
     const total = page.total ?? page.pagination?.total ?? null;
+    lastTotal = total;
     status?.replaceChildren(
       el('span', {
         text: query
@@ -196,7 +228,7 @@ export function discoverScreen(params: ScreenParams): Screen {
       (entries) => {
         if (entries.some((entry) => entry.isIntersecting)) void loadMore();
       },
-      { root: host, rootMargin: '800px 0px' },
+      { root: scroller, rootMargin: '800px 0px' },
     );
     observer.observe(sentinel);
   };
@@ -206,6 +238,8 @@ export function discoverScreen(params: ScreenParams): Screen {
     if (next.shelfId !== undefined) shelfId = next.shelfId;
     start = 0;
     exhausted = false;
+    lastTotal = null;
+    loaded.length = 0;
     seen.clear();
     observer?.disconnect();
     observer = null;
@@ -242,6 +276,7 @@ export function discoverScreen(params: ScreenParams): Screen {
     title: 'Discover',
     async render(container) {
       host = container;
+      scroller = container.closest<HTMLElement>('[data-scroll-main]') ?? container;
       container.replaceChildren();
       const bar = el('form', { class: 'store-searchbar', role: 'search' });
       const toolbar = el('div', { class: 'store-toolbar' }, [bar]);
@@ -316,17 +351,41 @@ export function discoverScreen(params: ScreenParams): Screen {
         status,
       ]);
       container.append(head, toolbar, chips, wall);
-      skeletons();
       watchScroll();
-      await load();
+      if (restore) {
+        // Coming back to a shelf the user already scrolled: repaint what was
+        // loaded and put the scroll back before lighting a card in that row.
+        paint(loaded);
+        void patchArt(loaded);
+        const total = lastTotal ?? loaded.length;
+        status?.replaceChildren(
+          el('span', {
+            text: query
+              ? `${lastTotal ?? loaded.length} result${total === 1 ? '' : 's'} for “${query}”`
+              : `${loaded.length} title${loaded.length === 1 ? '' : 's'}${lastTotal ? ` of ${lastTotal}` : ''}`,
+          }),
+        );
+        if (exhausted) sentinel?.remove();
+        requestAnimationFrame(() => {
+          if (!host || !scroller) return;
+          scroller.scrollTop = restore.scrollTop;
+          const top = host.getBoundingClientRect().top;
+          const target = [...cards.values()].find((node) => node.getBoundingClientRect().bottom > top + 80);
+          focusNode(target ?? input, { scroll: false });
+        });
+      } else {
+        skeletons();
+        await load();
+      }
       // The wall paints after an RPC, so focus has to be re-asserted once the
       // shelf is really there — otherwise the screen opens with no stop lit.
       ensureFocus();
 
-      container.addEventListener('scroll', () => {
-        if (!host || exhausted || loading) return;
-        if (host.scrollTop + host.clientHeight > host.scrollHeight - 900) void loadMore();
-      });
+      onScroll = (): void => {
+        if (!scroller || exhausted || loading) return;
+        if (scroller.scrollTop + scroller.clientHeight > scroller.scrollHeight - 900) void loadMore();
+      };
+      scroller.addEventListener('scroll', onScroll);
     },
     onIntent(intent) {
       if (intent.type === 'search') {
@@ -350,6 +409,21 @@ export function discoverScreen(params: ScreenParams): Screen {
       return false;
     },
     destroy() {
+      if (host && !skipSave) {
+        memory = {
+          shelfId,
+          sort,
+          query,
+          start,
+          exhausted,
+          total: lastTotal,
+          topics: [...loaded],
+          scrollTop: scroller?.scrollTop ?? 0,
+        };
+      }
+      skipSave = false;
+      if (scroller && onScroll) scroller.removeEventListener('scroll', onScroll);
+      onScroll = null;
       observer?.disconnect();
       observer = null;
     },

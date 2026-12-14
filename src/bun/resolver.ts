@@ -79,19 +79,19 @@ export type BrowserRead = {
 };
 
 export type BrowserReader = {
-  read(url: string): Promise<BrowserRead>;
+  read(url: string, options?: { signal?: AbortSignal }): Promise<BrowserRead>;
 };
 
 /** A reader that shows the page to the user, for walls only they can pass. */
 export type InteractiveReader = {
   readInteractive(
     url: string,
-    options?: { timeoutMs?: number; title?: string; until?: 'usable' | 'offsite' },
+    options?: { timeoutMs?: number; title?: string; until?: 'usable' | 'offsite'; signal?: AbortSignal },
   ): Promise<BrowserRead>;
   /** Optional: a window that catches the file a host page starts downloading. */
   captureDownload?(
     url: string,
-    options?: { timeoutMs?: number; title?: string },
+    options?: { timeoutMs?: number; title?: string; signal?: AbortSignal },
   ): Promise<{
     ok: boolean;
     page: string;
@@ -253,11 +253,15 @@ export class SourceResolver {
     for (const cookie of jar.toJSON()) this.jar.put(cookie);
   }
 
-  private async attempt(url: string, referer: string | null): Promise<{ status: number; headers: Headers; body: string }> {
+  private async attempt(
+    url: string,
+    referer: string | null,
+    signal?: AbortSignal,
+  ): Promise<{ status: number; headers: Headers; body: string }> {
     const base: Record<string, string> = { accept: '*/*' };
     if (referer) base['referer'] = referer;
     try {
-      const res = await this.client.request(url, { method: 'HEAD', headers: base });
+      const res = await this.client.request(url, { method: 'HEAD', headers: base, signal });
       const type = res.headers.get('content-type') ?? '';
       const usable =
         res.status < 400 && (sizeFromHeaders(res.headers) !== null || res.headers.get('content-disposition') !== null);
@@ -272,18 +276,19 @@ export class SourceResolver {
     const res = await this.client.request(url, {
       method: 'GET',
       headers: { ...base, range: 'bytes=0-2047' },
+      signal,
     });
     return { status: res.status, headers: res.headers, body: res.body.slice(0, 4000) };
   }
 
-  async inspect(url: string, opts: { referer?: string | null } = {}): Promise<SourceProbe> {
+  async inspect(url: string, opts: { referer?: string | null; signal?: AbortSignal } = {}): Promise<SourceProbe> {
     const referer = opts.referer ?? null;
     const host = hostOf(url);
     let status: number | null = null;
     let headers: Headers | null = null;
     let body = '';
     try {
-      const res = await this.attempt(url, referer);
+      const res = await this.attempt(url, referer, opts.signal);
       status = res.status;
       headers = res.headers;
       body = res.body;
@@ -361,7 +366,7 @@ export class SourceResolver {
    * JSON API first (costs one request, works when the challenge is off), then
    * hand the URL back as a manual step instead of pretending to fail.
    */
-  async resolvePaste(url: string): Promise<PasteResolution> {
+  async resolvePaste(url: string, opts: { signal?: AbortSignal } = {}): Promise<PasteResolution> {
     const bare = url.split('#')[0];
     const key = url.includes('#') ? url.slice(url.indexOf('#') + 1) : '';
     const manual = (reason: string, encrypted = false): PasteResolution => ({
@@ -382,7 +387,7 @@ export class SourceResolver {
       if (!this.reader) return manual(reason, encrypted);
       let read: BrowserRead;
       try {
-        read = await this.reader.read(url);
+        read = await this.reader.read(url, { signal: opts.signal });
       } catch (err) {
         return manual(`${reason}; browser read failed: ${err instanceof Error ? err.message : String(err)}`, encrypted);
       }
@@ -450,9 +455,59 @@ export class SourceResolver {
     };
   }
 
-  async resolve(url: string, opts: { referer?: string | null } = {}): Promise<SourceProbe | PasteResolution> {
-    if (isPasteUrl(url)) return this.resolvePaste(url);
-    if (isContainerUrl(url)) return this.resolveContainer(url);
+  /**
+   * Resolves a paste with the user in the loop. rinuploads sits behind a
+   * Cloudflare managed challenge that a hidden window can be refused; a visible
+   * window lets the person clear it once. The clearance cookie then sticks for
+   * every later headless read, because all windows share one webview profile.
+   */
+  async resolvePasteInteractive(
+    url: string,
+    options: { timeoutMs?: number; signal?: AbortSignal } = {},
+  ): Promise<PasteResolution> {
+    const manual = (reason: string, blocked: 'captcha' | 'cloudflare' | 'lock' | null = null): PasteResolution => ({
+      ok: false,
+      url,
+      via: 'manual',
+      encrypted: false,
+      unlocked: false,
+      text: null,
+      links: [],
+      needsUserAction: true,
+      blocked,
+      error: reason,
+    });
+    if (!this.interactive) return manual('no interactive reader attached; open the paste in a browser');
+    let read: BrowserRead;
+    try {
+      read = await this.interactive.readInteractive(url, {
+        timeoutMs: options.timeoutMs ?? 180_000,
+        until: 'usable',
+        title: 'RinDeck — clear the check, then the paste appears',
+        signal: options.signal,
+      });
+    } catch (err) {
+      return manual(`interactive read failed: ${err instanceof Error ? err.message : String(err)}`);
+    }
+    if (!read.ok || !read.text) {
+      return manual(read.error ?? 'paste page rendered nothing', read.challenge ?? null);
+    }
+    return {
+      ok: true,
+      url,
+      via: 'manual',
+      encrypted: url.includes('#'),
+      unlocked: true,
+      text: read.text,
+      links: mergeLinks(read.text, read.links ?? []),
+      needsUserAction: false,
+      blocked: null,
+    };
+  }
+
+  async resolve(url: string, opts: { referer?: string | null; signal?: AbortSignal } = {}): Promise<SourceProbe | PasteResolution> {
+    if (isPasteUrl(url)) return this.resolvePaste(url, { signal: opts.signal });
+    if (isContainerUrl(url)) return this.resolveContainer(url, { signal: opts.signal });
     return this.inspect(url, opts);
   }
 
@@ -461,11 +516,11 @@ export class SourceResolver {
    * A headless render only ever reaches that wall, so this path exists to say so
    * precisely: the cure is `resolveContainerInteractive`, with the person's click.
    */
-  async resolveContainer(url: string): Promise<PasteResolution> {
+  async resolveContainer(url: string, opts: { signal?: AbortSignal } = {}): Promise<PasteResolution> {
     if (!this.reader) return this.containerManual(url, 'container host needs a browser engine, none attached');
     let read: BrowserRead;
     try {
-      read = await this.reader.read(url);
+      read = await this.reader.read(url, { signal: opts.signal });
     } catch (err) {
       return this.containerManual(url, `browser read failed: ${err instanceof Error ? err.message : String(err)}`);
     }
@@ -482,9 +537,12 @@ export class SourceResolver {
    * ends when the window has left filecrypt for a host, so the mirror is the one
    * they chose rather than one this code picked. Bounded by `timeoutMs`.
    */
-  async resolveContainerInteractive(url: string, options: { timeoutMs?: number } = {}): Promise<PasteResolution> {
+  async resolveContainerInteractive(
+    url: string,
+    options: { timeoutMs?: number; signal?: AbortSignal } = {},
+  ): Promise<PasteResolution> {
     if (!this.interactive) {
-      const fallback = await this.resolveContainer(url);
+      const fallback = await this.resolveContainer(url, { signal: options.signal });
       if (!fallback.needsUserAction) return fallback;
       return this.containerManual(url, 'no interactive reader attached; open the container in a browser', fallback.blocked ?? null);
     }
@@ -494,6 +552,7 @@ export class SourceResolver {
         timeoutMs: options.timeoutMs ?? 300_000,
         until: 'offsite',
         title: 'RinDeck — clear the check, then click one download mirror',
+        signal: options.signal,
       });
     } catch (err) {
       return this.containerManual(url, `interactive read failed: ${err instanceof Error ? err.message : String(err)}`);
@@ -509,7 +568,7 @@ export class SourceResolver {
    * URL that transfer reads, so a real window catches it and hands it back for
    * the download manager to run — with resume, pause and the app's own progress.
    */
-  async captureHost(url: string, options: { timeoutMs?: number } = {}): Promise<HostCapture> {
+  async captureHost(url: string, options: { timeoutMs?: number; signal?: AbortSignal } = {}): Promise<HostCapture> {
     const none = (error: string): HostCapture => ({
       ok: false,
       url,
@@ -526,6 +585,7 @@ export class SourceResolver {
     const caught = await this.interactive.captureDownload(url, {
       timeoutMs: options.timeoutMs ?? 180_000,
       title: 'RinDeck — the download starts in this window',
+      signal: options.signal,
     });
     if (!caught.ok || !caught.url) return none(caught.error ?? 'no download started');
     return {

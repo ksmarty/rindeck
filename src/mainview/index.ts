@@ -8,7 +8,7 @@ import { startInput, onIntent, padCount } from './ui/input';
 import { setScroller, focusNode, focused } from './ui/focus';
 import { mountBackdrop, setAmbient, ambientFromElement } from './ui/backdrop';
 import { mountGlass, setGlassBackdrop, refreshGlass } from './ui/glass';
-import { discoverScreen, openSearch } from './views/discover';
+import { discoverScreen, forgetDiscover, openSearch } from './views/discover';
 import { topicScreen } from './views/topic';
 import { downloadsScreen } from './views/downloads';
 import { libraryScreen } from './views/library';
@@ -37,7 +37,12 @@ function build(app: HTMLElement): void {
   const tabBar = el('nav', { class: 'tabs' });
   for (const tab of TABS) {
     const button = el('button', { class: 'tab', type: 'button', 'data-focus': 'on', text: tab.label });
-    button.addEventListener('click', () => void goTab(tab.name));
+    button.addEventListener('click', () => {
+      // Clicking the tab you are already on is the one way to clear what the
+      // Discover screen remembers; everywhere else keeps it.
+      if (tab.name === 'discover' && currentTab === 'discover') forgetDiscover();
+      void goTab(tab.name);
+    });
     tabs.set(tab.name, button);
     tabBar.append(button);
   }

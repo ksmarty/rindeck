@@ -206,7 +206,7 @@ export function looksLocked(text: string): boolean {
 export class PageReader {
   private win: BrowserWindow<never> | null = null;
   private busy = false;
-  private queue: Array<() => void> = [];
+  private queue: Array<{ grant: () => void }> = [];
   private readonly password: string;
 
   constructor(options: { pastePassword?: string } = {}) {
@@ -218,7 +218,8 @@ export class PageReader {
   }
 
   /** Renders `url` offscreen and returns its text and links. Never throws. */
-  async read(url: string): Promise<PageRead> {
+  async read(url: string, options: { signal?: AbortSignal } = {}): Promise<PageRead> {
+    const signal = options.signal;
     const empty = (error: string, started: number, challenge: ReadChallenge | null = null): PageRead => ({
       ok: false,
       url,
@@ -231,9 +232,10 @@ export class PageReader {
       ms: Date.now() - started,
     });
     if (!/^https?:\/\//i.test(url)) return empty('not a URL', Date.now());
+    if (signal?.aborted) return empty('cancelled', Date.now());
 
     const started = Date.now();
-    await this.acquire();
+    if (!(await this.acquire(signal))) return empty('cancelled', started);
     try {
       const win = new BrowserWindow<never>({
         title: 'RinDeck page reader',
@@ -244,7 +246,8 @@ export class PageReader {
       });
       this.win = win;
 
-      const sample = await this.collect(win);
+      const sample = await this.collect(win, signal);
+      if (signal?.aborted) return empty('cancelled', started);
       if (!sample) return empty('page never finished loading (Cloudflare challenge or dead host)', started);
 
       const text = sample.text;
@@ -301,11 +304,12 @@ export class PageReader {
    */
   async readInteractive(
     url: string,
-    options: { timeoutMs?: number; title?: string; until?: ReadUntil } = {},
+    options: { timeoutMs?: number; title?: string; until?: ReadUntil; signal?: AbortSignal } = {},
   ): Promise<PageRead> {
     const started = Date.now();
     const timeoutMs = options.timeoutMs ?? 300_000;
     const until = options.until ?? 'usable';
+    const signal = options.signal;
     const result = (partial: Scrape | null, error: string | null, challenge: ReadChallenge | null): PageRead => ({
       ok: partial !== null && challenge === null,
       url,
@@ -320,8 +324,9 @@ export class PageReader {
     if (!/^https?:\/\//i.test(url)) {
       return result(null, 'not a URL', null);
     }
+    if (signal?.aborted) return result(null, 'cancelled', null);
 
-    await this.acquire();
+    if (!(await this.acquire(signal))) return result(null, 'cancelled', null);
     try {
       const win = new BrowserWindow<never>({
         title: options.title ?? 'Solve the challenge to continue',
@@ -332,7 +337,8 @@ export class PageReader {
       });
       this.win = win;
 
-      const sample = await this.waitForUser(win, timeoutMs, until);
+      const sample = await this.waitForUser(win, timeoutMs, until, signal);
+      if (signal?.aborted) return result(null, 'cancelled', null);
       if (!sample) return result(null, 'window closed or page never loaded', null);
       const wall = classifyWall(sample.text);
       if (wall === 'captcha') return result(sample, 'the captcha is still unanswered', 'captcha');
@@ -355,10 +361,11 @@ export class PageReader {
    */
   async captureDownload(
     url: string,
-    options: { timeoutMs?: number; title?: string } = {},
+    options: { timeoutMs?: number; title?: string; signal?: AbortSignal } = {},
   ): Promise<CapturedDownload> {
     const started = Date.now();
     const timeoutMs = options.timeoutMs ?? 180_000;
+    const signal = options.signal;
     const done = (partial: Partial<CapturedDownload>): CapturedDownload => ({
       ok: false,
       page: url,
@@ -370,8 +377,9 @@ export class PageReader {
       ...partial,
     });
     if (!/^https?:\/\//i.test(url)) return done({ error: 'not a URL' });
+    if (signal?.aborted) return done({ error: 'cancelled' });
 
-    await this.acquire();
+    if (!(await this.acquire(signal))) return done({ error: 'cancelled' });
     let win: BrowserWindow<never> | null = null;
     try {
       win = new BrowserWindow<never>({
@@ -390,8 +398,11 @@ export class PageReader {
           if (settled) return;
           settled = true;
           if (timer) clearTimeout(timer);
+          signal?.removeEventListener('abort', onAbort);
           resolve(value);
         };
+        // Cancelling in the app must end the wait at once, not at the deadline.
+        const onAbort = () => finish(null);
         // The detail arrives as parsed JSON for the download events (native.ts
         // JSON.parses them), but older builds hand over a bare URL string.
         const read = (payload: unknown): { url: string; filename: string | null } | null => {
@@ -423,10 +434,19 @@ export class PageReader {
         } catch {
           // events unavailable: the deadline and the poll below are the exits
         }
+        try {
+          // Closing the visible window is also a cancel — without this the wait
+          // ran on for the full timeout with nothing on screen to press.
+          (win as BrowserWindow<never>).on('close', () => finish(null));
+        } catch {
+          // no close event: the signal and the deadline remain
+        }
+        signal?.addEventListener('abort', onAbort, { once: true });
 
         timer = setTimeout(() => finish(null), timeoutMs);
       });
 
+      if (signal?.aborted) return done({ error: 'cancelled' });
       if (!caught) return done({ error: 'no download started before the window timed out' });
       return done({ ok: true, url: caught.url, filename: caught.filename, needsUserAction: false, error: null });
     } catch (err) {
@@ -450,7 +470,7 @@ export class PageReader {
    * Polls the page until it renders usable text or the deadline passes, and
    * reloads once if a Cloudflare challenge is still up after RELOAD_AFTER_MS.
    */
-  private collect(win: BrowserWindow<never>): Promise<Scrape | null> {
+  private collect(win: BrowserWindow<never>, signal?: AbortSignal): Promise<Scrape | null> {
     return new Promise((resolve) => {
       let done = false;
       let attempt = 0;
@@ -466,8 +486,15 @@ export class PageReader {
         if (timer) clearInterval(timer);
         if (deadline) clearTimeout(deadline);
         if (reloadTimer) clearTimeout(reloadTimer);
+        signal?.removeEventListener('abort', onAbort);
         resolve(value);
       };
+      const onAbort = () => finish(null);
+      signal?.addEventListener('abort', onAbort, { once: true });
+      if (signal?.aborted) {
+        finish(null);
+        return;
+      }
 
       const onNavigate = (event: unknown) => {
         const raw = JSON.stringify(event ?? {});
@@ -517,7 +544,7 @@ export class PageReader {
    * deadline passes. A captcha is expected here: the loop keeps sampling while
    * the person clicks, which is the whole point of the visible window.
    */
-  private waitForUser(win: BrowserWindow<never>, timeoutMs: number, until: ReadUntil = 'usable'): Promise<Scrape | null> {
+  private waitForUser(win: BrowserWindow<never>, timeoutMs: number, until: ReadUntil = 'usable', signal?: AbortSignal): Promise<Scrape | null> {
     return new Promise((resolve) => {
       let done = false;
       let attempt = 0;
@@ -534,8 +561,15 @@ export class PageReader {
         if (timer) clearInterval(timer);
         if (deadline) clearTimeout(deadline);
         if (reloadTimer) clearTimeout(reloadTimer);
+        signal?.removeEventListener('abort', onAbort);
         resolve(value);
       };
+      const onAbort = () => finish(null);
+      signal?.addEventListener('abort', onAbort, { once: true });
+      if (signal?.aborted) {
+        finish(null);
+        return;
+      }
 
       const onNavigate = (event: unknown) => {
         const raw = JSON.stringify(event ?? {});
@@ -596,20 +630,36 @@ export class PageReader {
     }
   }
 
-  private acquire(): Promise<void> {
+  private acquire(signal?: AbortSignal): Promise<boolean> {
+    if (signal?.aborted) return Promise.resolve(false);
     if (!this.busy) {
       this.busy = true;
-      return Promise.resolve();
+      return Promise.resolve(true);
     }
-    return new Promise<void>((resolve) => {
-      this.queue.push(resolve);
+    return new Promise<boolean>((resolve) => {
+      let drop = () => {
+        // replaced below; the declaration exists so grant can refer to it
+      };
+      const entry = {
+        grant: () => {
+          signal?.removeEventListener('abort', drop);
+          resolve(true);
+        },
+      };
+      drop = () => {
+        const at = this.queue.indexOf(entry);
+        if (at !== -1) this.queue.splice(at, 1);
+        resolve(false);
+      };
+      signal?.addEventListener('abort', drop, { once: true });
+      this.queue.push(entry);
     });
   }
 
   private release(): void {
     const next = this.queue.shift();
     if (next) {
-      next();
+      next.grant();
       return;
     }
     this.busy = false;

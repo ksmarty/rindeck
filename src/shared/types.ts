@@ -179,7 +179,7 @@ export interface AgentResult {
 
 /** One line of agent progress pushed to the UI as it happens. */
 export type AgentEvent = {
-  type: 'thinking' | 'note' | 'tool' | 'toolResult' | 'answer' | 'done' | 'error' | 'log';
+  type: 'thinking' | 'note' | 'tool' | 'toolResult' | 'answer' | 'done' | 'error' | 'log' | 'cancelled';
   step?: number;
   name?: string;
   text?: string;

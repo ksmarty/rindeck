@@ -17,6 +17,11 @@ export class AgentError extends Error {
 export const DEFAULT_BASE_URL = 'https://opencode.ai/inference/go/openai/v1';
 export const DEFAULT_MODEL = 'subq-savant-1.4-free';
 
+/** Thrown when the caller aborted the run; carries type 'cancelled' so nothing retries it. */
+function cancelled() {
+  return new AgentError('Agent run cancelled', { type: 'cancelled' });
+}
+
 export class AgentClient {
   /**
    * @param {{baseUrl?: string, apiKey?: string, model?: string, sessionId?: string,
@@ -44,6 +49,7 @@ export class AgentClient {
 
   async #post(path, payload, { signal } = {}) {
     if (!this.apiKey) throw new AgentError('No API key configured in Settings → Agent');
+    if (signal?.aborted) throw cancelled();
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), this.timeoutMs);
     const onAbort = () => controller.abort();
@@ -77,7 +83,12 @@ export class AgentClient {
       if (!json) throw new AgentError('Endpoint returned a non-JSON body', { status: res.status, body: text.slice(0, 300) });
       return json;
     } catch (err) {
-      if (err?.name === 'AbortError') throw new AgentError(`Agent request timed out after ${this.timeoutMs}ms`, { type: 'timeout', retryable: true });
+      if (err?.name === 'AbortError') {
+        // A user cancel is not a timeout: it must not be retried, and it must
+        // not read as a slow endpoint when the UI reports why the run stopped.
+        if (signal?.aborted) throw cancelled();
+        throw new AgentError(`Agent request timed out after ${this.timeoutMs}ms`, { type: 'timeout', retryable: true });
+      }
       throw err;
     } finally {
       clearTimeout(timer);
@@ -100,6 +111,7 @@ export class AgentClient {
 
     let attempt = 0;
     for (;;) {
+      if (signal?.aborted) throw cancelled();
       try {
         const json = await this.#post('/chat/completions', payload, { signal });
         const choice = json.choices?.[0];

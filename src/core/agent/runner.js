@@ -5,6 +5,15 @@ const SEARCH_LIMIT = 6;
 // that, another automatic attempt would be a loop, not a rescue.
 const SALVAGE_LIMIT = 2;
 
+/** Raised at any step boundary after the caller's signal fired. */
+function cancelled(signal) {
+  const err = new Error('Agent run cancelled');
+  err.name = 'AbortError';
+  err.type = 'cancelled';
+  err.cancelled = true;
+  return err;
+}
+
 // Bounded by maxSteps; every step is reported so the TV UI can show what it is
 // doing instead of a spinner.
 //
@@ -29,6 +38,7 @@ How the forum is laid out:
   - older: "Mirror 1 → privatebin link" — a paste at privatebin.rinuploads.org whose text holds the host links.
   Every current SCS thread carries exactly one filecrypt container and no direct host link, so the container is the only way in.
 - filecrypt gates the mirror list behind a captcha. resolve_source renders the container headlessly and reports blocked:"captcha" when it hits that wall — it cannot pass it. open_container is the cure: it shows the page in a real window, the user clicks the captcha, and the mirrors come back. Report to the user first ("Click the captcha in the window that opens"), then call open_container.
+- privatebin pastes sit behind Cloudflare. resolve_source reports blocked:"cloudflare" when the challenge will not clear on its own — same cure: open_container with the paste url, the user clears the check once in the window, and the paste text comes back. Do not retry resolve_source on the same url first.
 - Container and paste contents list file hosts (buzzheavier, 1fichier, pixeldrain, gofile, …), often with the password "cs.rin.ru".
 
 Rules:
@@ -40,6 +50,7 @@ Rules:
    - it is a host page (vikingfile, rootz, clicknupload, buzzheavier, 1fichier) → browser_download. That opens the page in a window, catches the file URL the page itself starts, and queues it. Do not report a game as unavailable while browser_download has not been tried on its mirrors.
 3b. A container that resolves but lists no file host links means the captcha was not cleared or the container is dead. Call open_container once, then report the game as unavailable rather than retrying the same URL.
 4. When a tool result carries a "next" field, do exactly that next. Never repeat a tool call with the same arguments — the previous result already answered it.
+4a. open_thread returns newestDownload — the newest post that carries a download link. Start from its links, not from older posts; the newest post is also where the current password, if any, is printed.
 4b. The path is: find the SCS thread → resolve_source on its filecrypt container → if blocked:"captcha", report and call open_container → start_download one fileCandidates entry. Do not go back to the forum index between those steps.
 5. Match the game the user asked for. Do not pick a DLC, a soundtrack, a trainer or a different region unless nothing else exists.
 6. When a download has started, stop and summarise: game, source host, filename, destination, and anything the user must do by hand.
@@ -215,6 +226,7 @@ export class AgentRunner {
     try {
       return await this.#loop({ task, context, signal, onEvent, history });
     } catch (err) {
+      if (signal?.aborted) throw cancelled(signal);
       if (!this.degraded && this.#resolveMode() === 'native' && isToolProtocolFailure(err)) {
         this.degraded = true;
         this.toolMode = 'text';
@@ -345,6 +357,7 @@ export class AgentRunner {
     let truncated = false;
 
     for (let i = 0; i < this.maxSteps; i += 1) {
+      if (signal?.aborted) throw cancelled(signal);
       // The last two steps are for closing out, not for exploring: a wander that
       // ends at the step limit with no download and no summary helps nobody.
       if (i === this.maxSteps - 2 && steps.some((s) => s.kind === 'tool')) {
@@ -493,6 +506,7 @@ export class AgentRunner {
       }
 
       for (const call of requested) {
+        if (signal?.aborted) throw cancelled(signal);
         const signature = `${call.name}:${JSON.stringify(call.args ?? {})}`;
         const count = (seen.get(signature) ?? 0) + 1;
         seen.set(signature, count);
@@ -519,11 +533,13 @@ export class AgentRunner {
         } else {
           const tool = this.tools.find((t) => t.name === call.name);
           try {
-            result = await tool.execute(call.args ?? {}, context);
+            result = await tool.execute(call.args ?? {}, context, { signal });
           } catch (err) {
+            if (signal?.aborted) throw cancelled(signal);
             result = { error: err?.message ? String(err.message) : String(err) };
           }
         }
+        if (signal?.aborted) throw cancelled(signal);
 
         if (SEARCH_TOOLS.has(call.name)) {
           searchCalls.count += 1;
@@ -553,6 +569,7 @@ export class AgentRunner {
       }
     }
 
+    if (signal?.aborted) throw cancelled(signal);
     if (!finalText) {
       // The budget ran out mid-search with a usable link already in hand — the
       // third live run spent twelve steps rephrasing searches and never got to

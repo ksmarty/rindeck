@@ -27,16 +27,16 @@ export class HttpClient {
 
   /**
    * @param {string} url
-   * @param {{ method?: string, headers?: Record<string,string>, body?: string, maxRedirects?: number }} [options]
+   * @param {{ method?: string, headers?: Record<string,string>, body?: string, maxRedirects?: number, signal?: AbortSignal }} [options]
    */
-  async request(url, { method = 'GET', headers = {}, body, maxRedirects = this.maxRedirects } = {}) {
+  async request(url, { method = 'GET', headers = {}, body, maxRedirects = this.maxRedirects, signal } = {}) {
     let current = url;
     let currentMethod = method;
     let currentBody = body;
     let hops = 0;
 
     for (;;) {
-      const res = await this.#once(current, { method: currentMethod, headers, body: currentBody });
+      const res = await this.#once(current, { method: currentMethod, headers, body: currentBody, signal });
       const setCookies = typeof res.headers.getSetCookie === 'function'
         ? res.headers.getSetCookie()
         : [];
@@ -63,7 +63,7 @@ export class HttpClient {
     }
   }
 
-  async #once(url, { method, headers, body }) {
+  async #once(url, { method, headers, body, signal }) {
     const cookieHeader = this.jar.header(url);
     const merged = {
       'user-agent': this.userAgent,
@@ -75,8 +75,11 @@ export class HttpClient {
     if (body !== undefined && merged['content-type'] === undefined) {
       merged['content-type'] = 'application/x-www-form-urlencoded';
     }
+    if (signal?.aborted) throw new HttpError(`Request cancelled: ${url}`, { url });
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), this.timeoutMs);
+    const onAbort = () => controller.abort();
+    signal?.addEventListener('abort', onAbort, { once: true });
     try {
       return await fetch(url, {
         method,
@@ -87,11 +90,13 @@ export class HttpClient {
       });
     } catch (err) {
       if (err?.name === 'AbortError') {
+        if (signal?.aborted) throw new HttpError(`Request cancelled: ${url}`, { url });
         throw new HttpError(`Request timed out after ${this.timeoutMs}ms: ${url}`, { url });
       }
       throw new HttpError(`Network error for ${url}: ${err?.message || err}`, { url });
     } finally {
       clearTimeout(timer);
+      signal?.removeEventListener('abort', onAbort);
     }
   }
 

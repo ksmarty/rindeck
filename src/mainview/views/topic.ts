@@ -2,15 +2,36 @@
 // posts with their links pulled out as buttons.
 import type { Artwork, Post, PostLink, TopicDetail } from '../../shared/types';
 import { call } from '../rpc';
-import { go, state, toast } from '../nav';
+import { back, go, state, toast } from '../nav';
 import type { Screen, ScreenParams } from '../nav';
 import { cleanTitle, el } from '../ui/dom';
-import { runAgent } from '../ui/agentPanel';
+import { focused, focusNode } from '../ui/focus';
+import { agentIsRunning, runAgent } from '../ui/agentPanel';
 
 export function topicScreen(params: ScreenParams): Screen {
   let host: HTMLElement | null = null;
   let detail: TopicDetail | null = null;
+  let downloadButtons: HTMLButtonElement[] = [];
+  let focusFallback: HTMLButtonElement | null = null;
   const topicId = params.topicId ?? 0;
+
+  // While the agent is working on a download, the buttons that would start a
+  // second one are disabled — a second press used to only produce a toast.
+  // data-focus is parked as "off" rather than removed so it can come back.
+  const syncDownloadLock = (): void => {
+    const busy = agentIsRunning();
+    for (const button of downloadButtons) {
+      button.disabled = busy;
+      button.setAttribute('data-focus', busy ? 'off' : 'on');
+    }
+    if (busy) {
+      const active = focused();
+      if (active && downloadButtons.includes(active as HTMLButtonElement) && focusFallback) {
+        focusNode(focusFallback);
+      }
+    }
+  };
+  const onAgent = (): void => syncDownloadLock();
 
   const render = async (incoming: HTMLElement | null): Promise<void> => {
     if (incoming) host = incoming;
@@ -27,6 +48,9 @@ export function topicScreen(params: ScreenParams): Screen {
   };
 
   const paint = (target: HTMLElement, topic: TopicDetail): void => {
+    downloadButtons = [];
+    window.removeEventListener('rindeck:agent', onAgent);
+    window.addEventListener('rindeck:agent', onAgent);
     const art: Artwork | null = topic.art ?? state.art.get(cleanTitle(topic.title)) ?? null;
     const poster = el('div', { class: 'poster' });
     if (art?.cover) {
@@ -34,21 +58,19 @@ export function topicScreen(params: ScreenParams): Screen {
       img.addEventListener('error', () => img.remove());
       poster.append(img);
     }
+    const findButton = actionButton('Find downloads', 'primary', () => askAgent(topic));
+    downloadButtons.push(findButton);
+    const browserButton = actionButton('Open in browser', '', () => {
+      void call('system.openExternal', { url: topic.url });
+    });
+    focusFallback = browserButton;
     // The rail is what the eye lands on from across the room: the cover, the game
     // in 36 pt, and the three things a remote reaches for. It holds still while
     // the posts scroll beside it, so a thread never scrolls its own title away.
     const rail = el('div', { class: 'thread-rail' }, [
       poster,
       el('div', { class: 'rail-meta', text: `${topic.posts.length} posts · ${topic.label || 'thread'}` }),
-      el('div', { class: 'rail-actions' }, [
-        actionButton('Find downloads', 'primary', () => askAgent(topic)),
-        actionButton('Open in browser', '', () => {
-          void call('system.openExternal', { url: topic.url });
-        }),
-        actionButton('Back', '', () => {
-          go('discover', { forumId: topic.forumId ?? 29 });
-        }),
-      ]),
+      el('div', { class: 'rail-actions' }, [findButton, browserButton]),
     ]);
 
     const posts = el('div', { class: 'posts' });
@@ -61,9 +83,10 @@ export function topicScreen(params: ScreenParams): Screen {
       el('span', { class: 'muted small', text: `#${topic.id} · cs.rin.ru` }),
     ]);
     target.append(head, el('div', { class: 'thread' }, [rail, posts]));
+    syncDownloadLock();
   };
 
-  const actionButton = (label: string, cls: string, onClick: () => void): HTMLElement => {
+  const actionButton = (label: string, cls: string, onClick: () => void): HTMLButtonElement => {
     const button = el('button', { class: `btn ${cls}`.trim(), type: 'button', 'data-focus': 'on', text: label });
     button.addEventListener('click', onClick);
     return button;
@@ -109,6 +132,7 @@ export function topicScreen(params: ScreenParams): Screen {
       }
       void call('system.openExternal', { url: link.url });
     });
+    if (link.kind === 'download') downloadButtons.push(pill);
     return pill;
   };
 
@@ -127,6 +151,9 @@ export function topicScreen(params: ScreenParams): Screen {
   return {
     title: 'Thread',
     render,
+    destroy() {
+      window.removeEventListener('rindeck:agent', onAgent);
+    },
     onIntent(intent) {
       if (intent.type === 'action') {
         if (!detail) return true;
@@ -134,7 +161,7 @@ export function topicScreen(params: ScreenParams): Screen {
         return true;
       }
       if (intent.type === 'back') {
-        void go('discover', { forumId: detail?.forumId ?? params.forumId ?? 29 });
+        if (!back()) void go('discover', {});
         return true;
       }
       return false;

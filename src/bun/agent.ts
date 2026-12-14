@@ -84,6 +84,7 @@ export class AgentService {
 
     this.running = true;
     this.controller = new AbortController();
+    const signal = this.controller.signal;
     if (!input.followUp) this.history = [];
 
     const tools = createAgentTools({
@@ -91,6 +92,7 @@ export class AgentService {
       resolver: this.resolver,
       downloads: this.downloads.manager,
       installDir: () => this.settings.installDir,
+      signal,
       emit: (note: { type: string; message?: string }) =>
         this.emit({ type: 'note', message: note.message ?? '' }),
     });
@@ -115,14 +117,14 @@ export class AgentService {
       const result = await runner.run({
         task,
         history: this.history,
-        signal: this.controller.signal,
+        signal,
         onEvent: (event: Record<string, unknown>) => {
           const kind = String(event['type'] ?? 'log');
           if (kind === 'protocol') {
             this.emit({ type: 'note', message: 'Endpoint cannot carry native tool calls — switched to the text tool protocol.' });
             return;
           }
-          const allowed = ['thinking', 'note', 'tool', 'toolResult', 'answer', 'done', 'error', 'log'];
+          const allowed = ['thinking', 'note', 'tool', 'toolResult', 'answer', 'done', 'error', 'log', 'cancelled'];
           this.emit({
             type: (allowed.includes(kind) ? kind : 'log') as AgentEvent['type'],
             step: Number(event['step'] ?? 0),
@@ -142,6 +144,14 @@ export class AgentService {
         usage: result.usage as { prompt_tokens: number; completion_tokens: number } | undefined,
       };
     } catch (err) {
+      const aborted =
+        (err as { cancelled?: boolean; type?: string } | null)?.cancelled === true ||
+        (err as { type?: string } | null)?.type === 'cancelled' ||
+        (err instanceof Error && err.name === 'AbortError');
+      if (aborted) {
+        this.emit({ type: 'cancelled' });
+        return { ok: false, error: 'cancelled', steps: 0, text: '' };
+      }
       const message = err instanceof Error ? err.message : String(err);
       this.emit({ type: 'error', message });
       return { ok: false, error: message, steps: 0, text: '' };

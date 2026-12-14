@@ -100,9 +100,10 @@ export const TOOL_DEFINITIONS = [
     function: {
       name: 'open_thread',
       description:
-        'Read a forum thread. Returns the title, the first posts as text, and every link found in them, classified. ' +
-        'Titles in this forum use by section: "[Info] Game Name" lives in Main Forum (f=10), while the actual files live in ' +
-        'a Steam Content Sharing thread (f=22) that the main thread links to.',
+        'Read a forum thread. Returns the title, the first posts as text, every link found in them (classified), and ' +
+        'newestDownload: the most recent post on the thread that carries a download link (paste, container, host or file) ' +
+        '— use its links first. Titles in this forum use by section: "[Info] Game Name" lives in Main Forum (f=10), while ' +
+        'the actual files live in a Steam Content Sharing thread (f=22) that the main thread links to.',
       parameters: {
         type: 'object',
         properties: {
@@ -156,14 +157,14 @@ export const TOOL_DEFINITIONS = [
     function: {
       name: 'open_container',
       description:
-        'Open a filecrypt.cc container with the user in the loop. filecrypt gates its mirror list behind a captcha, so the ' +
-        'page is shown in a real window, the user clicks through, and the mirror list is read afterwards. Use this when ' +
-        'resolve_source reports a captcha. The call returns when the challenge is cleared or the timeout (default 5 min) ' +
-        'runs out, so report to the user before calling it.',
+        'Open a captcha- or Cloudflare-gated link (a filecrypt.cc container, or a privatebin paste) with the user in the ' +
+        'loop. The page is shown in a real window, the user clears the check, and the links come back. Use this when ' +
+        'resolve_source reports captcha, cloudflare or lock. The call returns when the challenge is cleared or the ' +
+        'timeout (default 5 min) runs out, so report to the user before calling it.',
       parameters: {
         type: 'object',
         properties: {
-          url: { type: 'string', description: 'The filecrypt container URL from the thread.' },
+          url: { type: 'string', description: 'The filecrypt container or privatebin paste URL from the thread.' },
           timeoutMs: { type: 'number', description: 'How long to wait for the user. Default 300000 (5 min).' },
         },
         required: ['url'],
@@ -331,9 +332,13 @@ const MISSING_QUERY = {
 
 /**
  * @param {{ session: any, resolver: any, downloads: any, installDir: (() => string) | string,
- *   emit?: (note: { type: string, message?: string }) => void, steamArt?: any }} options
+ *   emit?: (note: { type: string, message?: string }) => void, steamArt?: any,
+ *   signal?: AbortSignal | null }} options
  */
-export function createAgentTools({ session, resolver, downloads, installDir, emit = () => {}, steamArt = null }) {
+export function createAgentTools({ session, resolver, downloads, installDir, emit = () => {}, steamArt = null, signal = null }) {
+  // The run's abort signal rides along on every resolver call so a cancel
+  // closes the browser window it opened and returns the wait immediately.
+  const live = (options = {}) => (signal ? { ...options, signal } : options);
   // Callers may pass the folder as a string or as a getter, because the setting
   // can change while the agent is running.
   const currentInstallDir = typeof installDir === 'function' ? installDir : () => installDir ?? '';
@@ -384,16 +389,59 @@ export function createAgentTools({ session, resolver, downloads, installDir, emi
     };
   });
 
+  // A download-bearing post points somewhere files actually live: a paste, a
+  // container, a host page, a file, or a forum attachment.
+  const DOWNLOAD_KINDS = new Set(['paste', 'container', 'host', 'file', 'attachment']);
+  const carriesDownload = (p) => p.links.some((l) => DOWNLOAD_KINDS.has(l.kind));
+
   tools.set('open_thread', async ({ topicId, forumId = null, postLimit = 3, textLimit = 1200 }) => {
-    const topic = await session.topic(topicId, forumId ? { forumId } : {});
-    const posts = topic.posts.slice(0, Math.min(postLimit, 10)).map((p) => ({
+    const fid = forumId ?? null;
+    const topic = await session.topic(topicId, fid ? { forumId: fid } : {});
+    const perPage = topic.pagination?.perPage || 15;
+    const lastPage = topic.pagination?.total ?? 1;
+
+    // The newest download block is what the agent needs: in an SCS thread the
+    // current release sits in the newest post, while page 1 is years of history.
+    // Walk back from the last page, at most three pages, for a post that carries
+    // a download link.
+    let scan = topic;
+    let scanPage = topic.pagination?.current ?? 1;
+    let newest = null;
+    let pageError = null;
+    for (let page = lastPage; page >= 1 && page >= lastPage - 2; page -= 1) {
+      if (page !== scanPage) {
+        try {
+          scan = await session.topic(topicId, { ...(fid ? { forumId: fid } : {}), start: (page - 1) * perPage });
+          scanPage = page;
+        } catch (err) {
+          pageError = err instanceof Error ? err.message : String(err);
+          break;
+        }
+      }
+      const hit = [...scan.posts].reverse().find(carriesDownload);
+      if (hit) {
+        newest = { post: hit, page };
+        break;
+      }
+    }
+
+    const renderPost = (p, limit) => ({
       author: p.author,
       posted: p.posted,
       subject: p.subject,
-      text: truncate(p.text, textLimit),
+      text: truncate(p.text, limit),
       linkCount: p.links.length,
-    }));
-    const allLinks = topic.posts.flatMap((p) => p.links);
+    });
+    const posts = topic.posts
+      .slice(0, Math.min(postLimit, 10))
+      .map((p) => renderPost(p, textLimit));
+    const newestDownload = newest
+      ? { page: newest.page, ...renderPost(newest.post, textLimit * 2), links: describeLinks(newest.post.links, { max: 20 }) }
+      : null;
+
+    // Links from the newest download post come first so the hint points at the
+    // freshest source, then the rest of the scanned page.
+    const allLinks = [...(newest?.post.links ?? []), ...scan.posts.flatMap((p) => p.links)];
     // Collapse duplicates by URL, keeping the most specific kind.
     const byUrl = new Map();
     for (const l of allLinks) if (!byUrl.has(l.url)) byUrl.set(l.url, l);
@@ -402,19 +450,25 @@ export function createAgentTools({ session, resolver, downloads, installDir, emi
     // naming the one call that turns a paste into files, is what stops a weak
     // model from reporting "the link came through truncated" and stopping.
     const pastes = links.filter((l) => l.kind === 'paste');
+    const containers = links.filter((l) => l.kind === 'container');
+    const firstSource = pastes[0] ?? containers[0] ?? null;
     return {
       ok: true,
       topicId,
-      forumId: topic.forumId ?? forumId,
+      forumId: fid,
       title: topic.title,
       label: topic.label,
       postCount: topic.posts.length,
+      pages: lastPage,
       posts,
+      newestDownload,
+      newestOnPage: newest?.page ?? null,
+      ...(pageError ? { pageError } : {}),
       links: describeLinks(links, { max: 30 }),
       pastes: pastes.slice(0, 8).map((l) => ({ url: l.url, service: l.service })),
-      note: 'Post text may be truncated; the links below are complete URLs.',
-      hint: pastes.length
-        ? `Next: call resolve_source with {"url": "${pastes[0].url}"} — a paste holds the real host links. If it is captcha-blocked, call open_container with the same url.`
+      note: 'newestDownload is the latest post on the thread that carries a download link — prefer its links over older posts. Post text may be truncated; the links below are complete URLs.',
+      hint: firstSource
+        ? `Next: call resolve_source with {"url": "${firstSource.url}"} — it holds the real host links. If it is blocked (captcha or cloudflare), call open_container with the same url.`
         : links.some((l) => l.kind === 'topic')
           ? 'This thread points at another thread — call open_thread on that topicId.'
           : 'No paste and no file links here — try another thread for this game.',
@@ -464,27 +518,32 @@ export function createAgentTools({ session, resolver, downloads, installDir, emi
     }
 
     if (kind.kind === 'attachment') {
-      const head = await resolver.inspect(url, { session });
+      const head = await resolver.inspect(url, live({ session }));
       return { ok: true, resolved: 'forum-attachment', ...head };
     }
 
     if (kind.kind === 'paste' || kind.kind === 'container') {
       const paste =
-        kind.kind === 'container' ? await resolver.resolveContainer(url) : await resolver.resolvePaste(url);
+        kind.kind === 'container' ? await resolver.resolveContainer(url, live()) : await resolver.resolvePaste(url, live());
       if (!paste.ok) {
         const blocked = paste.blocked ?? null;
-        if (kind.kind === 'container' && blocked === 'captcha') {
+        if (blocked === 'captcha' || blocked === 'cloudflare' || blocked === 'lock') {
+          const why =
+            blocked === 'captcha'
+              ? 'filecrypt hides the mirrors behind a captcha'
+              : blocked === 'lock'
+                ? 'the paste asks for a password'
+                : 'Cloudflare will not let a headless read through';
           return {
             ok: false,
-            resolved: 'filecrypt-container',
-            blocked: 'captcha',
+            resolved: kind.kind === 'container' ? 'filecrypt-container' : 'privatebin-paste',
+            blocked,
             via: paste.via,
             needsUserAction: true,
             error: paste.error,
             next:
-              'filecrypt hides the mirrors behind a captcha. Call open_container with url=' +
-              url +
-              ' — the user clicks the captcha in the window that opens, and the mirrors come back here.',
+              `${why}. Call open_container with url=${url} — it opens a real window, the user clears the check, ` +
+              'and the links come back here. Report to the user first.',
           };
         }
         return {
@@ -509,7 +568,7 @@ export function createAgentTools({ session, resolver, downloads, installDir, emi
     }
 
     if (kind.kind === 'host' || kind.kind === 'file' || kind.kind === 'web') {
-      const head = await resolver.inspect(url, { session });
+      const head = await resolver.inspect(url, live({ session }));
       if (head.candidates?.length) {
         return {
           ok: true,
@@ -543,35 +602,42 @@ export function createAgentTools({ session, resolver, downloads, installDir, emi
 
   tools.set('open_container', async ({ url, timeoutMs = 300000 }) => {
     const kind = classifyLink(url);
-    if (!kind || kind.kind !== 'container') {
-      return { ok: false, error: 'not a filecrypt container url', next: 'pass the filecrypt.cc/Container/... link from the thread' };
-    }
-    if (typeof resolver.resolveContainerInteractive !== 'function') {
-      return { ok: false, error: 'this build has no interactive reader', next: 'tell the user to open the container in a browser' };
-    }
-    const paste = await resolver.resolveContainerInteractive(url, { timeoutMs: Number(timeoutMs) || 300000 });
-    if (!paste.ok) {
+    if (!kind || (kind.kind !== 'container' && kind.kind !== 'paste')) {
       return {
         ok: false,
-        blocked: paste.blocked ?? null,
-        error: paste.error,
-        next: paste.blocked
-          ? 'the challenge was not cleared. Ask the user to finish it, then call open_container again.'
-          : 'open the container in a browser and ask the user for the host links',
+        error: 'not a filecrypt container or paste url',
+        next: 'pass the filecrypt.cc/Container/... or privatebin link from the thread',
       };
     }
-    const links = paste.links || [];
+    const isPaste = kind.kind === 'paste';
+    const interactive = isPaste ? resolver.resolvePasteInteractive : resolver.resolveContainerInteractive;
+    if (typeof interactive !== 'function') {
+      return { ok: false, error: 'this build has no interactive reader', next: 'tell the user to open the link in a browser' };
+    }
+    const resolved = await interactive.call(resolver, url, live({ timeoutMs: Number(timeoutMs) || 300000 }));
+    const challenge = isPaste ? 'the Cloudflare check' : 'the captcha';
+    if (!resolved.ok) {
+      return {
+        ok: false,
+        blocked: resolved.blocked ?? null,
+        error: resolved.error,
+        next: resolved.blocked
+          ? `the user did not clear ${challenge}. Tell them to finish it in the window, then call open_container again with the same url.`
+          : 'open the link in a browser and ask the user for the host links',
+      };
+    }
+    const links = resolved.links || [];
     const files = links.filter((l) => l.kind === 'file' || l.kind === 'host');
     return {
       ok: true,
-      resolved: 'filecrypt-container',
-      via: paste.via,
-      landedOn: paste.landedOn ?? null,
+      resolved: isPaste ? 'privatebin-paste' : 'filecrypt-container',
+      via: resolved.via,
+      landedOn: resolved.landedOn ?? null,
       links: describeLinks(links, { max: 30 }),
       fileCandidates: describeLinks(files, { max: 20 }),
       next: files.length
         ? 'call resolve_source with url=' + files[0].url + ' to turn that host page into a direct file, then start_download it'
-        : 'the container listed no host mirrors — ask the user to check it in a browser',
+        : `the ${isPaste ? 'paste' : 'container'} listed no host mirrors — ask the user to check it in a browser`,
     };
   });
 
@@ -608,7 +674,7 @@ export function createAgentTools({ session, resolver, downloads, installDir, emi
     }
     const host = new URL(url).host;
     emit({ type: 'note', message: `Opening ${host} in a window — the file transfer starts on its own.` });
-    const caught = await resolver.captureHost(url, { timeoutMs: Number(timeoutMs) || 180000 });
+    const caught = await resolver.captureHost(url, live({ timeoutMs: Number(timeoutMs) || 180000 }));
     if (!caught.ok || !caught.file) {
       return {
         ok: false,
@@ -658,11 +724,14 @@ export function createAgentTools({ session, resolver, downloads, installDir, emi
       return { ok: true, url, ...head, next: `call resolve_source with url=${url}` };
     }
     if (head.kind === 'protected') {
+      const gated = /(^|\/\/)([^/]*\.)?(filecrypt\.(cc|to)|privatebin[^/]*)\//i.test(url);
       return {
         ok: true,
         url,
         ...head,
-        next: 'this page needs a browser engine — call resolve_source with this url, or open_in_browser and tell the user',
+        next: gated
+          ? `this link is gated — call open_container with url=${url} so the user can clear the check in a window`
+          : `this page needs a browser — call browser_download with url=${url} to open it in a window and catch the file`,
       };
     }
     return { ok: true, url, ...head };
@@ -682,7 +751,7 @@ export function createAgentTools({ session, resolver, downloads, installDir, emi
       // found far more often than with the host link behind it. Resolving it here
       // turns a wrong call into a queued download.
       const paste =
-        kind.kind === 'container' ? await resolver.resolveContainer(url) : await resolver.resolvePaste(url);
+        kind.kind === 'container' ? await resolver.resolveContainer(url, live()) : await resolver.resolvePaste(url, live());
       if (!paste.ok) {
         return {
           ok: false,
@@ -690,8 +759,10 @@ export function createAgentTools({ session, resolver, downloads, installDir, emi
           blocked: paste.blocked ?? null,
           error: paste.error,
           next:
-            paste.blocked === 'captcha'
-              ? 'call open_container with url=' + url + ' so the user can clear the captcha, then start_download one of its fileCandidates'
+            paste.blocked === 'captcha' || paste.blocked === 'cloudflare' || paste.blocked === 'lock'
+              ? 'call open_container with url=' +
+                url +
+                ' so the user can clear the check, then start_download one of its fileCandidates'
               : 'that page did not yield file links — try another paste or container from the thread',
         };
       }
@@ -710,7 +781,7 @@ export function createAgentTools({ session, resolver, downloads, installDir, emi
       resolvedVia = new URL(url).host;
     } else if (/^https?:\/\//i.test(url) && !/\.(zip|rar|7z|iso|bin|exe|msi|tar|gz|apk|dmg)(\?|$)/i.test(url)) {
       try {
-        const head = await resolver.inspect(url, { session });
+        const head = await resolver.inspect(url, live({ session }));
         if (head.candidates?.length) {
           targets = head.candidates.map((c) => ({ url: c.url, filename: filename ?? c.filename }));
           resolvedVia = new URL(url).host;
@@ -834,6 +905,7 @@ export function createAgentTools({ session, resolver, downloads, installDir, emi
         note: `identical call — you already ran ${key} with these arguments and this is that same result. ${REPEAT_HINTS[key] ?? 'Do something different.'}`,
       };
     }
+    if (signal?.aborted) return { ok: false, error: 'cancelled' };
     const run = await (async () => {
       try {
         return await fn(cleanArgs);

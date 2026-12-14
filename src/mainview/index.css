@@ -857,6 +857,15 @@ button.btn.danger {
   box-shadow: var(--ring-accent);
 }
 
+/* A control that is locked out (agent mid-download) reads as present but
+   unavailable — dimmed, no pointer affordance, no edge light. */
+button.btn:disabled,
+.link-pill:disabled {
+  opacity: 0.42;
+  cursor: default;
+  box-shadow: none;
+}
+
 /* --------------------------------------------------------------- downloads */
 .download-row {
   display: grid;

@@ -236,16 +236,33 @@ const rpc = defineElectrobunRPC<AppRPC, 'bun'>('bun', {
   },
 });
 
-window = new BrowserWindow({
+const win = new BrowserWindow({
   title: 'RinDeck',
   url: 'views://mainview/index.html',
   frame: { width: 1600, height: 900 },
   titleBarStyle: 'hidden',
   rpc,
 });
+window = win;
 
 // A Steam shortcut can force either mode for one launch without touching the
 // saved setting, which is what a TV user needs after a resolution change.
 const argv = process.argv.slice(1);
 const startFullscreen = argv.includes('--windowed') ? false : settings.ui.fullscreen || argv.includes('--fullscreen');
-if (startFullscreen) window.setFullScreen(true);
+if (startFullscreen) {
+  // A window manager drops the fullscreen request when it arrives before the
+  // window is mapped (Windows does), so the request is replayed once the page
+  // is live. Applying twice is harmless — the second call is a no-op.
+  const apply = (): void => {
+    try {
+      win.setFullScreen(true);
+    } catch {
+      /* the native window is not registered yet */
+    }
+  };
+  apply();
+  win.webview.on('dom-ready', () => {
+    apply();
+    setTimeout(apply, 180);
+  });
+}

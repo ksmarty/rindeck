@@ -24,12 +24,15 @@ export default {
     // 200 MB to a download the user runs on a TV stick.
     win: {
       bundleCEF: false,
+      icon: 'assets/icon.ico',
     },
     linux: {
       bundleCEF: false,
+      icon: 'assets/icon.png',
     },
     mac: {
       bundleCEF: false,
+      icons: 'assets/icon.iconset',
     },
   },
 } satisfies ElectrobunConfig;

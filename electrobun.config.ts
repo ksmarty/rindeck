@@ -4,7 +4,7 @@ export default {
   app: {
     name: 'RinDeck',
     identifier: 'dev.rindeck.app',
-    version: '0.1.8',
+    version: '0.1.9',
   },
   build: {
     mainProcess: 'bun',

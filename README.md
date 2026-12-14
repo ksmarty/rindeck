@@ -27,6 +27,12 @@ portrait tiles are the real Steam `library_600x900` covers, not placeholders.
 
 ## What it does
 
+- **Chrome.** One material everywhere: a liquid-glass shell floating over the
+  focused cover's blurred artwork. The tab capsule and the hint bar are painted
+  by a WebGL shader; every pane, chip, field, key and toast is CSS glass tuned to
+  the same values, so nothing reads as a flat dashboard with two glass islands on
+  it. Selection is a white pill, focus is an accent ring, and the ambient art
+  follows whichever poster holds focus.
 - **Browse.** Forum indexes, topic lists and paged topics parsed from the live
   site, with Steam artwork (600×900 cover, 16:9 fallback) resolved per title.
 - **Search.** Forum-wide search with title-only matching, plus local filters —
@@ -141,6 +147,30 @@ bun run verify:paste                      # renders a real PrivateBin paste in t
 ```
 
 CI runs the first three on every push (`.github/workflows/ci.yml`).
+
+### Preview harness
+
+The static preview renders the real UI against a mocked bridge, which is how the
+screenshots above are made and how a layout can be checked without a controller
+in hand. It bundles once at startup, so rebuild before taking shots:
+
+```bash
+bun run start          # http://127.0.0.1:4100 — also builds .preview/
+bun run preview:build  # rebuild only, then a running server picks it up
+bun run shots          # regenerate docs/screenshots/*.png at 1920×1080
+```
+
+Query parameters, all served by `scripts/preview/preview.ts`:
+
+| parameter | effect |
+|---|---|
+| `?view=library\|discover\|downloads\|settings` | open a screen directly |
+| `?thread=<id>` | open a forum thread in the two-column layout |
+| `?osk=1` | raise the on-screen keyboard, prefilled |
+| `?agent=1` | run the mocked agent so its panel is populated |
+| `?agentpace=<ms>` | pace the mocked agent's events, to catch a later line in a screenshot |
+| `?toast=1` | raise one toast of each level |
+| `?scroll=bottom` | jump the screen to its end |
 
 The live script is the honest end-to-end check: it exercises the same agent
 loop the app runs, against the live forum and the live model, and prints every

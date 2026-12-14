@@ -8,7 +8,7 @@ import { toast } from '../nav';
 import type { Screen } from '../nav';
 import { cleanTitle, el, formatBytes } from '../ui/dom';
 import { posterCard, setCardArt } from './cards';
-import { focusNode, focusables } from '../ui/focus';
+import { ensureFocus } from '../ui/focus';
 
 // Steam's store lookup is a round trip per unknown title, so the wall paints
 // first and covers fade in over it.
@@ -110,7 +110,7 @@ export function libraryScreen(): Screen {
       grid.append(card);
     }
     host.append(grid);
-    focusNode(cards[0]?.card ?? focusables()[0] ?? null, { scroll: false });
+    ensureFocus();
 
     const covers = await fetchCovers(games.map((game) => cleanTitle(game.name) || game.name));
     for (const { game, card } of cards) {

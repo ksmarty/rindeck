@@ -173,6 +173,7 @@ Query parameters, all served by `scripts/preview/preview.ts`:
 | `?scroll=bottom` | jump the screen to its end |
 | `?zoom=<n>` | magnify the render without reflowing it, for reading small type in a 1280-wide capture |
 | `?probe=1` | print the measured box of each chrome element over the page, for attributing a misalignment to an element |
+| `?rail=1` | put focus on the tab rail before switching tabs, so a screen change is driven the way a pad drives it |
 
 The live script is the honest end-to-end check: it exercises the same agent
 loop the app runs, against the live forum and the live model, and prints every

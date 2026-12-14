@@ -5,7 +5,6 @@ import { call } from '../rpc';
 import { go, state, toast } from '../nav';
 import type { Screen, ScreenParams } from '../nav';
 import { cleanTitle, el } from '../ui/dom';
-import { focusables, focusNode } from '../ui/focus';
 import { runAgent } from '../ui/agentPanel';
 
 export function topicScreen(params: ScreenParams): Screen {
@@ -139,9 +138,6 @@ export function topicScreen(params: ScreenParams): Screen {
         return true;
       }
       return false;
-    },
-    destroy() {
-      focusNode(focusables()[0] ?? null, { scroll: false });
     },
   };
 }

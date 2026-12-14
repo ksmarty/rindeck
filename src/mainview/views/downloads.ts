@@ -5,7 +5,7 @@ import { call, onDownloadEvent } from '../rpc';
 import { state, toast } from '../nav';
 import type { Screen } from '../nav';
 import { el, formatBytes, formatEta, formatSpeed } from '../ui/dom';
-import { focusables, focusNode, ensureFocus } from '../ui/focus';
+import { focusables, ensureFocus } from '../ui/focus';
 
 type Row = {
   root: HTMLElement;
@@ -155,7 +155,8 @@ export function downloadsScreen(): Screen {
       unsubscribe?.();
       unsubscribe = null;
       rows.clear();
-      focusNode(focusables()[0] ?? null, { scroll: false });
+      // No focus call here: the onward screen owns where focus lands, and the
+      // old global fallback handed it to the first tab in the document.
     },
   };
 }

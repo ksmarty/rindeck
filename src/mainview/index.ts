@@ -1,11 +1,11 @@
 // App shell: chrome, tabs, input routing, boot. Everything else is a screen.
 import type { Settings } from '../shared/types';
 import { call, onDownloadEvent, onToast } from './rpc';
-import { bindHost, goTab, go, back, registerScreen, state, toast, activeScreen, initialRoute } from './nav';
+import { bindHost, bindRail, goTab, go, back, registerScreen, state, toast, activeScreen, initialRoute } from './nav';
 import type { ScreenName } from './nav';
 import { el } from './ui/dom';
 import { startInput, onIntent, padCount } from './ui/input';
-import { setScroller } from './ui/focus';
+import { setScroller, focusNode, focused } from './ui/focus';
 import { mountBackdrop, setAmbient, ambientFromElement } from './ui/backdrop';
 import { mountGlass, setGlassBackdrop, refreshGlass } from './ui/glass';
 import { discoverScreen, openSearch } from './views/discover';
@@ -65,6 +65,7 @@ function build(app: HTMLElement): void {
 
   app.replaceChildren(ambient, top, main, hintsWrap);
   setScroller(main);
+  bindRail(tabBar);
 
   // Chrome only: the poster wall behind glass would neither read nor pay for
   // itself, and html2canvas only capture what is visible anyway.
@@ -73,7 +74,11 @@ function build(app: HTMLElement): void {
   refreshGlass(0);
   bindHost(main, (name) => {
     currentTab = name;
+    const wasRail = focused();
     for (const [key, node] of tabs) node.setAttribute('aria-current', key === name ? 'page' : 'false');
+    // LB/RB changes the tab from the rail, so the highlight follows to the tab
+    // that is now showing instead of staying on Library.
+    if (wasRail && tabBar.contains(wasRail)) focusNode(tabs.get(name) ?? null, { scroll: false });
     forumChip?.classList.toggle('on', state.forumReady);
     forumChip?.classList.toggle('off', !state.forumReady);
     if (forumChip) forumChip.textContent = state.forumReady ? `forum: ${state.forumUser ?? 'ok'}` : 'forum: offline';

@@ -3,7 +3,7 @@
 import type { Artwork, DownloadItem, ForumCategory, Settings } from '../shared/types';
 import type { Intent } from './ui/input';
 import { clear, el } from './ui/dom';
-import { ensureFocus, focusFirst } from './ui/focus';
+import { ensureFocus, focusFirst, focused } from './ui/focus';
 
 export type ScreenName = 'library' | 'discover' | 'topic' | 'downloads' | 'settings';
 
@@ -28,6 +28,7 @@ const stack: Array<{ name: ScreenName; params: ScreenParams }> = [];
 let active: Screen | null = null;
 let host: HTMLElement | null = null;
 let onTabChange: ((name: ScreenName) => void) | null = null;
+let rail: HTMLElement | null = null;
 
 export const state = {
   settings: null as Settings | null,
@@ -46,6 +47,19 @@ export function registerScreen(name: ScreenName, factory: Factory): void {
 export function bindHost(node: HTMLElement, tabCallback: (name: ScreenName) => void): void {
   host = node;
   onTabChange = tabCallback;
+}
+
+/** The tab rail is chrome, not a screen: a tab switch made from it keeps focus
+ *  there, so the highlight lands on the tab the user just chose. */
+export function bindRail(node: HTMLElement): void {
+  rail = node;
+}
+
+function focusScreen(): void {
+  if (!host) return;
+  const node = focused();
+  if (rail && node && rail.contains(node)) return;
+  focusFirst(host);
 }
 
 export function activeScreen(): Screen | null {
@@ -90,7 +104,7 @@ export async function go(name: ScreenName, params: ScreenParams = {}, options: {
     stage.remove();
     return;
   }
-  if (host) focusFirst(host);
+  focusScreen();
 }
 
 export function back(): boolean {
@@ -101,7 +115,7 @@ export function back(): boolean {
   if (!factory || !host) return false;
   const target = previous;
   void go(target.name, target.params, { replace: true }).then(() => {
-    if (host) focusFirst(host);
+    focusScreen();
   });
   return true;
 }

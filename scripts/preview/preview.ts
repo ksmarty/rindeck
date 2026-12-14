@@ -10,23 +10,37 @@ const params = new URLSearchParams(location.search);
 const wanted = params.get('view');
 const scroll = params.get('scroll');
 const thread = params.get('thread');
+const rail = params.get('rail');
 if (wanted) {
-  setTimeout(() => {
-    const tabs = [...document.querySelectorAll('nav.tabs .tab')];
-    const labels = ['library', 'discover', 'downloads', 'settings'];
-    const index = labels.indexOf(wanted);
-    (tabs[index] as HTMLElement | undefined)?.click();
-    if (scroll === 'bottom') {
-      setTimeout(() => {
-        for (const node of document.querySelectorAll<HTMLElement>('main, [data-scroll-main]')) {
-          node.style.scrollBehavior = 'auto';
-          node.scrollTop = node.scrollHeight;
-        }
-      }, 400);
-    }
-  }, 300);
+  setTimeout(
+    () => {
+      const tabs = [...document.querySelectorAll('nav.tabs .tab')];
+      const labels = ['library', 'discover', 'downloads', 'settings'];
+      const index = labels.indexOf(wanted);
+      (tabs[index] as HTMLElement | undefined)?.click();
+      if (scroll === 'bottom') {
+        setTimeout(() => {
+          for (const node of document.querySelectorAll<HTMLElement>('main, [data-scroll-main]')) {
+            node.style.scrollBehavior = 'auto';
+            node.scrollTop = node.scrollHeight;
+          }
+        }, 400);
+      }
+    },
+    // ?rail=1 focuses the rail first, so the switch has to come after it.
+    rail ? 1100 : 300,
+  );
 }
 
+// ?rail=1 puts focus on the tab rail first, so a tab switch can be driven the
+// way a pad drives it — the path where the halo used to stay on Library. The
+// rail is focused late because a screen's first paint would otherwise steal it,
+// and the switch itself waits for that paint.
+if (rail) {
+  void import('../../src/mainview/ui/focus.ts').then(({ focusNode }) => {
+    setTimeout(() => focusNode(document.querySelector<HTMLElement>('nav.tabs .tab')), 900);
+  });
+}
 // ?thread=<id> opens a forum thread directly, for the two-column layout.
 if (thread) {
   setTimeout(() => void go('topic', { topicId: Number(thread), forumId: 22 }), 400);

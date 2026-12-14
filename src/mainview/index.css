@@ -215,7 +215,9 @@ body {
 
 .tab[aria-current='page'][data-focused] {
   color: #08090c;
-  box-shadow: 0 0 0 calc(var(--u) * 0.14) rgba(255, 255, 255, 0.92),
+  /* The focus ring has to inset: .tabs clips anything drawn outside the rail,
+     and a white halo around a white pill reads as no halo at all. */
+  box-shadow: inset 0 0 0 calc(var(--u) * 0.1) rgba(79, 209, 255, 0.95),
     0 calc(var(--u) * 0.5) calc(var(--u) * 1.4) rgba(0, 0, 0, 0.5);
 }
 

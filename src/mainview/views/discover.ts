@@ -9,7 +9,7 @@ import type { Screen, ScreenParams } from '../nav';
 import { cleanTitle, el } from '../ui/dom';
 import { posterCard, setCardArt } from './cards';
 import { openKeyboard } from '../ui/osk';
-import { focusNode, focusables } from '../ui/focus';
+import { ensureFocus, focusNode } from '../ui/focus';
 
 interface Shelf {
   id: number;
@@ -319,6 +319,9 @@ export function discoverScreen(params: ScreenParams): Screen {
       skeletons();
       watchScroll();
       await load();
+      // The wall paints after an RPC, so focus has to be re-asserted once the
+      // shelf is really there — otherwise the screen opens with no stop lit.
+      ensureFocus();
 
       container.addEventListener('scroll', () => {
         if (!host || exhausted || loading) return;
@@ -334,7 +337,7 @@ export function discoverScreen(params: ScreenParams): Screen {
             if (input) input.value = next;
             submitSearch(next);
           },
-          onCancel: () => focusNode(focusables()[0] ?? null),
+          onCancel: () => focusNode(input),
         });
         return true;
       }
@@ -360,7 +363,7 @@ export function openSearch(prefill = ''): void {
     onSubmit: (query) => {
       void go('discover', { query });
     },
-    onCancel: () => focusNode(focusables()[0] ?? null),
+    onCancel: () => ensureFocus(),
   });
 }
 

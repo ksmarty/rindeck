@@ -38,9 +38,11 @@ export function focusNode(node: HTMLElement | null, options: { scroll?: boolean 
   window.dispatchEvent(new CustomEvent('rindeck:focus', { detail: { node } }));
 }
 
-/** Focus the first stop, or keep the current one if it is still on screen. */
+/** Focus the first stop inside `root`, or keep the current one if it is still
+ *  in there. Containment matters: the nav rail is the first stop in the
+ *  document, so a global fallback hands it focus from under a screen. */
 export function focusFirst(root: ParentNode = document): void {
-  if (current && current.isConnected && isVisible(current)) {
+  if (current && current.isConnected && isVisible(current) && root instanceof Node && root.contains(current)) {
     focusNode(current);
     return;
   }
@@ -83,7 +85,8 @@ export function move(dir: 'up' | 'down' | 'left' | 'right'): boolean {
   const all = focusables();
   if (!all.length) return false;
   if (!current || !current.isConnected) {
-    focusNode(all[0]!, { scroll: false });
+    const [first] = focusables(scroller ?? document);
+    focusNode(first ?? all[0]!, { scroll: false });
     return true;
   }
   const from = current.getBoundingClientRect();
@@ -130,11 +133,12 @@ export function move(dir: 'up' | 'down' | 'left' | 'right'): boolean {
   return true;
 }
 
-/** Rows and grids call this after rendering so focus never lands on a ghost. */
+/** Rows and grids call this after rendering so focus never lands on a ghost.
+ *  Scoped to the scroll box: the chrome is not a fallback for a screen that
+ *  has nothing to focus yet. */
 export function ensureFocus(): void {
-  if (!current || !current.isConnected || !isVisible(current)) {
-    const [first] = focusables();
-    if (first) focusNode(first, { scroll: false });
-    else current = null;
-  }
+  if (current && current.isConnected && isVisible(current)) return;
+  const [first] = focusables(scroller ?? document);
+  if (first) focusNode(first, { scroll: false });
+  else current = null;
 }

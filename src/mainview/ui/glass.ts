@@ -91,8 +91,49 @@ export function mountGlass(host: HTMLElement, options: GlassOptions = {}): void 
   // the first paint correct rather than 0x0.
   requestAnimationFrame(() => {
     container.updateSizeFromDOM();
+    syncCanvasSize({ container, host });
     refreshGlass(0);
   });
+  // The rail's width is set by its labels, which settle after the display font
+  // swaps in. Without this second look the capsule keeps the width it measured
+  // against the fallback face.
+  void document.fonts?.ready.then(() => {
+    syncCanvasSize({ container, host });
+    refreshGlass(0);
+  });
+}
+
+/**
+ * The vendored sizer only applies a size that differs from the one it last saw,
+ * and it measures a frame after the mount. A panel mounted before its host has
+ * laid out therefore keeps the canvas at its 300x150 default, and the shader
+ * draws a pill for a 2:1 box squashed into a 10:1 one — the squashed ends and
+ * smeared edge are what that looks like on screen. The size is applied here
+ * from the host's own box, which is the box the glass has to cover.
+ */
+function syncCanvasSize(mount: Mounted): void {
+  const rect = mount.host.getBoundingClientRect();
+  const width = Math.round(rect.width);
+  const height = Math.round(rect.height);
+  if (width < 1 || height < 1) return;
+
+  const { container } = mount;
+  const canvas = container.canvas;
+  if (canvas.width === width && canvas.height === height) return;
+
+  canvas.width = width;
+  canvas.height = height;
+  container.width = width;
+  container.height = height;
+  if (container.type === 'pill') container.borderRadius = height / 2;
+  canvas.style.borderRadius = `${container.borderRadius}px`;
+
+  const { gl, resolutionLoc, borderRadiusLoc } = container.gl_refs;
+  if (gl) {
+    gl.viewport(0, 0, width, height);
+    if (resolutionLoc) gl.uniform2f(resolutionLoc, width, height);
+    if (borderRadiusLoc) gl.uniform1f(borderRadiusLoc, container.borderRadius);
+  }
 }
 
 /** Schedules a backdrop capture. Multiple calls inside the window collapse. */
@@ -113,6 +154,9 @@ function captureNow(): void {
   const root = backdrop?.isConnected ? backdrop : document.body;
   const source = captureSource;
   if (!source) return;
+  // Sizes are settled immediately before every capture: the render that follows
+  // reads the canvas buffer, so a stale one would survive the whole frame.
+  for (const mount of MOUNTED.values()) syncCanvasSize(mount);
   capturing = true;
   lastCapture = performance.now();
   void source.capturePageSnapshot(root, 0.5)
@@ -130,7 +174,10 @@ function captureNow(): void {
 
 /** Re-measures every panel. Call on resize, after fonts load, on rotation. */
 export function resizeGlass(): void {
-  for (const mount of MOUNTED.values()) mount.container.updateSizeFromDOM();
+  for (const mount of MOUNTED.values()) {
+    mount.container.updateSizeFromDOM();
+    syncCanvasSize(mount);
+  }
   refreshGlass(0);
 }
 

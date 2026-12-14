@@ -12,6 +12,12 @@ export declare class Container {
   constructor(options?: ContainerOptions);
   element: HTMLDivElement;
   canvas: HTMLCanvasElement;
+  /** WebGL handles, filled once the shader compiles. */
+  gl_refs: {
+    gl?: WebGLRenderingContext;
+    resolutionLoc?: WebGLUniformLocation;
+    borderRadiusLoc?: WebGLUniformLocation;
+  };
   width: number;
   height: number;
   borderRadius: number;

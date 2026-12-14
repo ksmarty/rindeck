@@ -1769,10 +1769,9 @@ body.osk-open .hintbar {
   z-index: 1;
 }
 
-.glass-pill,
-.glass-pill > canvas {
-  border-radius: 999px;
-}
+/* The canvas radius is written inline by ui/glass.ts (half the height for a
+   pill, the configured radius otherwise), because the vendored sizer owns that
+   inline style and a stylesheet rule loses to it. */
 
 /* WebGL2 unavailable: the panes that CSS paints keep working, and the two
    shader surfaces fall back to the same material, so the app never looks like

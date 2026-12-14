@@ -171,6 +171,8 @@ Query parameters, all served by `scripts/preview/preview.ts`:
 | `?agentpace=<ms>` | pace the mocked agent's events, to catch a later line in a screenshot |
 | `?toast=1` | raise one toast of each level |
 | `?scroll=bottom` | jump the screen to its end |
+| `?zoom=<n>` | magnify the render without reflowing it, for reading small type in a 1280-wide capture |
+| `?probe=1` | print the measured box of each chrome element over the page, for attributing a misalignment to an element |
 
 The live script is the honest end-to-end check: it exercises the same agent
 loop the app runs, against the live forum and the live model, and prints every

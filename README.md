@@ -85,8 +85,24 @@ Open Settings (Start, or the gear in the header) and fill in:
   Defaults to `Downloads\RinDeck Games`.
 - **Forum login** — your CS.RIN.RU username and password. Stored under the app
   data directory in `settings.json`; the session cookie lives in memory.
-- **Agent** — endpoint, API key, model. Defaults are pre-filled for the free
-  OpenCode Go endpoint (`subq-savant-1.4-free`).
+- **Agent** — endpoint, API key, model. The endpoint and the model id come
+  pre-filled for the free OpenCode Go endpoint (`subq-savant-1.4-free`); the
+  key is empty by design and has to be pasted in. No credential ships in the
+  source, in a release archive or in the history — see
+  [Credentials](#credentials).
+
+## Credentials
+
+Nothing in this repository is a credential. `src/bun/store.ts` defaults the
+agent key, the forum username and the forum password to empty strings, and
+`scripts/live-agent.ts` reads `OPENCODE_KEY`, `RIN_USER` and `RIN_PASS` from
+the environment and exits when they are missing. Your own values are typed
+into Settings once and kept in the app data directory, outside the tree.
+
+If a key was ever pasted into a source file, rotate it: rewriting history
+removes it from every commit, but a value that was pushed is a value that has
+been copied, indexed, archived or downloaded. Rotation is what makes the copy
+harmless; the rewrite only stops it from happening again.
 
 ## Steam
 

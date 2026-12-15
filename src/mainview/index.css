@@ -31,18 +31,21 @@
      are painted by the WebGL shader instead, but they are tuned to the same
      values — anything else and the app looks like a flat dashboard with two
      glass islands floating on it. */
-  --glass-fill: rgba(255, 255, 255, 0.05);
-  --glass-fill-strong: rgba(255, 255, 255, 0.09);
-  --glass-line: rgba(255, 255, 255, 0.13);
-  --glass-line-soft: rgba(255, 255, 255, 0.08);
-  --glass-blur: blur(22px) saturate(150%);
-  --glass-edge: inset 0 1px 0 rgba(255, 255, 255, 0.18), inset 0 -1px 0 rgba(255, 255, 255, 0.04);
-  --glass-shadow: 0 calc(var(--u) * 0.35) calc(var(--u) * 1.1) rgba(0, 0, 0, 0.34);
+  --glass-fill: rgba(255, 255, 255, 0.065);
+  --glass-fill-strong: rgba(255, 255, 255, 0.115);
+  --glass-line: rgba(255, 255, 255, 0.16);
+  --glass-line-soft: rgba(255, 255, 255, 0.09);
+  --glass-blur: blur(26px) saturate(180%);
+  --glass-edge: inset 0 1px 0 rgba(255, 255, 255, 0.28), inset 0 -1px 0 rgba(255, 255, 255, 0.06);
+  --glass-shadow: 0 calc(var(--u) * 0.4) calc(var(--u) * 1.2) rgba(0, 0, 0, 0.4);
+  /* A diagonal sheen instead of a flat top wash: the highlight has to sit off
+     to one side the way light falls across a pane, or a full-width fade reads
+     as a grey gradient rather than glass. */
   --glass-veil: linear-gradient(
-    180deg,
-    rgba(255, 255, 255, 0.09) 0%,
-    rgba(255, 255, 255, 0.02) 36%,
-    rgba(255, 255, 255, 0) 64%
+    155deg,
+    rgba(255, 255, 255, 0.13) 0%,
+    rgba(255, 255, 255, 0.03) 32%,
+    rgba(255, 255, 255, 0) 58%
   );
   /* Recessed glass: an input well cut into a pane rather than a second pane.
      It lifts with white rather than sinking with black — a dark fill on a
@@ -108,9 +111,9 @@ body {
   position: absolute;
   inset: 0;
   background:
-    radial-gradient(72% 58% at 84% 0%, rgba(79, 209, 255, 0.26) 0%, rgba(79, 209, 255, 0) 62%),
-    radial-gradient(66% 56% at 4% 98%, rgba(255, 95, 162, 0.2) 0%, rgba(255, 95, 162, 0) 60%),
-    radial-gradient(92% 72% at 44% 44%, rgba(108, 122, 255, 0.15) 0%, rgba(108, 122, 255, 0) 72%);
+    radial-gradient(72% 58% at 84% 0%, rgba(79, 209, 255, 0.32) 0%, rgba(79, 209, 255, 0) 62%),
+    radial-gradient(66% 56% at 4% 98%, rgba(255, 95, 162, 0.26) 0%, rgba(255, 95, 162, 0) 60%),
+    radial-gradient(92% 72% at 44% 44%, rgba(108, 122, 255, 0.2) 0%, rgba(108, 122, 255, 0) 72%);
   pointer-events: none;
 }
 
@@ -244,7 +247,7 @@ body {
   border: 1px solid var(--glass-line);
   background-color: var(--glass-fill);
   background-image: var(--glass-veil);
-  box-shadow: var(--glass-edge);
+  box-shadow: var(--glass-shadow), var(--glass-edge);
   font-variant-numeric: tabular-nums;
   -webkit-backdrop-filter: var(--glass-blur);
   backdrop-filter: var(--glass-blur);
@@ -274,7 +277,7 @@ body {
   border: 1px solid var(--glass-line);
   background-color: var(--glass-fill);
   background-image: var(--glass-veil);
-  box-shadow: var(--glass-edge);
+  box-shadow: var(--glass-shadow), var(--glass-edge);
   color: var(--ink-dim);
   cursor: pointer;
   outline: none;
@@ -296,7 +299,7 @@ body {
   color: #fff;
   border-color: rgba(255, 107, 107, 0.7);
   background-color: rgba(255, 107, 107, 0.22);
-  box-shadow: var(--glass-edge), 0 0 0 calc(var(--u) * 0.1) rgba(255, 107, 107, 0.55);
+  box-shadow: var(--glass-shadow), var(--glass-edge), 0 0 0 calc(var(--u) * 0.1) rgba(255, 107, 107, 0.55);
   transform: scale(1.06);
 }
 
@@ -395,19 +398,30 @@ h3 {
   align-content: start;
 }
 
+/* Every card is a glass tile: the poster sits in a lit frame with the caption
+   plate under it, so the wall wears the same material as the rest of the
+   chrome instead of bare artwork floating on the backdrop. */
 .card {
   position: relative;
   display: flex;
   flex-direction: column;
-  gap: calc(var(--u) * 0.45);
-  border: 0;
-  padding: 0;
-  background: transparent;
+  gap: calc(var(--u) * 0.32);
+  padding: calc(var(--u) * 0.28);
+  border: 1px solid var(--glass-line);
+  border-radius: calc(var(--radius) * 1.25);
+  background-color: var(--glass-fill);
+  background-image: var(--glass-veil);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  box-shadow: var(--glass-shadow), var(--glass-edge);
   color: inherit;
   font: inherit;
   text-align: left;
   cursor: pointer;
   outline: none;
+  transition: transform 150ms ease, border-color 150ms ease, background-color 150ms ease,
+    box-shadow 150ms ease;
+  transform-origin: center bottom;
 }
 
 .card .poster img {
@@ -442,11 +456,11 @@ h3 {
 .card .poster {
   position: relative;
   aspect-ratio: 2 / 3;
-  border-radius: var(--radius);
+  border-radius: calc(var(--radius) * 0.9);
   overflow: hidden;
   background: linear-gradient(150deg, #1b2030, #0e1118);
-  border: 1px solid var(--line);
-  transition: transform 140ms ease, border-color 140ms ease, box-shadow 140ms ease;
+  border: 1px solid var(--glass-line-soft);
+  transition: border-color 140ms ease;
   transform-origin: center bottom;
 }
 
@@ -516,6 +530,7 @@ h3 {
 }
 
 .card .label {
+  padding: 0 calc(var(--u) * 0.12);
   font-size: calc(var(--u) * 1.05);
   font-weight: 600;
   line-height: 1.25;
@@ -527,7 +542,8 @@ h3 {
 }
 
 .card .sub {
-  font-size: calc(var(--u) * 0.95);
+  padding: 0 calc(var(--u) * 0.12) calc(var(--u) * 0.1);
+  font-size: calc(var(--u) * 0.86);
   color: var(--ink-dim);
   font-variant-numeric: tabular-nums;
   /* One line, never two: a wrapped size/date line makes every row a different
@@ -538,18 +554,19 @@ h3 {
   text-overflow: ellipsis;
 }
 
-.card[data-focused] .poster {
-  border-color: rgba(255, 255, 255, 0.95);
-  box-shadow: 0 0 0 calc(var(--u) * 0.16) rgba(255, 255, 255, 0.95),
-    0 calc(var(--u) * 1.1) calc(var(--u) * 2.6) rgba(0, 0, 0, 0.78),
-    0 0 calc(var(--u) * 3) rgba(120, 200, 255, 0.25);
-  transform: scale(1.07);
+/* The ring wraps the whole tile, not the poster: a ring inside a glass frame
+   read as two competing borders. */
+.card[data-focused] {
+  border-color: rgba(255, 255, 255, 0.9);
+  background-color: var(--glass-fill-strong);
+  box-shadow: var(--glass-shadow), var(--glass-edge), var(--ring-white),
+    0 calc(var(--u) * 1.1) calc(var(--u) * 2.6) rgba(0, 0, 0, 0.65);
+  transform: scale(1.05);
+  z-index: 2;
 }
 
-/* A lifted card must not paint under its neighbours' covers: the shelf gives it
-   a stacking context and the scale stays inside the row's own padding. */
-.card[data-focused] {
-  z-index: 2;
+.card[data-focused] .poster {
+  border-color: rgba(255, 255, 255, 0.4);
 }
 
 .card[data-focused] .label {
@@ -700,7 +717,7 @@ button.btn {
   padding: calc(var(--u) * 0.5) calc(var(--u) * 1.1);
   -webkit-backdrop-filter: var(--glass-blur);
   backdrop-filter: var(--glass-blur);
-  box-shadow: var(--glass-edge);
+  box-shadow: var(--glass-shadow), var(--glass-edge);
   cursor: pointer;
   outline: none;
   transition: background-color 160ms ease, border-color 160ms ease;
@@ -709,7 +726,7 @@ button.btn {
 button.btn[data-focused] {
   border-color: rgba(79, 209, 255, 0.8);
   background-color: var(--glass-fill-strong);
-  box-shadow: var(--glass-edge), var(--ring-accent);
+  box-shadow: var(--glass-shadow), var(--glass-edge), var(--ring-accent);
 }
 
 /* The primary action keeps the accent, but as tinted glass rather than a solid
@@ -722,7 +739,7 @@ button.btn.primary {
     rgba(255, 255, 255, 0) 62%
   );
   border-color: rgba(120, 220, 255, 0.62);
-  box-shadow: var(--glass-edge);
+  box-shadow: var(--glass-shadow), var(--glass-edge);
 }
 
 button.btn.danger {
@@ -758,7 +775,14 @@ button.btn.danger {
   display: flex;
   flex-direction: column;
   gap: calc(var(--u) * 0.5);
-  padding-top: calc(var(--u) * 0.2);
+  padding: calc(var(--u) * 0.6);
+  border: 1px solid var(--glass-line);
+  border-radius: calc(var(--radius) * 1.15);
+  background-color: var(--glass-fill);
+  background-image: var(--glass-veil);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  box-shadow: var(--glass-shadow), var(--glass-edge);
 }
 
 .thread-rail .poster {
@@ -801,8 +825,9 @@ button.btn.danger {
 
 .rail-actions .btn {
   justify-content: center;
-  padding: calc(var(--u) * 0.45) calc(var(--u) * 0.8);
-  font-size: calc(var(--u) * 0.95);
+  padding: calc(var(--u) * 0.45) calc(var(--u) * 0.55);
+  font-size: calc(var(--u) * 0.9);
+  white-space: nowrap;
 }
 
 .posts {
@@ -871,6 +896,7 @@ button.btn.danger {
   background-image: var(--glass-veil);
   -webkit-backdrop-filter: var(--glass-blur);
   backdrop-filter: var(--glass-blur);
+  box-shadow: var(--glass-shadow), var(--glass-edge);
   color: var(--ink);
   max-width: calc(var(--u) * 26);
   overflow: hidden;
@@ -894,7 +920,7 @@ button.btn.danger {
 .link-pill[data-focused] {
   border-color: rgba(79, 209, 255, 0.85);
   background-color: var(--glass-fill-strong);
-  box-shadow: var(--ring-accent);
+  box-shadow: var(--glass-shadow), var(--glass-edge), var(--ring-accent);
 }
 
 /* A control that is locked out (agent mid-download) reads as present but
@@ -969,7 +995,7 @@ button.btn:disabled,
 .download-row[data-focused] {
   background-color: var(--glass-fill-strong);
   transform: scale(1.012);
-  box-shadow: var(--glass-edge), var(--ring-white),
+  box-shadow: var(--glass-shadow), var(--glass-edge), var(--ring-white),
     0 calc(var(--u) * 0.7) calc(var(--u) * 2.2) rgba(0, 0, 0, 0.55);
 }
 
@@ -1051,7 +1077,9 @@ button.btn:disabled,
 .agent-log .line {
   padding: calc(var(--u) * 0.3) calc(var(--u) * 0.45);
   border-radius: calc(var(--radius) * 0.5);
-  background: rgba(255, 255, 255, 0.055);
+  background-color: var(--glass-fill);
+  background-image: var(--glass-veil);
+  box-shadow: var(--glass-edge);
   border-left: 2px solid var(--glass-line);
   white-space: pre-wrap;
   word-break: break-word;
@@ -1160,8 +1188,9 @@ button.btn:disabled,
   padding: 0 calc(var(--u) * 0.5);
   border-radius: calc(var(--radius) * 0.6);
   border: 1px solid var(--glass-line);
-  background: rgba(255, 255, 255, 0.07);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  background-color: var(--glass-fill);
+  background-image: var(--glass-veil);
+  box-shadow: var(--glass-shadow), var(--glass-edge);
   color: var(--ink);
   cursor: pointer;
   outline: none;
@@ -1183,8 +1212,8 @@ button.btn:disabled,
 
 .osk-key[data-focused] {
   border-color: rgba(79, 209, 255, 0.85);
-  background: rgba(120, 214, 255, 0.22);
-  box-shadow: var(--ring-accent);
+  background-color: rgba(120, 214, 255, 0.22);
+  box-shadow: var(--glass-shadow), var(--glass-edge), var(--ring-accent);
 }
 
 .osk-search {
@@ -1408,10 +1437,12 @@ body.osk-open .hintbar {
   transition: border-color 160ms ease, background-color 160ms ease, box-shadow 160ms ease;
 }
 
+/* Focus is the same capsule, a notch brighter — no outline, no cyan halo:
+   the bar is always the first focus stop and a ring on it read as decoration
+   stuck to the outside of the control. */
 .store-searchbar:has(.store-search[data-focused]) {
-  border-color: rgba(79, 209, 255, 0.75);
+  border-color: rgba(255, 255, 255, 0.34);
   background-color: var(--glass-fill-strong);
-  box-shadow: var(--glass-shadow), var(--glass-edge), var(--ring-accent);
 }
 
 /* Sort rides the same row as the field: on its own at the end of the shelf
@@ -1438,7 +1469,7 @@ body.osk-open .hintbar {
 }
 
 .store-toolbar:has(.store-search[data-focused]) .search-glyph {
-  color: var(--accent);
+  color: rgba(242, 244, 248, 0.85);
 }
 
 .store-search {
@@ -1509,7 +1540,7 @@ body.osk-open .hintbar {
   background-image: var(--glass-veil);
   -webkit-backdrop-filter: var(--glass-blur);
   backdrop-filter: var(--glass-blur);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  box-shadow: var(--glass-shadow), var(--glass-edge);
   color: rgba(242, 244, 248, 0.72);
   font: inherit;
   font-size: calc(var(--u) * 0.95);
@@ -1529,13 +1560,13 @@ body.osk-open .hintbar {
   background-color: rgba(79, 209, 255, 0.2);
   border-color: rgba(120, 214, 255, 0.62);
   color: #fff;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24), 0 0 0 1px rgba(79, 209, 255, 0.1);
+  box-shadow: var(--glass-shadow), var(--glass-edge), 0 0 0 1px rgba(79, 209, 255, 0.1);
 }
 
 .chip-btn[data-focused] {
   border-color: rgba(255, 255, 255, 0.85);
   color: #fff;
-  box-shadow: var(--ring-white);
+  box-shadow: var(--glass-shadow), var(--glass-edge), var(--ring-white);
 }
 
 .wall {
@@ -1549,7 +1580,6 @@ body.osk-open .hintbar {
 
 .wall .card .poster {
   border-radius: calc(var(--radius) * 0.85);
-  box-shadow: 0 6px 22px rgba(0, 0, 0, 0.45);
 }
 
 .wall .card .poster img {
@@ -1775,13 +1805,14 @@ body.osk-open .hintbar {
    ring that a finger can never move. */
 @media (pointer: coarse) {
   .card:focus-visible,
-  .card[data-focused] .poster {
+  .card[data-focused] {
     outline: none;
-    border-color: var(--line);
-    box-shadow: 0 6px 22px rgba(0, 0, 0, 0.45);
+    border-color: var(--glass-line);
+    box-shadow: var(--glass-shadow), var(--glass-edge);
+    transform: none;
   }
 
-  .card:active .poster {
+  .card:active {
     transform: scale(0.97);
   }
 

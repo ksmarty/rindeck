@@ -25,6 +25,14 @@ if (wanted) {
             node.scrollTop = node.scrollHeight;
           }
         }, 400);
+      } else if (scroll) {
+        // ?scroll=<heading text> lands a mid-page section under the camera.
+        setTimeout(() => {
+          const heading = [...document.querySelectorAll<HTMLElement>('main h2, main h1')].find(
+            (node) => node.textContent?.trim().toLowerCase() === scroll.toLowerCase(),
+          );
+          heading?.scrollIntoView({ block: 'start', behavior: 'instant' });
+        }, 400);
       }
     },
     // ?rail=1 focuses the rail first, so the switch has to come after it.

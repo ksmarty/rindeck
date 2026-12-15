@@ -226,6 +226,23 @@ export function settingsScreen(): Screen {
       ]),
     );
 
+    // --------------------------------------------------------------- artwork
+    grid.append(el('div', { class: 'block-head' }, [el('h2', { text: 'Artwork' })]));
+    grid.append(
+      text(
+        'SteamGridDB API key',
+        settings.art.steamGridDbKey,
+        (value) => {
+          settings.art.steamGridDbKey = value.trim();
+          persist();
+        },
+        {
+          type: 'password',
+          hint: 'Optional. Used only when the Steam store has no cover for a title. Stored in this machine’s settings file.',
+        },
+      ),
+    );
+
     // ----------------------------------------------------------------- steam
     grid.append(el('div', { class: 'block-head' }, [el('h2', { text: 'Steam' })]));
     const steamStatus = el('div', { class: 'hint', text: 'Checking Steam…' });

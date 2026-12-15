@@ -125,11 +125,20 @@ export interface UiSettings {
   theme: 'rin' | 'noir';
 }
 
+export interface ArtSettings {
+  /**
+   * SteamGridDB key, used only when the Steam store has no cover for a title.
+   * Kept in the local settings file, never in the repository.
+   */
+  steamGridDbKey: string;
+}
+
 export interface Settings {
   installDir: string;
   libraryDirs: string[];
   agent: AgentSettings;
   forum: ForumSettings;
+  art: ArtSettings;
   ui: UiSettings;
   steam: {
     /** Register every finished download as a non-Steam shortcut. */

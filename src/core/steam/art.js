@@ -3,15 +3,19 @@
 // store API is rate limited per IP.
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
+import { SteamGridDbService } from './sgdb.js';
 
 const SEARCH_URL = 'https://store.steampowered.com/api/storesearch/';
 const CDN = 'https://cdn.cloudflare.steamstatic.com/steam/apps';
 
 export function coverUrls(appid) {
+  const header = `${CDN}/${appid}/header.jpg`;
   return {
     cover: `${CDN}/${appid}/library_600x900_2x.jpg`,
     coverSmall: `${CDN}/${appid}/library_600x900.jpg`,
-    header: `${CDN}/${appid}/header.jpg`,
+    header,
+    // `wide` is the shape the Artwork type and the Steam shortcut writer read.
+    wide: header,
     hero: `${CDN}/${appid}/library_hero.jpg`,
     capsule: `${CDN}/${appid}/capsule_616x353.jpg`,
     logo: `${CDN}/${appid}/logo.png`,
@@ -84,7 +88,8 @@ function scoreMatch(query, item) {
 export class SteamArtService {
   /**
    * @param {{cachePath?: string | null, logger?: (message: string) => void,
-   *          minGapMs?: number, concurrency?: number, ttlMs?: number}} [options]
+   *          minGapMs?: number, concurrency?: number, ttlMs?: number,
+   *          steamGridDbKey?: string, fetchImpl?: typeof fetch}} [options]
    */
   constructor({
     cachePath = null,
@@ -92,12 +97,16 @@ export class SteamArtService {
     minGapMs = 40,
     concurrency = 6,
     ttlMs = 1000 * 60 * 60 * 24 * 14,
+    steamGridDbKey = '',
+    fetchImpl = globalThis.fetch,
   } = {}) {
     this.cachePath = cachePath;
     this.log = logger;
     this.minGapMs = minGapMs;
     this.concurrency = concurrency;
     this.ttlMs = ttlMs;
+    this.fetchImpl = fetchImpl ?? globalThis.fetch;
+    this.sgdb = new SteamGridDbService({ apiKey: steamGridDbKey, fetchImpl: this.fetchImpl, logger });
     this.cache = new Map();
     // The store answers twenty simultaneous title searches in well under a
     // second (measured 418 ms for 20, all 200s), so a strict one-at-a-time
@@ -155,7 +164,7 @@ export class SteamArtService {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), 12000);
     try {
-      const res = await fetch(url, {
+      const res = await this.fetchImpl(url, {
         headers: {
           'user-agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) RinDeck/0.1',
           accept: 'application/json',
@@ -178,12 +187,12 @@ export class SteamArtService {
     const key = normalizeTitle(rawTitle).toLowerCase();
     if (!key) return null;
     const hit = this.cache.get(key);
-    if (!force && hit && (!hit.expires || hit.expires > Date.now())) return hit.art ?? null;
+    if (this.#cached(hit, force)) return hit.art ?? null;
 
     await this.#slot();
     try {
       const again = this.cache.get(key);
-      if (!force && again && (!again.expires || again.expires > Date.now())) return again.art ?? null;
+      if (this.#cached(again, force)) return again.art ?? null;
       let art = null;
       let bestScore = 0;
       for (const term of searchTerms(rawTitle)) {
@@ -209,12 +218,34 @@ export class SteamArtService {
         if (bestScore >= 0.92) break;
       }
       if (bestScore < 0.6) art = null;
-      this.cache.set(key, { art, expires: Date.now() + this.ttlMs, at: Date.now() });
+      if (!art && this.sgdb.enabled) {
+        art = await this.sgdb.lookup(rawTitle, { terms: searchTerms(rawTitle) });
+      }
+      this.cache.set(key, { art, keyed: this.sgdb.enabled, expires: Date.now() + this.ttlMs, at: Date.now() });
       this.dirty = true;
       return art;
     } finally {
       this.#release();
     }
+  }
+
+  /**
+   * Whether a cached entry answers this lookup. A missing result recorded
+   * before a SteamGridDB key existed is not final — adding the key must get
+   * the title another chance without waiting out the TTL.
+   */
+  #cached(entry, force) {
+    if (force || !entry) return false;
+    if (entry.expires && entry.expires <= Date.now()) return false;
+    if (!entry.art && Boolean(entry.keyed) !== this.sgdb.enabled) return false;
+    return true;
+  }
+
+  /** @returns {boolean} whether the key actually changed. */
+  setSteamGridDbKey(key) {
+    const changed = this.sgdb.setApiKey(key);
+    if (changed) this.dirty = true;
+    return changed;
   }
 
   async enrichTopics(topics, { onUpdate } = {}) {

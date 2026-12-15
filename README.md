@@ -90,11 +90,17 @@ Open Settings (Start, or the gear in the header) and fill in:
   key is empty by design and has to be pasted in. No credential ships in the
   source, in a release archive or in the history — see
   [Credentials](#credentials).
+- **Artwork** — optional SteamGridDB API key. The Steam store lookup covers
+  most releases on its own; when it has no match (delisted, renamed or
+  non-Steam titles) and a key is set, the cover, wide, hero and logo are pulled
+  from SteamGridDB instead. Empty by default; the `STEAMGRIDDB_KEY` environment
+  variable is read when the settings field is blank.
 
 ## Credentials
 
 Nothing in this repository is a credential. `src/bun/store.ts` defaults the
-agent key, the forum username and the forum password to empty strings, and
+agent key, the forum username, the forum password and the SteamGridDB key to
+empty strings, and
 `scripts/live-agent.ts` reads `OPENCODE_KEY`, `RIN_USER` and `RIN_PASS` from
 the environment and exits when they are missing. Your own values are typed
 into Settings once and kept in the app data directory, outside the tree.

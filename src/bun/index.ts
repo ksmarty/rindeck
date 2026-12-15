@@ -20,7 +20,16 @@ import type { CookieJar } from '../core/rin/cookiejar.js';
 const store = new SettingsStore(Utils.paths.appData, Utils.paths.downloads);
 let settings = store.get();
 
-const browse = new BrowseService(settings, { artCachePath: join(Utils.paths.userData, 'steam-art.json') });
+// SteamGridDB is optional: the settings field wins, and an env var covers a
+// machine whose settings file has not been opened yet. Never a default.
+function artKey(s: Settings): string {
+  return (s.art.steamGridDbKey || process.env['STEAMGRIDDB_KEY'] || '').trim();
+}
+
+const browse = new BrowseService(settings, {
+  artCachePath: join(Utils.paths.userData, 'steam-art.json'),
+  steamGridDbKey: artKey(settings),
+});
 browse.setCredentials(settings.forum.username, settings.forum.password);
 const steam = new SteamService({ rootOverride: settings.steam.rootOverride });
 const forum = new ForumApi(browse.session as never);
@@ -106,6 +115,7 @@ function applySettings(next: Settings): Settings {
   downloads.setDefaultDir(next.installDir);
   agent.updateSettings(next);
   browse.setCredentials(next.forum.username, next.forum.password);
+  browse.setArtKey(artKey(next));
   return settings;
 }
 

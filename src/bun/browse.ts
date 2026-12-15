@@ -38,7 +38,7 @@ type ForumSession = {
   search(keywords: string, opts?: { forumId?: number | null }): Promise<ParsedSearch>;
 };
 
-export type BrowseOptions = { session?: RinSession; artCachePath?: string | null };
+export type BrowseOptions = { session?: RinSession; artCachePath?: string | null; steamGridDbKey?: string };
 
 export class BrowseService {
   readonly session: RinSession;
@@ -54,7 +54,19 @@ export class BrowseService {
   constructor(_settings: Settings, options: BrowseOptions = {}) {
     this.session = options.session ?? new RinSession();
     this.forumSession = this.session as unknown as ForumSession;
-    this.art = new SteamArtService({ cachePath: options.artCachePath ?? null });
+    this.art = new SteamArtService({
+      cachePath: options.artCachePath ?? null,
+      steamGridDbKey: options.steamGridDbKey ?? '',
+    });
+  }
+
+  /**
+   * The SteamGridDB key changed (typed in Settings). The in-memory results
+   * cached before a key existed are dropped so the next shelf fills them in.
+   */
+  setArtKey(key?: string | null): void {
+    if (!this.art.setSteamGridDbKey(key ?? '')) return;
+    this.artCache.clear();
   }
 
   async ensureSession(): Promise<void> {

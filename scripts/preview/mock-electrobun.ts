@@ -24,6 +24,7 @@ const BOOT_SETTINGS: Settings = {
     maxSteps: 14,
   },
   forum: { username: 'ksmarty', password: 'preview' },
+  art: { steamGridDbKey: '' },
   ui: { fullscreen: true, cardsPerRow: 6, reduceMotion: false, theme: 'rin' },
   steam: { addShortcut: true, shortcutName: 'RinDeck' },
   lastForumId: 29,

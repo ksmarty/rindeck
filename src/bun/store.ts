@@ -27,6 +27,11 @@ const DEFAULTS: Settings = {
     username: '',
     password: '',
   },
+  art: {
+    // SteamGridDB is an optional fallback for titles the Steam store has no
+    // cover for. The key is the user's own and lives in the settings file.
+    steamGridDbKey: '',
+  },
   ui: {
     fullscreen: true,
     cardsPerRow: 6,

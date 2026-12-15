@@ -8,6 +8,7 @@ import {
   isContainerUrl,
   isFileHost,
   isMirrorEntry,
+  firstMirror,
   isPasteUrl,
   isWallHost,
   linksFromText,
@@ -210,6 +211,21 @@ describe('inspect over the wire', () => {
     expect(result.blocked).toBe('captcha');
     expect(result.error).toContain('click one');
     expect(result.links).toEqual([]);
+  });
+
+  test('a cleared container hands its first /Link/ mirror to the reader', () => {
+    const page = {
+      href: 'https://filecrypt.cc/Container/F610213928.html',
+      links: [
+        'https://filecrypt.cc/Container/other.html',
+        'https://duckier.com/landing',
+        'https://filecrypt.cc/Link/805AE78900.html',
+        'https://filecrypt.cc/Link/805AE78901.html',
+      ],
+    };
+    expect(firstMirror(page)).toBe('https://filecrypt.cc/Link/805AE78900.html');
+    expect(firstMirror({ ...page, href: 'https://pixeldrain.com/u/abc' })).toBeNull();
+    expect(firstMirror({ href: page.href, links: ['https://duckier.com/landing'] })).toBeNull();
   });
 
   test('the interactive path returns the host the person clicked through to', async () => {

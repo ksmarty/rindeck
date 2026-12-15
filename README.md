@@ -281,7 +281,10 @@ forum thread (f=10)  ──►  Steam Content Sharing thread (f=22)
 - **A container is reduced to one mirror.** filecrypt lists the same archive on
   several hosts, several parts each; the agent picks one host (preference order,
   or the one named in `preferredHost`) and queues every part from it, so a game
-  does not arrive six times over.
+  does not arrive six times over. The window that opens for the captcha closes
+  on its own once it is cleared: the reader clicks the first `/Link/` mirror from
+  inside the session that passed the challenge, so filecrypt resolves it instead
+  of handing back an ad farm, and the run continues on the host page it lands on.
 - **A host page is caught, not scraped.** vikingfile, rootz, clicknupload and
   their neighbours never answer with the file: their page runs a countdown and
   then starts the transfer itself. The agent's `browser_download` opens the page

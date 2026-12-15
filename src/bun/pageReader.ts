@@ -16,7 +16,7 @@
  */
 import { BrowserWindow } from 'electrobun/main';
 
-import { isWallHost } from './resolver.ts';
+import { firstMirror, isWallHost } from './resolver.ts';
 
 export type ReadChallenge = 'cloudflare' | 'captcha' | 'lock';
 
@@ -37,7 +37,8 @@ export type PageRead = {
 /**
  * Where an interactive read stops:
  * - 'usable'  — the page shows its content (a paste's links are visible);
- * - 'offsite' — the person clicked through to another host (a mirror button).
+ * - 'offsite' — the window has left the wall's hosts (a mirror was clicked, or
+ *               the reader clicked the first mirror itself once the wall cleared).
  */
 export type ReadUntil = 'usable' | 'offsite';
 
@@ -142,6 +143,37 @@ const SCRAPE = (attempt: number, password: string) => `
 
 type Scrape = { text: string; links: string[]; href: string };
 
+// filecrypt resolves a mirror only inside the session that passed its captcha,
+// so a container lists its mirrors as buttons and a fresh load of one of those
+// hrefs lands on an ad farm. Once the wall has cleared the reader clicks the
+// first mirror in the page itself, which keeps that session and lets the read
+// finish without a second click from the person at the TV.
+const CLICK_MIRROR = (href: string) => `
+(() => {
+  const target = ${JSON.stringify(href)};
+  try {
+    const anchors = document.querySelectorAll('a[href]');
+    let clicked = false;
+    for (let i = 0; i < anchors.length; i += 1) {
+      if (anchors[i].href !== target) continue;
+      anchors[i].removeAttribute('target');
+      anchors[i].click();
+      clicked = true;
+      break;
+    }
+    if (!clicked) {
+      location.href = target;
+      return;
+    }
+    // A handler that opens a popup instead of navigating leaves this window
+    // on filecrypt; follow the mirror here before the deadline does.
+    setTimeout(() => { location.href = target; }, 2500);
+  } catch (e) {
+    try { location.href = target; } catch (e2) {}
+  }
+})();
+`;
+
 function decodePayload(hash: string): Scrape | null {
   const at = hash.indexOf('RDLINK:');
   if (at === -1) return null;
@@ -188,13 +220,14 @@ export function classifyWall(text: string): ReadChallenge | null {
 
 /**
  * Whether an interactive window has reached the state the caller is waiting for.
- * 'offsite' waits for the person's mirror click, so a cleared captcha alone is
- * not enough: the window must have left the wall's hosts and rendered content.
+ * 'offsite' is done once the window has left the wall's hosts with real content
+ * on screen; the wall markers are not checked there, because a solved captcha
+ * can leave its widget in the DOM of the page that replaced it.
  */
 function settled(sample: Scrape, until: ReadUntil): boolean {
-  if (classifyWall(sample.text) !== null) return false;
   const text = sample.text.trim();
   if (until === 'offsite') return sample.href !== '' && !isWallUrl(sample.href) && text.length > 120;
+  if (classifyWall(sample.text) !== null) return false;
   return sample.links.length > 0 && text.length > 40;
 }
 
@@ -571,6 +604,23 @@ export class PageReader {
         return;
       }
 
+      // A container lists its mirrors as /Link/ buttons once the captcha clears.
+      // Clicking the first one from inside the page keeps the session that
+      // passed the captcha, so the window leaves filecrypt on its own and the
+      // read settles on the host page without a second click from the person.
+      let mirrorClicked = false;
+      const clickMirror = (sample: Scrape): void => {
+        if (until !== 'offsite' || mirrorClicked || done) return;
+        const mirror = firstMirror(sample);
+        if (!mirror) return;
+        mirrorClicked = true;
+        try {
+          win.webview.executeJavascript(CLICK_MIRROR(mirror));
+        } catch {
+          mirrorClicked = false;
+        }
+      };
+
       const onNavigate = (event: unknown) => {
         const raw = JSON.stringify(event ?? {});
         const at = raw.indexOf('RDLINK:');
@@ -579,6 +629,7 @@ export class PageReader {
         if (!sample) return;
         latest = sample;
         if (settled(sample, until)) finish(sample);
+        else clickMirror(sample);
       };
 
       try {
@@ -601,6 +652,7 @@ export class PageReader {
           // window gone
         }
         if (latest && settled(latest, until)) finish(latest);
+        else if (latest) clickMirror(latest);
       }, POLL_MS);
 
       reloadTimer = setTimeout(() => {

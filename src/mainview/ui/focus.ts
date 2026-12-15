@@ -95,6 +95,8 @@ export function move(dir: 'up' | 'down' | 'left' | 'right'): boolean {
 
   let best: HTMLElement | null = null;
   let bestScore = Infinity;
+  let aligned: HTMLElement | null = null;
+  let alignedScore = Infinity;
   for (const node of all) {
     if (node === current) continue;
     const rect = node.getBoundingClientRect();
@@ -104,32 +106,46 @@ export function move(dir: 'up' | 'down' | 'left' | 'right'): boolean {
     const dy = ny - cy;
     let primary: number;
     let secondary: number;
+    // True while the stop sits in the same horizontal band (left/right) or the
+    // same vertical column (up/down). A shelf of filter chips just above a
+    // card row overlaps none of them, so it must never outbid the next card.
+    let overlap: boolean;
     if (dir === 'left') {
       if (dx > -4) continue;
       primary = -dx;
       secondary = Math.max(0, Math.abs(dy) - (from.height + rect.height) / 2);
+      overlap = Math.min(from.bottom, rect.bottom) - Math.max(from.top, rect.top) > 0;
     } else if (dir === 'right') {
       if (dx < 4) continue;
       primary = dx;
       secondary = Math.max(0, Math.abs(dy) - (from.height + rect.height) / 2);
+      overlap = Math.min(from.bottom, rect.bottom) - Math.max(from.top, rect.top) > 0;
     } else if (dir === 'up') {
       if (dy > -4) continue;
       primary = -dy;
       secondary = Math.max(0, Math.abs(dx) - (from.width + rect.width) / 2);
+      overlap = Math.min(from.right, rect.right) - Math.max(from.left, rect.left) > 0;
     } else {
       if (dy < 4) continue;
       primary = dy;
       secondary = Math.max(0, Math.abs(dx) - (from.width + rect.width) / 2);
+      overlap = Math.min(from.right, rect.right) - Math.max(from.left, rect.left) > 0;
     }
     // A stop directly in line always wins over a nearer one off to the side.
     const score = primary + secondary * 2.6;
+    if (overlap && score < alignedScore) {
+      alignedScore = score;
+      aligned = node;
+    }
     if (score < bestScore) {
       bestScore = score;
       best = node;
     }
   }
-  if (!best) return false;
-  focusNode(best);
+  // Same-band stops win; cross-band ones are the fallback when a row ends.
+  const target = aligned ?? best;
+  if (!target) return false;
+  focusNode(target);
   return true;
 }
 

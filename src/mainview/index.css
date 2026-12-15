@@ -260,6 +260,46 @@ body {
   color: var(--bad);
 }
 
+/* Window close. The title bar is hidden, so this is the only control in the
+   app that ends the process; it sits with the status chips and wears the same
+   glass. Sized round so the glyph has a target at couch distance. */
+.close-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: calc(var(--u) * 1.9);
+  height: calc(var(--u) * 1.9);
+  padding: 0;
+  border-radius: 999px;
+  border: 1px solid var(--glass-line);
+  background-color: var(--glass-fill);
+  background-image: var(--glass-veil);
+  box-shadow: var(--glass-edge);
+  color: var(--ink-dim);
+  cursor: pointer;
+  outline: none;
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  transition: background-color 140ms ease, color 140ms ease, transform 140ms ease;
+}
+
+.close-btn svg {
+  width: calc(var(--u) * 0.62);
+  height: calc(var(--u) * 0.62);
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+}
+
+.close-btn[data-focused] {
+  color: #fff;
+  border-color: rgba(255, 107, 107, 0.7);
+  background-color: rgba(255, 107, 107, 0.22);
+  box-shadow: var(--glass-edge), 0 0 0 calc(var(--u) * 0.1) rgba(255, 107, 107, 0.55);
+  transform: scale(1.06);
+}
+
 /* --------------------------------------------------------------- main area */
 main {
   position: relative;

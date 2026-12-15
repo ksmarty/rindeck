@@ -51,10 +51,24 @@ function build(app: HTMLElement): void {
   downloadChip = el('span', { class: 'chip', text: '0 downloads' });
   padChip = el('span', { class: 'chip', text: 'no pad' });
 
+  // The title bar is hidden, so this is the only way to close the window from
+  // inside the app — with a mouse on desktop, or a controller on the couch.
+  const closeButton = el('button', {
+    class: 'close-btn',
+    type: 'button',
+    'data-focus': 'on',
+    'aria-label': 'Close RinDeck',
+    title: 'Close',
+    html: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+  });
+  closeButton.addEventListener('click', () => {
+    void call('system.quit', undefined);
+  });
+
   const top = el('header', { class: 'topbar' }, [
     el('div', { class: 'brand' }, [el('span', { class: 'dot' }), el('span', { text: 'RinDeck' })]),
     tabBar,
-    el('div', { class: 'status' }, [forumChip, downloadChip, padChip]),
+    el('div', { class: 'status' }, [forumChip, downloadChip, padChip, closeButton]),
   ]);
 
   main = el('main', { 'data-scroll-main': 'true' });

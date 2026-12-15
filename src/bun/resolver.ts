@@ -533,9 +533,9 @@ export class SourceResolver {
 
   /**
    * Resolves a container with the user in the loop. The window opens on the
-   * container; the person clears the captcha and clicks one mirror; the read
-   * ends when the window has left filecrypt for a host, so the mirror is the one
-   * they chose rather than one this code picked. Bounded by `timeoutMs`.
+   * container; the person clears the captcha and the reader clicks the first
+   * mirror from inside that session, so the window leaves filecrypt on its own
+   * and closes once the host page has rendered. Bounded by `timeoutMs`.
    */
   async resolveContainerInteractive(
     url: string,
@@ -551,7 +551,7 @@ export class SourceResolver {
       read = await this.interactive.readInteractive(url, {
         timeoutMs: options.timeoutMs ?? 300_000,
         until: 'offsite',
-        title: 'RinDeck — clear the check, then click one download mirror',
+        title: 'RinDeck — clear the captcha and the window closes on its own',
         signal: options.signal,
       });
     } catch (err) {
@@ -667,6 +667,16 @@ export function isMirrorEntry(url: string): boolean {
   } catch {
     return false;
   }
+}
+
+/**
+ * The first /Link/ mirror on a container page, for the reader that clicks one
+ * itself once the captcha is cleared. Null when the window has already left the
+ * wall's hosts or the page lists no mirror.
+ */
+export function firstMirror(sample: { href: string; links: string[] }): string | null {
+  if (!sample.href || !isWallHost(sample.href)) return null;
+  return sample.links.find((link) => isMirrorEntry(link) && /\/link\//i.test(link)) ?? null;
 }
 
 /** Hosts that belong to a wall or its ads, never to the file itself. */

@@ -206,6 +206,7 @@ export function parsePagination(html) {
 }
 
 // One topic page → posts, each with its links already classified.
+const SIGNATURE_CHUNK = /^<div class="postbody">\s*(?:<br\s*\/?>\s*)*_{5,}\s*(?:<br\s*\/?>)?/i;
 export function parseTopic(html) {
   const header = /<div id="pageheader">[\s\S]*?<h2[^>]*>([\s\S]*?)<\/h2>/i.exec(html);
   const rawTitle = header ? cleanText(header[1]) : pageTitle(html);
@@ -219,6 +220,11 @@ export function parseTopic(html) {
     const from = starts[i];
     const to = i + 1 < starts.length ? starts[i + 1] : html.length;
     const chunk = html.slice(from, to);
+    // rinDark renders a member's signature as a second postbody opening with
+    // phpBB's _________________ rule. It is not a post: its links belong to the
+    // poster's footer, and an uploader's signature container must never be
+    // read as the newest download for the thread.
+    if (SIGNATURE_CHUNK.test(chunk)) continue;
     const context = html.slice(Math.max(0, from - 4000), from);
     const postId = [...context.matchAll(/viewtopic\.php\?p=(\d+)#p\d+/g)].pop();
     // rinDark writes the poster as a bare <b class="postauthor">Name</b> with no

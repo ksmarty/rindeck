@@ -114,8 +114,21 @@ describe('topic pages', () => {
 
   test('reads the title, post count and pagination', () => {
     expect(topic.title).toContain('Portal 2');
-    expect(topic.posts.length).toBe(17);
+    expect(topic.posts.length).toBe(15);
     expect(topic.pagination).toMatchObject({ current: 1, total: 161, perPage: 15 });
+  });
+
+  test('a signature block is not a post and its links stay out', () => {
+    const html = [
+      `<div id="pageheader"><h2>Luna's Fishing Garden</h2></div>`,
+      '<b class="postauthor">uploader</b><b>Posted:</b> Today',
+      '<div class="postbody">Mirror: <a href="https://privatebin.rinuploads.org/?abc#key">paste</a></div>',
+      '<div class="postbody"><br />_________________<br /><a href="https://filecrypt.cc/Container/DEADBEEF.html">my uploads</a></div>',
+    ].join('\n');
+    const parsed = parseTopic(html);
+    expect(parsed.posts.length).toBe(1);
+    expect(parsed.posts[0]?.links.map((l) => l.kind)).toContain('paste');
+    expect(parsed.posts.flatMap((p) => p.links).some((l) => l.kind === 'container')).toBe(false);
   });
 
   test('first post text keeps the store link and drops markup', () => {
